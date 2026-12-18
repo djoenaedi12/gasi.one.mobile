@@ -17,6 +17,15 @@ String? dependencyViolation({
   final isCore = sourcePackage.startsWith('gasione_core_');
   final isPlugin = sourcePackage.startsWith('gasione_plugin_');
   final targetIsPlugin = targetPackage.startsWith('gasione_plugin_');
+  final targetIsWorkspacePackage =
+      targetPackage == 'gasione' ||
+      targetPackage == 'epeoplecare' ||
+      targetPackage.startsWith('gasione_');
+  if (targetPackage != sourcePackage &&
+      targetIsWorkspacePackage &&
+      targetPath.startsWith('lib/src/')) {
+    return 'Workspace packages must use another package public entry point.';
+  }
   // TRANSITION[LEGACY-EPC]: these two guards retire with the epeoplecare package;
   // general core/plugin boundary rules below remain permanent.
   if ((isCore || isPlugin) && targetPackage == 'epeoplecare') {
@@ -38,6 +47,9 @@ String? dependencyViolation({
   if (sourcePackage == 'gasione_core_api' &&
       {'gasione_core_starter', 'gasione_core_ui'}.contains(targetPackage)) {
     return 'core-api cannot depend on implementation packages.';
+  }
+  if (sourcePackage == 'gasione_core_api' && targetPackage == 'flutter') {
+    return 'core-api contracts must remain independent of Flutter UI types.';
   }
   if (sourcePackage == 'gasione_core_starter' &&
           targetPackage == 'gasione_core_ui' ||
@@ -65,4 +77,84 @@ String? dependencyViolation({
     return 'Presentation must depend on repository contracts, not data implementations.';
   }
   return null;
+}
+
+/// Validates the shared folder and file-name convention for business plugins.
+List<String> pluginStructureViolations({
+  required String packageName,
+  required Iterable<String> packageFiles,
+}) {
+  if (!packageName.startsWith('gasione_plugin_')) return const [];
+
+  final pluginName = packageName.substring('gasione_plugin_'.length);
+  final files = packageFiles.map((path) => path.replaceAll('\\', '/')).toSet();
+  final violations = <String>[];
+  final barrel = 'lib/gasione_plugin_$pluginName.dart';
+  if (!files.contains(barrel)) {
+    violations.add('Missing public plugin barrel: $barrel');
+  }
+
+  for (final path in files.where((path) => path.endsWith('.dart'))) {
+    if (path.startsWith('lib/src/') &&
+        !path.substring('lib/src/'.length).contains('/')) {
+      final fileName = path.split('/').last;
+      final allowedRootFiles = {
+        '${pluginName}_feature_module.dart',
+        '${pluginName}_routes.dart',
+      };
+      if (!allowedRootFiles.contains(fileName)) {
+        violations.add(
+          '$path: plugin src root is reserved for feature module and routes.',
+        );
+      }
+    }
+    _requireFileSuffix(
+      path: path,
+      folder: '/presentation/pages/',
+      suffix: '_page.dart',
+      violations: violations,
+    );
+    _requireFileSuffix(
+      path: path,
+      folder: '/presentation/sheets/',
+      suffix: '_sheet.dart',
+      violations: violations,
+    );
+    _requireFileSuffix(
+      path: path,
+      folder: '/presentation/cubits/',
+      suffix: '_cubit.dart',
+      violations: violations,
+    );
+    _requireFileSuffix(
+      path: path,
+      folder: '/data/datasources/',
+      suffix: '_data_source.dart',
+      violations: violations,
+    );
+    _requireFileSuffix(
+      path: path,
+      folder: '/data/repositories/',
+      suffix: '_repository_impl.dart',
+      violations: violations,
+    );
+    _requireFileSuffix(
+      path: path,
+      folder: '/domain/repositories/',
+      suffix: '_repository.dart',
+      violations: violations,
+    );
+  }
+  return violations;
+}
+
+void _requireFileSuffix({
+  required String path,
+  required String folder,
+  required String suffix,
+  required List<String> violations,
+}) {
+  if (path.contains(folder) && !path.endsWith(suffix)) {
+    violations.add('$path: files in $folder must end with $suffix.');
+  }
 }

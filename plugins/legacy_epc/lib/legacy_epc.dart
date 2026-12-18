@@ -5,6 +5,4 @@
 library;
 
 export 'src/legacy_epc_module.dart';
-export 'src/legacy_business_context_bridge.dart';
 export 'src/legacy_routes.dart';
-export 'src/legacy_auth_transport.dart';

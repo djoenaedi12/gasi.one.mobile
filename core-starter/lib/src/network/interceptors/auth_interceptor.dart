@@ -17,8 +17,8 @@ class AuthInterceptor extends Interceptor {
   final TokenRefresher? refreshTokens;
 
   static const skipAuthKey = 'skipAuth';
+  static const sessionVersionKey = 'sessionVersion';
   static const _authRetriedKey = 'authRetried';
-  static const _sessionVersionKey = 'sessionVersion';
 
   final Dio _dio;
   final SessionStore _sessions;
@@ -35,9 +35,13 @@ class AuthInterceptor extends Interceptor {
     try {
       if (options.extra[skipAuthKey] != true) {
         final version = options.extra.putIfAbsent(
-          _sessionVersionKey,
+          sessionVersionKey,
           () => _sessions.version,
         ) as int;
+        if (!_sessions.isCurrent(version)) {
+          handler.reject(_cancelled(options));
+          return;
+        }
         final accessToken = await _sessions.readAccessToken();
         if (!_sessions.isCurrent(version)) {
           handler.reject(_cancelled(options));
@@ -66,7 +70,7 @@ class AuthInterceptor extends Interceptor {
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) {
-    final version = response.requestOptions.extra[_sessionVersionKey];
+    final version = response.requestOptions.extra[sessionVersionKey];
     if (version is int && !_sessions.isCurrent(version)) {
       handler.reject(_cancelled(response.requestOptions));
       return;
@@ -87,7 +91,7 @@ class AuthInterceptor extends Interceptor {
         err.response?.statusCode == 401 &&
         request.extra[skipAuthKey] != true &&
         request.extra[_authRetriedKey] != true;
-    final version = request.extra[_sessionVersionKey];
+    final version = request.extra[sessionVersionKey];
     if (!shouldRefresh || version is! int || !_sessions.isCurrent(version)) {
       handler.next(err);
       return;

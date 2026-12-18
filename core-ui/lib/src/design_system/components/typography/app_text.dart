@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_semantic_colors.dart';
 
+import '../../foundations/app_colors.dart';
+import '../../foundations/app_typography.dart';
+
 enum AppTextVariant {
   display,
   headingLarge,
@@ -51,9 +54,8 @@ class AppText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = _styleFor(theme.textTheme)
-        .copyWith(color: _colorFor(context, theme.colorScheme));
+    final style = _styleFor(AppTypography.of(context))
+        .copyWith(color: _colorFor(context, context.appColors));
 
     return Text(
       data,
@@ -80,16 +82,16 @@ class AppText extends StatelessWidget {
     };
   }
 
-  Color _colorFor(BuildContext context, ColorScheme colors) {
+  Color _colorFor(BuildContext context, AppPalette colors) {
     return switch (tone) {
-      AppTextTone.standard => colors.onSurface,
-      AppTextTone.muted => colors.onSurfaceVariant,
+      AppTextTone.standard => colors.foreground,
+      AppTextTone.muted => colors.mutedForeground,
       AppTextTone.primary => colors.primary,
-      AppTextTone.success => context.semanticColors.success,
-      AppTextTone.warning => context.semanticColors.warning,
-      AppTextTone.info => context.semanticColors.info,
-      AppTextTone.error => colors.error,
-      AppTextTone.inverse => colors.onInverseSurface,
+      AppTextTone.success => context.semanticColors.onSuccessContainer,
+      AppTextTone.warning => context.semanticColors.onWarningContainer,
+      AppTextTone.info => context.semanticColors.onInfoContainer,
+      AppTextTone.error => colors.destructiveText,
+      AppTextTone.inverse => colors.background,
     };
   }
 }

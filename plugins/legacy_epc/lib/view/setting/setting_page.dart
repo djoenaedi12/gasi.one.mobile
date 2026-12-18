@@ -21,7 +21,9 @@ import 'package:epeoplecare/view/setting/verification_type_page.dart';
 import 'package:epeoplecare/view/shared/camera_source_page.dart';
 import 'package:epeoplecare/view/shared/language_page.dart';
 import 'package:flutter/material.dart';
+import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -55,7 +57,27 @@ class _SettingPageState extends State<SettingPage> {
     }
   }
 
+  Future<void> _logoutWithProvider() async {
+    final confirmed = await AlertProvider.showConfirmationDialog(message: "${"Are you sure want to logout".tr()}?");
+    if (confirmed != true || !mounted) return;
+    EasyLoading.show(status: "Please Wait".tr());
+    try {
+      final result = await Config.authProvider!.signOut();
+      if (result is FailureResult<void>) throw StateError('Sign out failed.');
+      if (!mounted) return;
+      Config.session = null;
+      Config.user = null;
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AuthRoutes.welcome,
+        (_) => false,
+      );
+    } catch (_) {
+      if (mounted) await AlertProvider.showAlertDialog(message: "Something went wrong".tr());
+    } finally { EasyLoading.dismiss(); }
+  }
+
   _logout() {
+    if (Config.authProvider != null) { _logoutWithProvider(); return; }
     AlertProvider.showConfirmationDialog(
       message: "${"Are you sure want to logout".tr()}?",
     ).then((value) {
@@ -216,6 +238,10 @@ class _SettingPageState extends State<SettingPage> {
                 splashColor: Colors.transparent,
                 highlightColor: Colors.transparent,
                 onTap: () {
+                  if (Config.openVerificationSettings != null) {
+                    Config.openVerificationSettings!(context).then((_) { if (mounted) setState(() {}); });
+                    return;
+                  }
                   showDialog(
                     context: context,
                     builder: (BuildContext context) => VerificationTypePage(
@@ -273,6 +299,10 @@ class _SettingPageState extends State<SettingPage> {
                       splashColor: Colors.transparent,
                       highlightColor: Colors.transparent,
                       onTap: () {
+                        if (Config.openChangePin != null) {
+                          Config.openChangePin!(context).then((_) { if (mounted) setState(() {}); });
+                          return;
+                        }
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -312,6 +342,7 @@ class _SettingPageState extends State<SettingPage> {
                       splashColor: Colors.transparent,
                       highlightColor: Colors.transparent,
                       onTap: () {
+                        if (Config.openAccounts != null) { Config.openAccounts!(context); return; }
                         showModalBottomSheet(
                           isScrollControlled: true,
                           context: context,

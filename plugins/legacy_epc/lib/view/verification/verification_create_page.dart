@@ -393,7 +393,7 @@ class _VerificationCreatePageState extends State<VerificationCreatePage> {
           onTap: _fingerVerification,
           child: _isFaceAvailable 
           ? SvgPicture.asset(
-              "assets/img/faceid.svg",
+              "packages/epeoplecare/assets/img/faceid.svg",
               height: 75,
               width: 75,
               colorFilter: ColorFilter.mode(Config.DEFAULT_COLOR, BlendMode.srcIn),

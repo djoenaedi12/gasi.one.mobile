@@ -32,6 +32,20 @@ void main() {
 
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
+    expect(find.byType(AppDialogDivider), findsOneWidget);
+    expect(find.byType(AppConfirmationHeader), findsOneWidget);
+    expect(
+      tester
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Delete'))
+          .variant,
+      AppButtonVariant.destructiveOutline,
+    );
+    expect(
+      tester
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Cancel'))
+          .variant,
+      AppButtonVariant.neutralOutline,
+    );
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
@@ -70,14 +84,14 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pump();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(AppDialog), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
 
     action.complete(true);
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppDialog), findsNothing);
     expect(result, isTrue);
   });
 }

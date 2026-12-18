@@ -646,7 +646,7 @@ class InputForm {
         height: 200.0,
         width: mediaQuery.size.width,
         child: Image.asset(
-          'assets/img/no-image-available.png',
+          'packages/epeoplecare/assets/img/no-image-available.png',
           fit: BoxFit.fill,
         ),
       ),
@@ -763,7 +763,7 @@ class InputForm {
                   ),
                 ),
                 errorWidget: (context, url, error) => Image.asset(
-                  'assets/img/no-image-available.png',
+                  'packages/epeoplecare/assets/img/no-image-available.png',
                   fit: BoxFit.fill,
                 ),
               ),

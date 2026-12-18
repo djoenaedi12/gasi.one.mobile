@@ -93,7 +93,7 @@ class ImageDetail extends StatelessWidget {
 
                   ),
                   errorBuilder: (context, error, stackTrace) {
-                    return Image.asset("assets/img/no-image-available.png");
+                    return Image.asset("packages/epeoplecare/assets/img/no-image-available.png");
                   },
                 ),
               ),

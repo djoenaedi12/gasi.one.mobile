@@ -13,6 +13,10 @@ dependencies:
     sdk: flutter
 
   gasione_core_api: ^0.1.0
+  gasione_core_starter: ^0.1.0
+  gasione_core_ui: ^0.1.0
+  gasione_plugin_auth: ^0.1.0
+  gasione_plugin_business_context: ^0.1.0
 
   cupertino_icons: ^1.0.8
   http: ^1.3.0
@@ -53,7 +57,6 @@ dependencies:
   file_picker: ^13.1.0
   pdfx: ^2.9.2
   flutter_svg: ^2.1.0
-  flutter_phoenix: ^1.1.1
   safe_device: ^1.3.5
   camera: ^0.12.1
   flutter_image_compress: ^2.4.0
@@ -64,6 +67,10 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  flutter_secure_storage: ^11.2.0
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/img/
+    - assets/i18n/

@@ -70,6 +70,7 @@ final class _Api extends ApiClient {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     bool authenticated = true,
+    int? sessionVersion,
   }) => _respond('PUT', path, data ?? {});
 }
 
@@ -120,6 +121,87 @@ void main() {
       'size': 10,
       'sort': ['id,DESC'],
     });
+  });
+  test(
+    'employee picker uses the employee collection and preserves a long ID',
+    () async {
+      api.data = _page([
+        {'id': 4294967297, 'name': 'Ana', 'code': 'EMP-7', 'version': 0},
+      ]);
+
+      final result = await ApiRequestReferenceRepository(transport)
+          .list(RequestReferenceKind.employee, search: 'Ana');
+
+      final employee =
+          (result as Success<PageResult<RequestReference>>).data.content.single;
+      expect(employee.id, 4294967297);
+      expect(employee.label, 'Ana');
+      expect(employee.version, 0);
+      expect(api.calls.single.path, 'https://tenant.test/epc/api/v1/employee');
+      expect(api.calls.single.values, {
+        'page': 0,
+        'size': 20,
+        'name.like': 'Ana',
+      });
+    },
+  );
+  test(
+    'working location picker searches the paginated location collection',
+    () async {
+      api.data = _page([
+        {'id': 12, 'name': 'Head Office', 'address': 'Jakarta', 'version': 3},
+      ]);
+
+      final result = await ApiRequestReferenceRepository(transport)
+          .list(RequestReferenceKind.workingLocation, search: 'Head');
+
+      final location =
+          (result as Success<PageResult<RequestReference>>).data.content.single;
+      expect(location.id, 12);
+      expect(location.label, 'Head Office');
+      expect(location.subtitle, 'Jakarta');
+      expect(location.version, 3);
+      expect(
+        api.calls.single.path,
+        'https://tenant.test/epc/api/v1/working-location',
+      );
+      expect(api.calls.single.values, {
+        'page': 0,
+        'size': 20,
+        'name.like': 'Head',
+      });
+    },
+  );
+  test('shift picker includes the schedule and next-day marker', () async {
+    api.data = _page([
+      {
+        'id': 3,
+        'name': 'Day shift',
+        'schedule_in': '08:00:00',
+        'schedule_out': '17:00:00',
+        'cross_day': false,
+      },
+      {
+        'id': 4,
+        'name': 'Night shift',
+        'schedule_in': '22:00:00',
+        'schedule_out': '06:00:00',
+        'cross_day': true,
+      },
+      {'id': 5, 'name': 'Day off', 'day_off': true},
+      {'id': 6, 'name': 'Partial schedule', 'schedule_out': '17:00'},
+    ]);
+    final result = await ApiRequestReferenceRepository(transport)
+        .list(RequestReferenceKind.shift);
+    final shifts =
+        (result as Success<PageResult<RequestReference>>).data.content;
+    expect(shifts.map((shift) => shift.subtitle), [
+      '08:00 – 17:00',
+      '22:00 – 06:00 (+1 day)',
+      null,
+      '— – 17:00',
+    ]);
+    expect(api.calls.single.values['showInRequest'], isTrue);
   });
   test(
     'create/update keep feature payload and workflow status mapping',

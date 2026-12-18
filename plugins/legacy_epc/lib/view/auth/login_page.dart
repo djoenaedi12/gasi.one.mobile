@@ -316,7 +316,7 @@ class _LoginPageState extends State<LoginPage> {
                                       ),
                                       errorBuilder: (context, exception, stackTrace) {
                                         return Image.asset(
-                                          "assets/img/logo.png",
+                                          "packages/epeoplecare/assets/img/logo.png",
                                           height: 40.0,
                                           width: 40.0,
                                           fit: BoxFit.contain,
@@ -325,7 +325,7 @@ class _LoginPageState extends State<LoginPage> {
                                     );
                                   } else {
                                     return Image.asset(
-                                      "assets/img/logo.png",
+                                      "packages/epeoplecare/assets/img/logo.png",
                                       height: 40.0,
                                       width: 40.0,
                                       fit: BoxFit.contain,
@@ -334,7 +334,7 @@ class _LoginPageState extends State<LoginPage> {
                                 },
                               )
                             : Image.asset(
-                                "assets/img/logo.png",
+                                "packages/epeoplecare/assets/img/logo.png",
                                 width: 40.0,
                                 height: 40.0,
                               ),
@@ -418,7 +418,7 @@ class _LoginPageState extends State<LoginPage> {
                             child: Config.appearanceSetting != null && Config.appearanceSetting!.appLogo != null && Config.appearanceSetting!.appLogo!.isNotEmpty
                                     ? buildImage()
                                     : Image.asset(
-                                        "assets/img/logo.png",
+                                        "packages/epeoplecare/assets/img/logo.png",
                                         width: 150.0,
                                         height: 150.0,
                                       ),
@@ -565,7 +565,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
             errorBuilder: (context, exception, stackTrace) {
               return Image.asset(
-                "assets/img/logo.png",
+                "packages/epeoplecare/assets/img/logo.png",
                 height: 150.0,
                 width: 150.0,
                 fit: BoxFit.contain,
@@ -574,7 +574,7 @@ class _LoginPageState extends State<LoginPage> {
           );
         } else {
           return Image.asset(
-            "assets/img/logo.png",
+            "packages/epeoplecare/assets/img/logo.png",
             height: 150.0,
             width: 150.0,
             fit: BoxFit.contain,

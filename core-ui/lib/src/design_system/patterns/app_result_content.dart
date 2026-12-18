@@ -4,6 +4,9 @@ import 'package:gasione_core_ui/src/design_system/components/typography/app_text
 import 'package:gasione_core_ui/src/design_system/foundations/app_semantic_colors.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import '../components/dialogs/app_dialog.dart';
+import '../foundations/app_colors.dart';
+
 enum AppResultStatus { success, failure }
 
 /// Result presentation with no Scaffold, scrolling, or navigation.
@@ -17,6 +20,8 @@ class AppResultContent extends StatelessWidget {
     required this.onPrimaryAction,
     this.secondaryActionLabel,
     this.onSecondaryAction,
+    this.compact = false,
+    this.showDivider = true,
     super.key,
   }) : assert(
          (secondaryActionLabel == null && onSecondaryAction == null) ||
@@ -31,73 +36,130 @@ class AppResultContent extends StatelessWidget {
   final VoidCallback onPrimaryAction;
   final String? secondaryActionLabel;
   final VoidCallback? onSecondaryAction;
+  final bool compact;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final semanticColors = theme.extension<AppSemanticColors>();
+    final colors = context.appColors;
+    final semanticColors = context.semanticColors;
     final isSuccess = status == AppResultStatus.success;
     final accentColor = isSuccess
-        ? (semanticColors?.success ?? colors.primary)
-        : colors.error;
+        ? semanticColors.onSuccessContainer
+        : colors.destructiveText;
     final containerColor = isSuccess
-        ? (semanticColors?.successContainer ?? colors.primaryContainer)
-        : colors.errorContainer;
+        ? semanticColors.successContainer
+        : colors.destructiveSoft;
+
+    final details = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            width: compact ? 54 : 88,
+            height: compact ? 54 : 88,
+            decoration: BoxDecoration(
+              color: containerColor,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isSuccess ? Icons.check_rounded : Icons.close_rounded,
+              color: accentColor,
+              size: compact ? 20 : 48,
+            ),
+          ),
+        ),
+        SizedBox(height: compact ? AppSpacing.sm : AppSpacing.lg),
+        AppText(
+          title,
+          textAlign: TextAlign.center,
+          variant: compact
+              ? AppTextVariant.titleLarge
+              : AppTextVariant.headingMedium,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        AppText(
+          message,
+          textAlign: TextAlign.center,
+          tone: isSuccess ? AppTextTone.muted : AppTextTone.error,
+        ),
+      ],
+    );
+    final actions = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppButton.primary(
+          label: primaryActionLabel,
+          onPressed: onPrimaryAction,
+          expand: true,
+          compact: compact,
+        ),
+        if (secondaryActionLabel != null && onSecondaryAction != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppButton.ghost(
+            label: secondaryActionLabel!,
+            onPressed: onSecondaryAction,
+            expand: true,
+          ),
+        ],
+      ],
+    );
+
+    if (compact) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              20,
+              AppSpacing.lg,
+              20,
+              AppSpacing.xs,
+            ),
+            child: details,
+          ),
+          if (showDivider) const AppDialogDivider(),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: AppSpacing.md,
+            ),
+            child: actions,
+          ),
+        ],
+      );
+    }
 
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    color: containerColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    isSuccess ? Icons.check_rounded : Icons.close_rounded,
-                    color: accentColor,
-                    size: 48,
-                  ),
-                ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                showDivider ? AppSpacing.md : 0,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              AppText(
-                title,
-                textAlign: TextAlign.center,
-                variant: AppTextVariant.headingMedium,
+              child: details,
+            ),
+            if (showDivider) const AppDialogDivider(),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                showDivider ? AppSpacing.md : AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.lg,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              AppText(
-                message,
-                textAlign: TextAlign.center,
-                tone: isSuccess ? AppTextTone.muted : AppTextTone.error,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              AppButton.primary(
-                label: primaryActionLabel,
-                onPressed: onPrimaryAction,
-                expand: true,
-              ),
-              if (secondaryActionLabel != null &&
-                  onSecondaryAction != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                AppButton.ghost(
-                  label: secondaryActionLabel!,
-                  onPressed: onSecondaryAction,
-                  expand: true,
-                ),
-              ],
-            ],
-          ),
+              child: actions,
+            ),
+          ],
         ),
       ),
     );

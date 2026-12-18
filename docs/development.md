@@ -1,134 +1,93 @@
-# Development Guide
+# Pengembangan mobile
 
-This repository is a Dart Pub workspace. Run workspace-wide commands from the
-repository root and app-specific commands from `platform-app`.
+## Setup dan pemeriksaan
 
-## Prerequisites
+Pakai versi Flutter yang dipin di [CI](../.github/workflows/quality.yml) dan
+SDK yang ditetapkan di [pubspec workspace](../pubspec.yaml). Android memerlukan
+Android SDK dan JDK 17. Build iOS berjalan di macOS dengan Xcode dan CocoaPods.
+Gunakan `flutter doctor` dan `flutter devices` untuk memeriksa lingkungan lokal.
 
-- Flutter 3.47.6 (the version used by CI), with Dart `>=3.13.5 <4.0.0`
-- Android Studio or Android SDK and JDK 17 for Android builds
-- Xcode and CocoaPods for iOS builds
-
-```bash
-flutter doctor
-flutter devices
-```
-
-## Setup and run
+Ikuti [README](../README.md) untuk menjalankan aplikasi. Jalankan perintah
+verifikasi dari root workspace.
 
 ```bash
-flutter pub get
-cd platform-app
-flutter run
-```
-
-Use `flutter run -d <device-id>` to select a device.
-
-## Localization
-
-Shared localization belongs to `core-ui`, while feature-specific localization
-belongs to the plugin that owns the feature:
-
-- `core-ui/lib/src/localization/l10n/app_en.arb`
-- `core-ui/lib/src/localization/l10n/app_id.arb`
-- `core-ui/l10n.yaml`
-- `plugins/<plugin>/lib/src/localization/l10n/<plugin>_en.arb`
-- `plugins/<plugin>/lib/src/localization/l10n/<plugin>_id.arb`
-- `plugins/<plugin>/l10n.yaml`
-
-Add every message key to both ARB files in the owning package, then generate
-the Dart classes:
-
-```bash
-cd core-ui
-flutter gen-l10n
-
-cd ../plugins/auth
-flutter gen-l10n
-
-cd ../catalog
-flutter gen-l10n
-```
-
-Generated localization files must not be edited manually.
-
-## JSON model generation
-
-Run `build_runner` from the plugin that owns the model:
-
-```bash
-cd plugins/auth
-dart run build_runner build --delete-conflicting-outputs
-
-cd ../catalog
-dart run build_runner build --delete-conflicting-outputs
-```
-
-For watch mode, replace `build` with `watch`.
-
-## Native splash
-
-The native splash configuration belongs to the mobile application:
-
-```bash
-cd platform-app
-dart run flutter_native_splash:create
-```
-
-## Format, analyze, and test
-
-From the workspace root:
-
-```bash
-dart format .
 bash tool/verify.sh
+(cd plugins/time_attendance && flutter test)
+(cd core-ui && flutter test test/requests)
 ```
 
-`verify.sh` checks formatting, architecture boundaries, static analysis, and
-all six package test suites. A root `flutter test` does not replace those
-per-package suites. CI runs the same script on pushes and pull requests.
+CI memakai `tool/verify.sh` untuk memeriksa format, arsitektur, analyzer, dan tes
+per package, termasuk tes integrasi EPC. Gunakan `--format` untuk memformat
+file yang diperiksa skrip atau `--apk` untuk menambahkan build Android debug.
 
-Run an individual package suite when working locally in that package:
+## Menambah fitur
+
+Tambahkan package ke `workspace` pada pubspec root dan ke dependency
+`platform-app`. Untuk fitur besar, kelompokkan kode berdasarkan vertical slice
+di `lib/src/features/<fitur>/`. Ekspor API yang dipakai lintas package melalui
+`lib/gasione_plugin_<nama>.dart`.
+
+| Bagian | Tanggung jawab | Contoh nama file |
+| --- | --- | --- |
+| `presentation/pages` | Layout dan interaksi Flutter | `work_from_home_form_page.dart` |
+| `presentation/cubits` | State fitur, transisi async, dan aksi pengguna | `work_from_home_form_cubit.dart` |
+| `domain` | Entitas dan kontrak operasi | `work_from_home_repository.dart` |
+| `data` | HTTP, storage, pemetaan payload, dan implementasi repository | `work_from_home_repository_impl.dart` |
+
+Gunakan Cubit dengan state immutable untuk alur fitur. `BlocBuilder` merender
+state, sedangkan `BlocListener` menangani efek seperti navigasi atau pesan.
+`TextEditingController` dan `TabController` tetap berada di widget. Berikan
+dependency melalui constructor dan tutup Cubit saat pemilik lifecycle
+dilepas. Gunakan hasil bertipe `Result<T>` untuk operasi yang dapat gagal.
+
+Pisahkan file saat tanggung jawabnya mulai berkembang sendiri, seperti state
+form dan layout. Gunakan `snake_case` dan nama yang menunjukkan peran file.
+Tambahkan lapisan sesuai kebutuhan fitur. [Contoh form WFH](../plugins/time_attendance/lib/src/features/work_from_home/presentation/cubits/work_from_home_form_cubit.dart)
+
+## Menghubungkan halaman
+
+Buka halaman internal fitur dengan `Navigator.push` dan `MaterialPageRoute`.
+Gunakan named route untuk entry point yang dipanggil berdasarkan nama dari host,
+menu, link, atau notifikasi. Host memeriksa akses pada jalur named route.
+
+1. Simpan path pada `<fitur>_routes.dart` dengan namespace milik fitur, misalnya
+   `/time-attendance/work-from-home`.
+2. Kontribusikan builder route di `<fitur>_feature_module.dart`. Modul juga
+   dapat menyediakan picker, resolver notifikasi, delegate, dan daftar locale.
+3. Ekspor modul dan konstanta route dari barrel package. Host merakit modul
+   di `AppShell._configureNavigation` melalui `AppFeatureRegistry`.
+
+Gunakan `publicRoutes` hanya untuk entry point yang perlu dibuka sebelum
+login, seperti reset password. Daftarkan path tanpa query atau fragment.
+Halaman dapat membaca arguments dan query dari `ModalRoute.settings`.
+[Contoh modul Time & Attendance](../plugins/time_attendance/lib/src/time_attendance_feature_module.dart) ·
+[Perakitan host](../platform-app/lib/app/app_shell.dart)
+
+## Lokalisasi
+
+Simpan pesan bersama di `core-ui` dan pesan fitur di package pemiliknya. Edit
+ARB Indonesia dan Inggris, lalu jalankan `flutter gen-l10n` dari package yang
+memiliki `l10n.yaml`. Contoh dari root workspace.
 
 ```bash
-(cd core-api && flutter test)
-(cd core-starter && flutter test)
-(cd core-ui && flutter test)
-(cd plugins/auth && flutter test)
-(cd plugins/catalog && flutter test)
-(cd platform-app && flutter test)
+(cd core-ui && flutter gen-l10n)
+(cd plugins/auth && flutter gen-l10n)
+(cd plugins/time_attendance && flutter gen-l10n)
 ```
 
-## Build
+## Build dan rilis
 
-Build commands run from the deployable platform application:
+Jalankan build dari `platform-app`. Application ID, bundle ID, versi Store,
+konfigurasi Firebase, dan native permissions dimiliki package ini.
 
 ```bash
-cd platform-app
 flutter build apk --debug
-flutter build apk --release
 flutter build appbundle --release
-```
-
-On macOS with signing configured:
-
-```bash
 flutter build ipa --release
 ```
 
-Build output is written under `platform-app/build/`. Configure a
-production keystore before distributing an Android release build.
-
-## Regenerate everything
-
-```bash
-flutter pub get
-(cd core-ui && flutter gen-l10n)
-(cd plugins/auth && flutter gen-l10n)
-(cd plugins/catalog && flutter gen-l10n)
-(cd plugins/auth && dart run build_runner build --delete-conflicting-outputs)
-(cd plugins/catalog && dart run build_runner build --delete-conflicting-outputs)
-```
-
-See the [Plugin Development Guide](feature-development.md) for boundaries,
-registration, and feature implementation rules.
+Android release membaca `android/key.properties` dan keystore yang dirujuknya.
+Cocokkan sertifikat distribusi dengan pemeriksaan integritas di `MainActivity`.
+Di iOS, validasi signing, entitlements, dan push pada build yang akan
+didistribusikan. Simpan kredensial signing di luar Git.
+[Checklist perangkat dan cutover](migration-cleanup.md#verifikasi-sebelum-rilis)

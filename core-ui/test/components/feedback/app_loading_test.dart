@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 Widget _app({ThemeData? theme, VoidCallback? onAction}) => MaterialApp(
-  theme: theme ?? AppTheme.light(),
+  theme: theme ?? ThemeData(brightness: Brightness.light),
   builder: AppLoading.init(),
   home: Scaffold(
     body: Center(
@@ -32,6 +34,32 @@ Future<void> _dismiss(WidgetTester tester) =>
     _animate(tester, AppLoading.dismiss());
 
 void main() {
+  testWidgets('overlapping operations keep the overlay until both finish', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app());
+    final first = Completer<void>();
+    final second = Completer<void>();
+    final firstOperation = AppLoading.run(() => first.future, status: 'Saving');
+    final secondOperation = AppLoading.run(() async {
+      await second.future;
+      throw StateError('Request failed');
+    });
+    final failure = expectLater(secondOperation, throwsStateError);
+    await tester.pump();
+    expect(AppLoading.isVisible, true);
+
+    first.complete();
+    await tester.pump();
+    await firstOperation;
+    expect(AppLoading.isVisible, true);
+
+    second.complete();
+    await tester.pumpAndSettle();
+    await failure;
+    expect(AppLoading.isVisible, false);
+  });
+
   testWidgets(
     'overlay blocks interaction until dismissed and can be shown again',
     (tester) async {
@@ -64,8 +92,8 @@ void main() {
   );
 
   for (final (name, theme, palette) in [
-    ('light', AppTheme.light(), AppColors.light),
-    ('dark', AppTheme.dark(), AppColors.dark),
+    ('light', ThemeData(brightness: Brightness.light), AppColors.light),
+    ('dark', ThemeData(brightness: Brightness.dark), AppColors.dark),
   ]) {
     testWidgets('overlay follows $name theme tokens', (tester) async {
       await tester.pumpWidget(_app(theme: theme));

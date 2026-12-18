@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_ui/src/design_system/components/buttons/app_button.dart';
 
+import '../../foundations/app_radius.dart';
+import '../../foundations/app_spacing.dart';
+import '../typography/app_text.dart';
+import 'app_dialog.dart';
+
 class AppConfirmDialog extends StatefulWidget {
   const AppConfirmDialog({
     required this.title,
@@ -74,6 +79,7 @@ class _AppConfirmDialogState extends State<AppConfirmDialog> {
   bool _isLoading = false;
 
   Future<void> _confirm() async {
+    if (_isLoading) return;
     final action = widget.onConfirm;
     if (action == null) {
       Navigator.of(context).pop(true);
@@ -95,33 +101,52 @@ class _AppConfirmDialogState extends State<AppConfirmDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final confirmButton = widget.destructive
+        ? AppButton.destructiveOutline(
+            label: widget.confirmLabel,
+            onPressed: _confirm,
+            isLoading: _isLoading,
+            compact: true,
+          )
+        : AppButton.primary(
+            label: widget.confirmLabel,
+            onPressed: _confirm,
+            isLoading: _isLoading,
+            compact: true,
+          );
     return PopScope(
       canPop: !_isLoading,
-      child: AlertDialog(
-        title: Text(widget.title),
-        content: Text(widget.message),
-        actions: [
-          AppButton.ghost(
-            label: widget.cancelLabel,
-            onPressed: _isLoading
-                ? null
-                : () =>
-                      Navigator.of(context)
-                          .pop<bool>(widget.onConfirm == null ? false : null),
+      child: AppDialog(
+        maxWidth: 352,
+        borderRadius: AppRadius.lg,
+        header: AppConfirmationHeader(title: widget.title),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.md,
+            children: [
+              AppText(widget.message, tone: AppTextTone.muted),
+              Row(
+                spacing: AppSpacing.xs,
+                children: [
+                  Expanded(
+                    child: AppButton.neutralOutline(
+                      label: widget.cancelLabel,
+                      compact: true,
+                      onPressed: _isLoading
+                          ? null
+                          : () => Navigator.of(context).pop<bool>(
+                              widget.onConfirm == null ? false : null,
+                            ),
+                    ),
+                  ),
+                  Expanded(child: confirmButton),
+                ],
+              ),
+            ],
           ),
-          if (widget.destructive)
-            AppButton.destructive(
-              label: widget.confirmLabel,
-              onPressed: _confirm,
-              isLoading: _isLoading,
-            )
-          else
-            AppButton.primary(
-              label: widget.confirmLabel,
-              onPressed: _confirm,
-              isLoading: _isLoading,
-            ),
-        ],
+        ),
       ),
     );
   }

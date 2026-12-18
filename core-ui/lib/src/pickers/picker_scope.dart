@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:gasione_core_api/gasione_core_api.dart';
+
+import 'picker_definition.dart';
 
 /// Makes the host's launcher available without a dependency on platform-app.
 final class PickerScope extends InheritedWidget {

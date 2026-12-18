@@ -43,6 +43,7 @@ class AppResultPage extends StatelessWidget {
             onPrimaryAction: onPrimaryAction,
             secondaryActionLabel: secondaryActionLabel,
             onSecondaryAction: onSecondaryAction,
+            showDivider: false,
           ),
         ),
       ),

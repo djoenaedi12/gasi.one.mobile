@@ -8,7 +8,7 @@ Widget _app({
   Locale locale = const Locale('en'),
   required WidgetBuilder builder,
 }) => MaterialApp(
-  theme: theme ?? AppTheme.light(),
+  theme: theme ?? ThemeData(brightness: Brightness.light),
   locale: locale,
   supportedLocales: AppLocalizations.supportedLocales,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -17,8 +17,8 @@ Widget _app({
 
 void main() {
   for (final (mode, theme, palette) in [
-    ('light', AppTheme.light(), AppColors.light),
-    ('dark', AppTheme.dark(), AppColors.dark),
+    ('light', ThemeData(brightness: Brightness.light), AppColors.light),
+    ('dark', ThemeData(brightness: Brightness.dark), AppColors.dark),
   ]) {
     testWidgets('feedback variants follow $mode tokens and retain text', (
       tester,

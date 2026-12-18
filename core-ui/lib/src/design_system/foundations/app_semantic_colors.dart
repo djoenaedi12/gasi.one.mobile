@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 /// Colors that express application meaning but are not part of [ColorScheme].
 ///
 /// Material already provides the destructive/error colors. Success, warning,
@@ -20,6 +22,22 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
     required this.infoContainer,
     required this.onInfoContainer,
   });
+
+  factory AppSemanticColors.fromPalette(AppPalette palette) =>
+      AppSemanticColors(
+        success: palette.success,
+        onSuccess: palette.successForeground,
+        successContainer: palette.successSoft,
+        onSuccessContainer: palette.successText,
+        warning: palette.warning,
+        onWarning: palette.warningForeground,
+        warningContainer: palette.warningSoft,
+        onWarningContainer: palette.warningText,
+        info: palette.info,
+        onInfo: palette.infoForeground,
+        infoContainer: palette.infoSoft,
+        onInfoContainer: palette.infoText,
+      );
 
   final Color success;
   final Color onSuccess;
@@ -106,5 +124,6 @@ class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
 
 extension AppSemanticColorsBuildContext on BuildContext {
   AppSemanticColors get semanticColors =>
-      Theme.of(this).extension<AppSemanticColors>()!;
+      Theme.of(this).extension<AppSemanticColors>() ??
+      AppSemanticColors.fromPalette(appColors);
 }

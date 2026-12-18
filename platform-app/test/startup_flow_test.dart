@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gasione/app/app_entry_page.dart';
-import 'package:gasione/app/device_access_gate.dart';
-import 'package:gasione/app/startup_gate.dart';
+import 'package:gasione/app/startup/device_access_gate.dart';
+import 'package:gasione/app/startup/startup_gate.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart'
     show DeviceSecurityPolicy;
@@ -21,14 +20,17 @@ final class _Auth implements AuthRestorer {
   }
 }
 
-Widget _featureShell(_Auth auth) => MaterialApp(
+Widget _app(Widget child, {Locale? locale}) => MaterialApp(
+  theme: AppTheme.light(),
+  locale: locale,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
-  home: AppEntryPage(
-    auth: auth,
-    buildDestination: (_, status) =>
-        Scaffold(body: Text('page:${status.name}')),
-  ),
+  home: child,
+);
+
+Widget _featurePage(_Auth auth) => StartupGate<AuthStatus>(
+  initialize: auth.restore,
+  builder: (status) => Scaffold(body: Text('page:${status.name}')),
 );
 
 void main() {
@@ -100,9 +102,11 @@ void main() {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
-          DeviceAccessGate(
-            security: const DeviceSecurityPolicy().evaluate(report),
-            child: const SizedBox.shrink(),
+          _app(
+            DeviceAccessGate(
+              security: const DeviceSecurityPolicy().evaluate(report),
+              child: const SizedBox.shrink(),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -141,29 +145,41 @@ void main() {
       final auth = _Auth();
       var initializationCalls = 0;
       await tester.pumpWidget(
-        StartupGate<DeviceSecurity>(
-          initialize: () {
-            initializationCalls++;
-            return services.future;
-          },
-          builder: (security) =>
-              DeviceAccessGate(security: security, child: _featureShell(auth)),
+        _app(
+          StartupGate<AuthStatus?>(
+            initialize: () async {
+              initializationCalls++;
+              final security = await services.future;
+              if (!DeviceAccessGate.allows(security)) return null;
+              return auth.restore();
+            },
+            builder: (status) => Scaffold(body: Text('page:${status!.name}')),
+          ),
         ),
       );
       expect(auth.calls, 0);
-      expect(find.byType(AppSplashPage), findsOneWidget);
+      final splash = tester.element(find.byType(AppSplashPage));
+      final application = tester.element(find.byType(MaterialApp));
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
       services.complete(
         const DeviceSecurity(unsafeDevice: false, signatureValid: true),
       );
       await tester.pump();
-      expect(auth.calls, 0);
+      expect(auth.calls, 1);
+      expect(tester.element(find.byType(AppSplashPage)), same(splash));
+      expect(tester.element(find.byType(MaterialApp)), same(application));
+      expect(
+        tester.state<NavigatorState>(find.byType(Navigator)),
+        same(navigator),
+      );
       await tester.pump(const Duration(seconds: 2));
       await tester.pump();
       expect(auth.calls, 1);
       expect(find.text('page:${status.name}'), findsNothing);
       expect(find.byType(AppSplashPage), findsOneWidget);
 
+      expect(tester.element(find.byType(AppSplashPage)), same(splash));
       auth.session.complete(status);
       await tester.pumpAndSettle();
       expect(find.text('page:${status.name}'), findsOneWidget);
@@ -180,11 +196,11 @@ void main() {
     ),
     (
       const DeviceSecurity(unsafeDevice: false, signatureValid: false),
-      'Invalid application',
+      'Invalid Application',
     ),
     (
       const DeviceSecurity(unsafeDevice: true, signatureValid: false),
-      'Invalid application',
+      'Invalid Application',
     ),
   ];
   for (final (security, title) in denied) {
@@ -194,12 +210,12 @@ void main() {
       (tester) async {
         final auth = _Auth();
         await tester.pumpWidget(
-          DeviceAccessGate(security: security, child: _featureShell(auth)),
+          _app(DeviceAccessGate(security: security, child: _featurePage(auth))),
         );
         await tester.pumpAndSettle();
         expect(find.text(title), findsOneWidget);
         expect(auth.calls, 0);
-        expect(find.byType(AppEntryPage), findsNothing);
+        expect(find.byType(StartupGate<AuthStatus>), findsNothing);
         expect(find.byType(MaterialApp), findsOneWidget);
         if (security.signatureValid) {
           expect(find.byTooltip('Check result unavailable'), findsNWidgets(3));
@@ -222,10 +238,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const DeviceAccessGate(
-        security: DeviceSecurity(unsafeDevice: true, signatureValid: true),
-        locale: Locale('id'),
-        child: SizedBox.shrink(),
+      _app(
+        const DeviceAccessGate(
+          security: DeviceSecurity(unsafeDevice: true, signatureValid: true),
+          child: SizedBox.shrink(),
+        ),
+        locale: const Locale('id'),
       ),
     );
     await tester.pumpAndSettle();

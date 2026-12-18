@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/components/dialogs/app_dialog.dart';
+import '../design_system/foundations/app_colors.dart';
 import '../design_system/foundations/app_radius.dart';
 import '../design_system/foundations/app_spacing.dart';
 import 'picker_header.dart';
@@ -12,11 +14,14 @@ abstract final class AppPickerDialog {
     String? title,
     required WidgetBuilder builder,
     bool barrierDismissible = true,
+    bool shrinkWrap = false,
   }) => showDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.5),
+    barrierColor: AppColors.scrim,
     builder: (context) => Dialog(
+      backgroundColor: context.appColors.popover,
+      surfaceTintColor: Colors.transparent,
       alignment: Alignment.center,
       constraints: const BoxConstraints(maxWidth: 520, maxHeight: 600),
       insetPadding: const EdgeInsets.all(AppSpacing.lg),
@@ -25,14 +30,16 @@ abstract final class AppPickerDialog {
       ),
       clipBehavior: Clip.antiAlias,
       child: FractionallySizedBox(
-        heightFactor: 0.85,
+        heightFactor: shrinkWrap ? null : 0.85,
         child: Column(
+          mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: PickerHeader(title: title),
+            PickerHeader.dialog(title: title),
+            const AppDialogDivider(),
+            Flexible(
+              fit: shrinkWrap ? FlexFit.loose : FlexFit.tight,
+              child: builder(context),
             ),
-            Expanded(child: builder(context)),
           ],
         ),
       ),

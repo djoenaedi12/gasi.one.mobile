@@ -30,7 +30,7 @@ class DeviceSecurityReport {
   final bool signatureValid;
 }
 
-/// Policy result consumed by the host and temporary legacy adapters.
+/// Device access policy result consumed by the host.
 class DeviceSecurity {
   const DeviceSecurity({
     required this.unsafeDevice,
@@ -47,7 +47,7 @@ class DeviceSecurity {
 }
 
 /// Created once by the host before any feature sends requests.
-/// FOUNDATION: shared runtime contract, retained after legacy migration.
+/// Shared runtime information used by the host and features.
 class AppRuntime {
   const AppRuntime({
     required this.info,

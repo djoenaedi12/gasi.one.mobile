@@ -15,10 +15,19 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class Config {
-  // TRANSITION[LEGACY-NAVIGATION]: emitted by Home after local verification.
-  // Remove when the host receives readiness directly from the auth capability.
-  static VoidCallback? onAuthenticatedAreaReady;
-  static String baseUrl = "https://YmFzZS1hcGkucGVvcGxlY2FyZS5pZC9ld2YtYmFzZQ==";
+  // TRANSITION[LEGACY-AUTH]: supplied by the host while business pages migrate.
+  static AuthProvider? authProvider;
+  static VoidCallback? restartApp;
+  static Future<bool> Function(String)? verifyLocalPin;
+  static Future<void> Function(BuildContext)? openVerificationSettings;
+  static Future<void> Function(BuildContext)? openChangePin;
+  static Future<void> Function(BuildContext)? openAccounts;
+  static Future<void> Function()? onLegacySessionExpired;
+
+  static String companyRoute = '/auth/company';
+  static String loginRoute = '/auth/login';
+  static String baseUrl =
+      "https://YmFzZS1hcGkucGVvcGxlY2FyZS5pZC9ld2YtYmFzZQ==";
   static String baseClientId = "RVdGLU1vYmlsZQ==";
   static String baseClientSecret = "Y2FiN2M2OTlhNDM1NGJkYzQyOWRiNDc1";
   static String baseUsername = "bW9iaWxl";
@@ -60,27 +69,33 @@ class Config {
     List<Module> menuModules = [];
     for (var role in Config.user!.roles) {
       for (var menu in role.menus) {
-        if(menu.visible == true && menu.url == route) {
+        if (menu.visible == true && menu.url == route) {
           for (var child in menu.childs) {
-            if(child.visible == true && hasMenuAccess(child.id) == true) {
+            if (child.visible == true && hasMenuAccess(child.id) == true) {
               String module = menu.module ?? "";
-              var title = child.title.startsWith("tr(") ? child.title.substring(3, child.title.length - 1).tr() : child.title;
-              var icon = IconData(int.parse("${child.classStr}"), fontFamily: "MaterialIcons");
-              menuModules.add(Module(
-                title,
-                false,
-                icon,
-                () {
-                  Navigator.pushNamed(
-                    context,
-                    child.url,
-                    arguments: ScreenArgument(title, icon, null),
-                  ).then((value) {
-                  });
-                },
-                module,
-                menu.sequence,
-              ));
+              var title = child.title.startsWith("tr(")
+                  ? child.title.substring(3, child.title.length - 1).tr()
+                  : child.title;
+              var icon = IconData(
+                int.parse("${child.classStr}"),
+                fontFamily: "MaterialIcons",
+              );
+              menuModules.add(
+                Module(
+                  title,
+                  false,
+                  icon,
+                  () {
+                    Navigator.pushNamed(
+                      context,
+                      child.url,
+                      arguments: ScreenArgument(title, icon, null),
+                    ).then((value) {});
+                  },
+                  module,
+                  menu.sequence,
+                ),
+              );
             }
           }
         }
@@ -97,7 +112,9 @@ class Config {
   static bool hasMenuAccess(int? menuId) {
     for (var role in Config.user!.roles) {
       for (var menu in role.menus) {
-        if(menu.visible == true && menu.menuType == MenuType.MOBILE && menu.id == menuId) {
+        if (menu.visible == true &&
+            menu.menuType == MenuType.MOBILE &&
+            menu.id == menuId) {
           return true;
         }
       }
@@ -108,7 +125,7 @@ class Config {
 
   static String? oldAttachment(String? oldAttachment, List<Media> medias) {
     for (var media in medias) {
-      if(media.oldAttachment) {
+      if (media.oldAttachment) {
         return oldAttachment;
       }
     }
@@ -119,7 +136,7 @@ class Config {
   static List<Media> excludeOldAttachment(List<Media> medias) {
     List<Media> _medias = [];
     for (var media in medias) {
-      if(!media.oldAttachment) {
+      if (!media.oldAttachment) {
         _medias.add(media);
       }
     }
@@ -128,13 +145,15 @@ class Config {
   }
 
   static bool hasPermission(String entity, String action) {
-    if(user != null) {
-      String permission = "${entity.toLowerCase().trim()}_${action.toLowerCase().trim()}";
+    if (user != null) {
+      String permission =
+          "${entity.toLowerCase().trim()}_${action.toLowerCase().trim()}";
       for (var role in user!.roles) {
         for (var accessRight in role.accessRights) {
-          if(accessRight.entity != null && accessRight.action != null) {
-            String key = "${accessRight.entity!.name.toLowerCase().trim()}_${accessRight.action!.name.toLowerCase().trim()}";
-            if(key == permission) {
+          if (accessRight.entity != null && accessRight.action != null) {
+            String key =
+                "${accessRight.entity!.name.toLowerCase().trim()}_${accessRight.action!.name.toLowerCase().trim()}";
+            if (key == permission) {
               return true;
             }
           }

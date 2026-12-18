@@ -7,17 +7,20 @@ import 'package:gasione_core_ui/src/design_system/foundations/app_semantic_color
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 import 'package:gasione_core_ui/src/localization/l10n/app_localizations.dart';
 
-/// Shared security feedback. The host supplies observations and an exit action;
-/// this page never checks the device, decides access, or terminates the process.
+/// Shared security feedback. The host supplies observations and actions; this
+/// page never checks the device, decides access, opens a store, or terminates
+/// the process.
 class AppDeviceAccessDeniedPage extends StatelessWidget {
   const AppDeviceAccessDeniedPage({
     super.key,
     required this.security,
     required this.onExit,
+    this.onGetOfficialApp,
   });
 
   final DeviceSecurity security;
   final VoidCallback onExit;
+  final VoidCallback? onGetOfficialApp;
 
   @override
   Widget build(BuildContext context) {
@@ -35,32 +38,47 @@ class AppDeviceAccessDeniedPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.only(
-                          top: AppSpacing.xl + AppSpacing.xs,
-                          bottom: AppSpacing.lg,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildHeading(context, strings),
-                            if (security.signatureValid)
-                              ..._buildDeviceRequirements(strings)
-                            else ...[
-                              const SizedBox(height: AppSpacing.md),
-                              AppText(
-                                strings.invalidApplicationMessage,
-                                textAlign: TextAlign.center,
-                                tone: AppTextTone.muted,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.lg,
                               ),
-                            ],
-                          ],
-                        ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight:
+                                      (constraints.maxHeight -
+                                              (AppSpacing.lg * 2))
+                                          .clamp(0, double.infinity),
+                                ),
+                                child: Center(
+                                  child: Column(
+                                    key: const Key(
+                                      'device-access-denied-content',
+                                    ),
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      _buildHeading(context, strings),
+                                      if (security.signatureValid)
+                                        ..._buildDeviceRequirements(strings)
+                                      else
+                                        ..._buildInvalidApplication(strings),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                       ),
                     ),
                     AppButton.primary(
-                      label: strings.exitApplication,
-                      onPressed: onExit,
+                      label: security.signatureValid
+                          ? strings.exitApplication
+                          : strings.getOfficialApplication,
+                      onPressed: security.signatureValid
+                          ? onExit
+                          : onGetOfficialApp ?? onExit,
                       expand: true,
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -93,9 +111,11 @@ class AppDeviceAccessDeniedPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.xl),
           ),
           child: Icon(
-            Icons.warning_amber_rounded,
+            security.signatureValid
+                ? Icons.warning_amber_rounded
+                : Icons.gpp_bad_outlined,
             color: semantic.onWarningContainer,
-            size: 28,
+            size: 30,
           ),
         ),
         const SizedBox(height: AppSpacing.md + AppSpacing.xxs),
@@ -109,6 +129,36 @@ class AppDeviceAccessDeniedPage extends StatelessWidget {
       ],
     );
   }
+
+  List<Widget> _buildInvalidApplication(AppLocalizations strings) => [
+    const SizedBox(height: AppSpacing.sm),
+    AppText(
+      strings.invalidApplicationMessage,
+      textAlign: TextAlign.center,
+      tone: AppTextTone.muted,
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppText(strings.deviceRemediationTitle),
+          const SizedBox(height: AppSpacing.xs),
+          _NumberedInstruction(
+            number: 1,
+            text: strings.invalidApplicationDeleteInstruction,
+          ),
+          _NumberedInstruction(
+            number: 2,
+            text: strings.invalidApplicationReinstallInstruction,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppText(strings.deviceAdministratorHelp, tone: AppTextTone.muted),
+        ],
+      ),
+    ),
+  ];
 
   List<Widget> _buildDeviceRequirements(AppLocalizations strings) {
     final report = security.report;

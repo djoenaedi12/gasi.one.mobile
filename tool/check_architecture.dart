@@ -23,9 +23,25 @@ void main(List<String> arguments) {
       packages[match.group(1)!] = entry.parent;
     }
   }
-  final directives = RegExp(r'''(?:import|export)\s+['"]([^'"]+)['"]''');
+  final directives = RegExp(r'''(?:import|export|part)\s+['"]([^'"]+)['"]''');
   var violations = 0;
   for (final source in packages.entries) {
+    final packageFiles = source.value
+        .listSync(recursive: true, followLinks: false)
+        .whereType<File>()
+        .where(
+          (file) =>
+              !file.path.contains('/build/') &&
+              !file.path.contains('/.dart_tool/'),
+        )
+        .map((file) => file.path.substring(source.value.path.length + 1));
+    for (final violation in pluginStructureViolations(
+      packageName: source.key,
+      packageFiles: packageFiles,
+    )) {
+      ++violations;
+      stderr.writeln('${source.value.path}: $violation');
+    }
     for (final file in Directory(
       '${source.value.path}/lib',
     ).listSync(recursive: true)) {

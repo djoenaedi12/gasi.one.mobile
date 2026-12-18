@@ -215,11 +215,37 @@ class AppLocalizationsId extends AppLocalizations {
       'GASI:One memerlukan perangkat fisik tanpa root atau jailbreak, dengan mode pengembang dinonaktifkan, dan aplikasi terpasang di penyimpanan internal.\n\nGunakan perangkat lain jika perangkat di-root, di-jailbreak, atau berupa emulator. Nonaktifkan mode pengembang, atau pasang ulang di penyimpanan internal bila diperlukan.\n\nHubungi administrator jika membutuhkan bantuan.';
 
   @override
-  String get invalidApplicationTitle => 'Aplikasi tidak valid';
+  String get invalidApplicationTitle => 'Aplikasi Tidak Valid';
 
   @override
   String get invalidApplicationMessage =>
-      'Signature aplikasi tidak cocok. Silakan pasang ulang aplikasi dari toko resmi.';
+      'Salinan GASI:One ini tidak dipasang dari Google Play atau App Store. Untuk melindungi data Anda, aplikasi ini tidak dapat digunakan.';
+
+  @override
+  String get invalidApplicationDeleteInstruction => 'Hapus aplikasi ini';
+
+  @override
+  String get invalidApplicationReinstallInstruction =>
+      'Pasang ulang dari Google Play atau App Store';
+
+  @override
+  String get getOfficialApplication => 'Dapatkan aplikasi resmi';
+
+  @override
+  String get updateRequiredTitle => 'Pembaruan Diperlukan';
+
+  @override
+  String get updateRequiredMessage =>
+      'Versi baru GASI:One sudah tersedia. Perbarui aplikasi untuk tetap menggunakannya.';
+
+  @override
+  String get yourApplicationVersion => 'Versi Anda';
+
+  @override
+  String get minimumApplicationVersion => 'Versi minimum yang didukung';
+
+  @override
+  String get updateApplicationNow => 'Perbarui sekarang';
 
   @override
   String get exitApplication => 'Keluar';

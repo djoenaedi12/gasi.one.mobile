@@ -1,28 +1,34 @@
 import 'dart:io';
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
+import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
+import 'config/auth_directory.dart';
 
-/// Shared services created before the application shell can open.
-/// Read [initialize] for the startup order; session restore happens afterwards
-/// in AppEntryPage. These instances survive a legacy soft restart.
+/// Shared services prepared during startup, before session restoration.
+/// These instances survive an application shell restart.
 class AppDependencies {
   AppDependencies({
     required this.runtime,
     required this.notifications,
     required this.preferences,
     this.initialLocale,
-    this.createPlugins,
-  });
+    this.createAuthApi,
+    this.authLogoDirectory,
+    this.minimumSupportedVersion = const String.fromEnvironment(
+      'GASIONE_MINIMUM_SUPPORTED_VERSION',
+      defaultValue: String.fromEnvironment('GASIONE_FORCE_UPDATE_VERSION'),
+    ),
+    GlobalKey<NavigatorState>? navigatorKey,
+    AuthDirectoryConfiguration? authDirectory,
+  }) : navigatorKey = navigatorKey ?? GlobalKey<NavigatorState>(),
+       authDirectory = authDirectory ?? productionAuthDirectory();
 
-  /// Fresh plugin instances for each shell, including a legacy soft restart.
-  final List<AppPlugin> Function()? createPlugins;
   final AppRuntime runtime;
   final NotificationService notifications;
   final SharedPreferences preferences;
@@ -32,23 +38,19 @@ class AppDependencies {
     'Version': runtime.info.version,
     'Accept-Language': preferences.getString('language') ?? 'en',
   };
-  // TRANSITION[LEGACY-EPC]: compatibility getter for Config.cameraPreference.
-  // Move ownership to the camera/settings capability when its callers migrate.
-  String get cameraPreference {
-    final saved = preferences.getString('cameraPreference');
-    return saved?.isNotEmpty == true
-        ? saved!
-        : Platform.isIOS
-        ? 'inapp'
-        : 'system';
-  }
+  final AuthDirectoryConfiguration authDirectory;
+  final ApiClient Function(TokenStorage, TokenRefresher)? createAuthApi;
+  final Future<String> Function()? authLogoDirectory;
+  final String minimumSupportedVersion;
 
   final Locale? initialLocale;
-  final navigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> navigatorKey;
   Future<void>? _permissionRequest;
   bool _disposed = false;
 
-  static Future<AppDependencies> initialize() async {
+  static Future<AppDependencies> initialize({
+    GlobalKey<NavigatorState>? navigatorKey,
+  }) async {
     // 1. Prepare native/UI prerequisites before reading application state.
     await _preparePlatform();
 
@@ -57,7 +59,7 @@ class AppDependencies {
     final storage = CachedPreferencesStorage(preferences);
 
     // 3. Read app/device information and evaluate device security.
-    // The host checks this result before creating the feature shell.
+    // The host checks this result before creating auth/context services.
     final runtime = await AppRuntimeService(storage).load();
 
     // 4. Read presentation settings without restoring a user session yet.
@@ -71,14 +73,13 @@ class AppDependencies {
       notifications: notifications,
       preferences: preferences,
       initialLocale: initialLocale,
+      navigatorKey: navigatorKey,
     );
   }
 
   static Future<void> _preparePlatform() async {
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    await EasyLocalization.ensureInitialized();
-    // COMPAT[ANDROID-CA]: preserve supported devices' CA trust. This is not
-    // automatically removable when legacy code is retired.
+    // COMPAT[ANDROID-CA]: preserve supported devices' certificate trust.
     final certificate = await rootBundle.load('assets/ca/isrgrootx1.pem');
     SecurityContext.defaultContext.setTrustedCertificatesBytes(
       certificate.buffer.asUint8List(
@@ -99,8 +100,8 @@ class AppDependencies {
       // settings beyond EPC removal; a channel change needs its own migration.
       androidChannel: const AndroidNotificationChannel(
         'your channel id',
-        'your channel name',
-        description: 'your channel description',
+        'GASI:One notifications',
+        description: 'General GASI:One application notifications.',
         importance: Importance.max,
       ),
     );

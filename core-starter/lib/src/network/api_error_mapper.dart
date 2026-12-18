@@ -1,41 +1,80 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_core_starter/src/network/api_exception.dart';
 
 abstract final class ApiErrorMapper {
   static ApiException fromDio(DioException error) {
-    return switch (error.type) {
-      DioExceptionType.cancel => const ApiException(ApiExceptionType.cancelled),
+    final type = switch (error.type) {
+      DioExceptionType.cancel => ApiExceptionType.cancelled,
       DioExceptionType.connectionTimeout ||
       DioExceptionType.receiveTimeout ||
       DioExceptionType.sendTimeout ||
-      DioExceptionType.transformTimeout => ApiException(
-        ApiExceptionType.timeout,
-        message: _responseMessage(error.response),
-        statusCode: error.response?.statusCode,
-        code: _code(error.response?.data),
-        errors: _errors(error.response?.data),
-      ),
-      DioExceptionType.connectionError => ApiException(
+      DioExceptionType.transformTimeout => ApiExceptionType.timeout,
+      DioExceptionType.connectionError => ApiExceptionType.network,
+      DioExceptionType.badResponse => ApiExceptionType.badResponse,
+      DioExceptionType.unknown when isConnectionFailure(error) =>
         ApiExceptionType.network,
-        message: _responseMessage(error.response),
-      ),
-      DioExceptionType.badResponse => ApiException(
-        ApiExceptionType.badResponse,
-        message: _responseMessage(error.response),
-        statusCode: error.response?.statusCode,
-        code: _code(error.response?.data),
-        errors: _errors(error.response?.data),
-      ),
       DioExceptionType.badCertificate ||
-      DioExceptionType.unknown => ApiException(
-        ApiExceptionType.unknown,
-        message: _responseMessage(error.response),
-        statusCode: error.response?.statusCode,
-        code: _code(error.response?.data),
-        errors: _errors(error.response?.data),
-      ),
+      DioExceptionType.unknown => ApiExceptionType.unknown,
     };
+    if (type == ApiExceptionType.cancelled) {
+      return const ApiException(ApiExceptionType.cancelled);
+    }
+
+    final response = error.response;
+    final cause = error.error;
+    return ApiException(
+      type,
+      message: _responseMessage(response),
+      statusCode: response?.statusCode,
+      code: _code(response?.data),
+      errors: _errors(response?.data),
+      transportError: (
+        type: error.type.name,
+        cause: cause?.runtimeType,
+        osErrorCode: cause is SocketException ? cause.osError?.errorCode : null,
+      ),
+    );
+  }
+
+  // Dart can wrap socket and TLS failures in HttpException, and Dio reports
+  // these as unknown. The text of an interrupted connection can vary by OS.
+  static bool isConnectionFailure(DioException error) =>
+      error.type == DioExceptionType.unknown &&
+      switch (error.error) {
+        SocketException() => true,
+        TlsException(:final message) =>
+          message == 'Connection terminated during handshake',
+        HttpException(:final message) =>
+          error.response == null && _isHttpConnectionFailure(message),
+        _ => false,
+      };
+
+  static bool _isHttpConnectionFailure(String message) {
+    final reason = message.trim().toLowerCase();
+    if (reason == 'connection terminated during handshake') return true;
+    if (reason.contains('certificate') || reason.contains('handshake')) {
+      return false;
+    }
+
+    // Errors from the HTTP parser, proxy configuration, and request
+    // cancellation should not be retried as transport interruptions.
+    return !const [
+      'invalid ',
+      'failed to parse http',
+      'illegal value ',
+      'the content-length header',
+      'chunk size ',
+      'content size ',
+      'unexpected response',
+      'no content even though',
+      'no proxies ',
+      'proxy ',
+      'request has been aborted',
+      'the authentication challenge',
+    ].any(reason.startsWith);
   }
 
   static String? _responseMessage(Response<dynamic>? response) {

@@ -304,15 +304,21 @@ void main() {
     var fail = true;
     final searches = <String>[];
     final pages = <int>[];
+    final nextPage = Completer<void>();
+    final firstPage = [
+      _alpha,
+      for (var i = 0; i < 14; i++)
+        RequestReference(id: 10 + i, label: 'Employee $i'),
+    ];
     final repository = _Repository((search, page, filters) async {
       searches.add(search);
       pages.add(page);
       expect(filters, {'active': true});
       if (fail) return const FailureResult(NetworkFailure());
       if (search.isNotEmpty) return _page([_beta]);
-      return page == 0
-          ? _page([_alpha], totalPages: 2)
-          : _page([_beta], page: 1, totalPages: 2);
+      if (page == 0) return _page(firstPage, totalPages: 2);
+      await nextPage.future;
+      return _page([_beta], page: 1, totalPages: 2);
     });
     await tester.pumpWidget(
       _app(
@@ -341,9 +347,24 @@ void main() {
     fail = false;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Load more'));
-    await tester.pumpAndSettle();
     expect(find.text('Alpha'), findsOneWidget);
+    final list = find.byType(ListView);
+    await tester.drag(list, const Offset(0, -1000));
+    await tester.pump();
+    expect(pages, [0, 0, 1]);
+    expect(find.byType(AppSkeleton), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    nextPage.complete();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Beta'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Beta'), findsOneWidget);
     expect(pages, [0, 0, 1]);
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
@@ -389,6 +410,8 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(AppSkeleton), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

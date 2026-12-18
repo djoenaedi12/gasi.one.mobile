@@ -1,0 +1,35 @@
+name: gasione_plugin_auth
+description: Company selection and incremental authentication for GASI One.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.5
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  gasione_core_api: ^0.1.0
+  gasione_core_starter: ^0.1.0
+  gasione_core_ui: ^0.1.0
+  flutter_bloc: ^9.1.1
+  flutter_html: ^3.0.0
+  shared_preferences: ^2.5.5
+  flutter_secure_storage: ^11.2.0
+  path_provider: ^2.1.5
+  intl: ^0.20.3
+  local_auth: ^2.3.0
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  dio: ^5.11.1
+
+flutter:
+  generate: true

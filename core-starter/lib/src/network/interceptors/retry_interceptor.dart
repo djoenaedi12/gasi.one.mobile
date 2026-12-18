@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
+import '../api_error_mapper.dart';
 import '../request_retry_policy.dart';
 
 class RetryInterceptor extends Interceptor {
@@ -21,6 +23,12 @@ class RetryInterceptor extends Interceptor {
     }
 
     request.extra[_retryCountKey] = retryCount + 1;
+    if (kDebugMode && ApiErrorMapper.isConnectionFailure(err)) {
+      debugPrint(
+        '[network] ${request.method} retry=${retryCount + 1}/$maxRetries'
+        ' cause=${err.error.runtimeType}',
+      );
+    }
     await Future<void>.delayed(Duration(milliseconds: 250 * (1 << retryCount)));
 
     if (request.cancelToken?.isCancelled == true) {
@@ -50,7 +58,8 @@ class RetryInterceptor extends Interceptor {
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.sendTimeout ||
-        error.type == DioExceptionType.transformTimeout) {
+        error.type == DioExceptionType.transformTimeout ||
+        ApiErrorMapper.isConnectionFailure(error)) {
       return true;
     }
 

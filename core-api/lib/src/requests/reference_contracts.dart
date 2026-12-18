@@ -10,11 +10,15 @@ final class RequestReference {
     required this.id,
     required this.label,
     this.code,
+    this.subtitle,
+    this.version,
     this.eligible = true,
   });
   final int id;
   final String label;
   final String? code;
+  final String? subtitle;
+  final int? version;
   final bool eligible;
 }
 

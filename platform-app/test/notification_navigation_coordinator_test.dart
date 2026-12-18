@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gasione/app/notification_navigation_coordinator.dart';
+import 'package:gasione/app/navigation/notification_navigation_coordinator.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
 ActiveBusinessContext _context(String session, {String company = 'ACME'}) =>

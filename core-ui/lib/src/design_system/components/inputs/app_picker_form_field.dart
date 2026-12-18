@@ -4,6 +4,8 @@ import 'package:gasione_core_ui/src/design_system/components/typography/app_labe
 import 'package:gasione_core_ui/src/design_system/foundations/app_radius.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import 'app_input_style.dart';
+
 /// A form field that opens a picker and stores its selected value.
 ///
 /// The picker launcher is supplied by the caller, allowing the component to remain
@@ -16,9 +18,13 @@ class AppPickerFormField<T> extends StatefulWidget {
     required this.onPick,
     required this.onChanged,
     this.hint,
+    this.helperText,
+    this.helperMaxLines,
+    this.tooltip,
     this.enabled = true,
     this.labelAbove = true,
     this.requiredIndicator = false,
+    this.icon = Icons.chevron_right,
     this.validator,
     this.errorText,
     this.autovalidateMode = AutovalidateMode.disabled,
@@ -31,9 +37,13 @@ class AppPickerFormField<T> extends StatefulWidget {
   final Future<T?> Function(BuildContext context) onPick;
   final ValueChanged<T?>? onChanged;
   final String? hint;
+  final String? helperText;
+  final int? helperMaxLines;
+  final String? tooltip;
   final bool enabled;
   final bool labelAbove;
   final bool requiredIndicator;
+  final IconData icon;
   final FormFieldValidator<T>? validator;
   final String? errorText;
   final AutovalidateMode autovalidateMode;
@@ -67,6 +77,7 @@ class _AppPickerFormFieldState<T> extends State<AppPickerFormField<T>> {
             onTap: canInteract ? () => _openPicker(fieldState) : null,
             borderRadius: BorderRadius.circular(AppRadius.md),
             child: InputDecorator(
+              baseStyle: AppInputStyle.textStyle(context, enabled: canInteract),
               isEmpty: selected == null,
               decoration: InputDecoration(
                 enabled: canInteract,
@@ -75,14 +86,29 @@ class _AppPickerFormFieldState<T> extends State<AppPickerFormField<T>> {
                     : AppLabel(
                         text: widget.label,
                         requiredIndicator: widget.requiredIndicator,
+                        tooltip: widget.tooltip,
                       ),
                 hintText: widget.hint,
+                helperText: widget.helperText,
+                helperMaxLines: widget.helperMaxLines,
                 error: fieldState.errorText == null
                     ? null
-                    : AppInputDecorationError(fieldState.errorText!),
-                suffixIcon: const Icon(Icons.chevron_right),
-              ),
-              child: selected == null ? null : Text(widget.labelOf(selected)),
+                    : AppInputDecorationError(
+                        fieldState.errorText!,
+                        helperText: widget.helperText,
+                        helperMaxLines: widget.helperMaxLines,
+                      ),
+                suffixIcon: Icon(widget.icon),
+              ).applyDefaults(AppInputStyle.decoration(context)),
+              child: selected == null
+                  ? null
+                  : Text(
+                      widget.labelOf(selected),
+                      style: AppInputStyle.textStyle(
+                        context,
+                        enabled: canInteract,
+                      ),
+                    ),
             ),
           ),
         );
@@ -98,6 +124,7 @@ class _AppPickerFormFieldState<T> extends State<AppPickerFormField<T>> {
         AppLabel(
           text: widget.label,
           requiredIndicator: widget.requiredIndicator,
+          tooltip: widget.tooltip,
         ),
         const SizedBox(height: AppSpacing.xs),
         field,

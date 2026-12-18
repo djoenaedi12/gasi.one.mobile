@@ -2,11 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
 import '../../design_system/components/buttons/app_button.dart';
-import '../../design_system/components/typography/app_text.dart';
+import '../../design_system/components/feedback/app_loading.dart';
+import '../../design_system/components/surfaces/app_initial_avatar.dart';
+import '../../design_system/foundations/app_colors.dart';
+import '../../design_system/foundations/app_semantic_colors.dart';
 import '../../design_system/foundations/app_spacing.dart';
-import '../../localization/failure_localization.dart';
+import '../../design_system/foundations/app_typography.dart';
 import '../../localization/l10n/app_localizations.dart';
 import '../localization/request_localizations.dart';
+import 'request_action_dialog.dart';
+import 'request_form_exit_dialog.dart';
+
+AppBar buildRequestAppBar(
+  BuildContext context, {
+  required String title,
+  Widget? leading,
+  List<Widget>? actions,
+}) => AppBar(
+  backgroundColor: context.appColors.card,
+  foregroundColor: context.appColors.foreground,
+  elevation: 0,
+  shadowColor: Colors.transparent,
+  surfaceTintColor: Colors.transparent,
+  title: Text(title),
+  leading: leading,
+  actions: actions,
+);
 
 Future<T?> showRequestModal<T>(
   BuildContext context, {
@@ -22,46 +43,58 @@ Future<T?> showRequestModal<T>(
   ),
 );
 
-Future<String?> showRequestRemarkDialog(
-  BuildContext context, {
-  required String title,
-}) async {
-  final strings = RequestLocalizations.of(context);
-  final controller = TextEditingController();
-  try {
-    return await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(labelText: strings.remark),
-          maxLines: 3,
+class RequestStatusBadge extends StatelessWidget {
+  const RequestStatusBadge({super.key, required this.status, this.label});
+  final WorkflowStatus status;
+  final String? label;
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final semanticColors = context.semanticColors;
+    final (background, foreground) = switch (status) {
+      WorkflowStatus.approved => (
+        semanticColors.successContainer,
+        semanticColors.onSuccessContainer,
+      ),
+      WorkflowStatus.rejected ||
+      WorkflowStatus.cancelled ||
+      WorkflowStatus.revoked => (
+        colors.destructiveSoft,
+        colors.destructiveText,
+      ),
+      WorkflowStatus.drafted => (colors.muted, colors.mutedForeground),
+      WorkflowStatus.pulledBack => (
+        semanticColors.infoContainer,
+        colors.mutedForeground,
+      ),
+      _ => (semanticColors.warningContainer, semanticColors.onWarningContainer),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+        child: Text(
+          label ?? RequestLocalizations.of(context).status(status.wireValue),
+          style: AppTypography.of(context).labelMedium
+              ?.copyWith(color: foreground),
         ),
-        actions: [
-          AppButton.ghost(
-            label: strings.cancel,
-            onPressed: () => Navigator.pop(context),
-          ),
-          AppButton.primary(
-            label: title,
-            onPressed: () => Navigator.pop(context, controller.text),
-          ),
-        ],
       ),
     );
-  } finally {
-    controller.dispose();
   }
 }
 
-class RequestStatusBadge extends StatelessWidget {
-  const RequestStatusBadge({super.key, required this.status});
-  final WorkflowStatus status;
+class RequestEmployeeAvatar extends StatelessWidget {
+  const RequestEmployeeAvatar({super.key, required this.name, this.size = 40});
+
+  final String name;
+  final double size;
+
   @override
-  Widget build(BuildContext context) => Chip(
-    label: Text(RequestLocalizations.of(context).status(status.wireValue)),
-  );
+  Widget build(BuildContext context) =>
+      AppInitialAvatar(name: name, size: size);
 }
 
 class RequestEmployeeHeader extends StatelessWidget {
@@ -113,6 +146,9 @@ class RequestApprovalProgress extends StatelessWidget {
           subtitle: Text(
             [
               if (entry.executor != null) entry.executor!.name,
+              if (entry.executedAt case final executedAt?)
+                MaterialLocalizations.of(context)
+                    .formatMediumDate(executedAt.toLocal()),
               if (entry.remark?.isNotEmpty == true) entry.remark!,
             ].join('\n'),
           ),
@@ -138,20 +174,27 @@ class RequestDetailScaffold extends StatelessWidget {
   final List<WorkflowHistoryEntry> history;
   final List<Widget> actions;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: ListView(
-      children: [
-        if (employee != null) RequestEmployeeHeader(employee: employee!),
-        if (metadata != null) RequestMetadataView(metadata: metadata!),
-        ...sections,
-        if (history.isNotEmpty) RequestApprovalProgress(history: history),
-      ],
-    ),
-    bottomNavigationBar: actions.isEmpty
-        ? null
-        : SafeArea(child: Wrap(children: actions)),
-  );
+  Widget build(BuildContext context) {
+    final children = [
+      if (employee != null) RequestEmployeeHeader(employee: employee!),
+      if (metadata != null) RequestMetadataView(metadata: metadata!),
+      ...sections,
+      if (history.isNotEmpty) RequestApprovalProgress(history: history),
+    ];
+    return Scaffold(
+      appBar: buildRequestAppBar(context, title: title),
+      body: ListView.separated(
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.md,
+        ),
+        itemCount: children.length,
+        itemBuilder: (_, index) => children[index],
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      ),
+      bottomNavigationBar: actions.isEmpty ? null : _RequestActionBar(actions),
+    );
+  }
 }
 
 class RequestFormScaffold extends StatefulWidget {
@@ -161,10 +204,18 @@ class RequestFormScaffold extends StatefulWidget {
     required this.sections,
     required this.onSave,
     this.actions = const [WorkflowAction.draft, WorkflowAction.submit],
+    this.saveEnabled = true,
+    this.submitEnabled = true,
+    this.hasUnsavedChanges = false,
+    this.submitSuccessMessage,
   });
   final String title;
   final List<Widget> sections;
   final List<WorkflowAction> actions;
+  final bool saveEnabled;
+  final bool submitEnabled;
+  final bool hasUnsavedChanges;
+  final String? submitSuccessMessage;
   final Future<Result<void>> Function(WorkflowAction) onSave;
   @override
   State<RequestFormScaffold> createState() => _RequestFormScaffoldState();
@@ -173,50 +224,97 @@ class RequestFormScaffold extends StatefulWidget {
 class _RequestFormScaffoldState extends State<RequestFormScaffold> {
   final _form = GlobalKey<FormState>();
   bool _busy = false;
-  Failure? _failure;
+  bool _confirmingExit = false;
+
+  bool _canSave(WorkflowAction action) =>
+      !_busy &&
+      widget.saveEnabled &&
+      (action != WorkflowAction.submit || widget.submitEnabled);
+
+  AppButton _actionButton(RequestLocalizations strings, WorkflowAction action) {
+    final onPressed = _canSave(action) ? () => _save(action) : null;
+    return action == WorkflowAction.draft
+        ? AppButton.outline(label: strings.saveDraft, onPressed: onPressed)
+        : AppButton.primary(label: strings.submit, onPressed: onPressed);
+  }
+
   Future<void> _save(WorkflowAction action) async {
-    if (_busy || !_form.currentState!.validate()) return;
+    if (!_canSave(action) || !_form.currentState!.validate()) {
+      return;
+    }
     _form.currentState!.save();
-    setState(() {
-      _busy = true;
-      _failure = null;
-    });
+    FocusScope.of(context).unfocus();
+    setState(() => _busy = true);
+    final strings = RequestLocalizations.of(context);
     Result<void> result;
     try {
-      result = await widget.onSave(action);
+      result = await AppLoading.run(
+        () => widget.onSave(action),
+        status: AppLocalizations.of(context).loading,
+      );
     } catch (_) {
       result = const FailureResult(UnknownFailure());
     }
     if (!mounted) return;
-    switch (result) {
-      case Success<void>():
-        Navigator.pop(context, true);
-      case FailureResult<void>(:final failure):
-        setState(() {
-          _busy = false;
-          _failure = failure is CancelledFailure ? null : failure;
-        });
+    final saved = await showRequestActionResult(
+      context,
+      result,
+      successTitle: strings.actionSucceededTitle(action),
+      successMessage: action == WorkflowAction.draft
+          ? strings.draftSaved
+          : widget.submitSuccessMessage ?? strings.requestSubmitted,
+    );
+    if (!mounted) return;
+    if (saved) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _handlePop(bool didPop, Object? _) async {
+    if (didPop || _busy || _confirmingExit || !widget.hasUnsavedChanges) return;
+
+    _confirmingExit = true;
+    try {
+      final choice = await showRequestFormExitDialog(
+        context,
+        canSaveDraft: _canSave(WorkflowAction.draft),
+      );
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      switch (choice) {
+        case RequestFormExitAction.discard:
+          Navigator.of(context).pop();
+        case RequestFormExitAction.saveDraft:
+          await _save(WorkflowAction.draft);
+        case null:
+          return;
+      }
+    } finally {
+      _confirmingExit = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = RequestLocalizations.of(context);
+    final buttons = [
+      for (final action in widget.actions) _actionButton(strings, action),
+    ];
     return PopScope(
-      canPop: !_busy,
+      canPop: !_busy && !widget.hasUnsavedChanges,
+      onPopInvokedWithResult: _handlePop,
       child: Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: buildRequestAppBar(context, title: widget.title),
         body: Form(
           key: _form,
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSpacing.sm,
+              horizontal: AppSpacing.md,
+            ),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
-              if (_busy) const LinearProgressIndicator(),
-              if (_failure != null)
-                AppText(
-                  _failure!.localizedMessage(AppLocalizations.of(context)),
-                  tone: AppTextTone.error,
-                ),
               IgnorePointer(
                 ignoring: _busy,
                 child: Column(children: widget.sections),
@@ -224,21 +322,38 @@ class _RequestFormScaffoldState extends State<RequestFormScaffold> {
             ],
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            children: [
-              for (final action in widget.actions)
-                AppButton.primary(
-                  onPressed: _busy ? null : () => _save(action),
-                  label: strings.status(
-                    action == WorkflowAction.draft ? 'DRAFTED' : 'SUBMITTED',
-                  ),
-                ),
-            ],
-          ),
-        ),
+        bottomNavigationBar: buttons.isEmpty
+            ? null
+            : _RequestActionBar(buttons),
       ),
     );
   }
+}
+
+class _RequestActionBar extends StatelessWidget {
+  const _RequestActionBar(this.actions);
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: context.appColors.card,
+    child: SafeArea(
+      top: false,
+      minimum: const EdgeInsets.symmetric(
+        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.md,
+      ),
+      child: actions.length <= 2
+          ? Row(
+              spacing: AppSpacing.sm,
+              children: [for (final action in actions) Expanded(child: action)],
+            )
+          : Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: actions,
+            ),
+    ),
+  );
 }

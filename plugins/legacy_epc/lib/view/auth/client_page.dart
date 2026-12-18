@@ -173,7 +173,7 @@ class _ClientPageState extends State<ClientPage> {
                         Row(
                           children: [
                             Image.asset(
-                              "assets/img/logo.png",
+                              "packages/epeoplecare/assets/img/logo.png",
                               width: 40.0,
                               height: 40.0,
                             ),

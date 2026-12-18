@@ -39,7 +39,7 @@ class _AboutPageState extends State<AboutPage> {
                   Radius.circular(100.0),
                 ),
                 child: Image.asset(
-                  "assets/img/logo.png",
+                  "packages/epeoplecare/assets/img/logo.png",
                   height: 150.0,
                   width: 150.0,
                   fit: BoxFit.cover,

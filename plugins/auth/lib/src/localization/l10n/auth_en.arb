@@ -1,0 +1,194 @@
+{
+  "@@locale": "en",
+  "companyWelcome": "Which company do you work for?",
+  "companyDescription": "Enter the company code from your HR. You only need to do this once on this device.",
+  "companyCode": "Company code",
+  "companyContinue": "Continue",
+  "loginWelcome": "Welcome to {companyName}",
+  "@loginWelcome": {
+    "placeholders": {
+      "companyName": {
+        "type": "String"
+      }
+    }
+  },
+  "username": "Username",
+  "usernameHint": "Enter your username",
+  "password": "Password",
+  "passwordHint": "Enter your password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "forgotPassword": "Forgot password?",
+  "signIn": "Sign in",
+  "changeCompany": "Change company",
+  "invalidCredentials": "Incorrect username or password.",
+  "deviceNotSame": "This account is already active on another device.",
+  "mfaTitle": "Verify your email",
+  "mfaDescription": "Enter the verification code sent to {receiver}.",
+  "@mfaDescription": {
+    "placeholders": {
+      "receiver": {
+        "type": "String"
+      }
+    }
+  },
+  "mfaCodeSent": "We sent a 6-digit code to",
+  "mfaCodeExpires": "{minutes, plural, =1{The code expires in 1 minute.} other{The code expires in {minutes} minutes.}}",
+  "@mfaCodeExpires": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "otpCode": "Verification code",
+  "otpLength": "Enter the 6-digit verification code.",
+  "verify": "Verify",
+  "resendCode": "Resend code",
+  "resendIn": "Resend in {seconds} seconds",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCountdown": "Resend code in {duration}",
+  "@resendCountdown": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "otpNotArriving": "Code not arriving? Check your spam folder",
+  "otpResent": "The verification code has been resent.",
+  "otpInvalid": "The verification code is incorrect.",
+  "otpLocked": "Too many incorrect attempts. Sign in again to request a new code.",
+  "otpExpired": "The verification code has expired. Resend it or sign in again.",
+  "otpTransactionInvalid": "This verification request is no longer valid. Sign in again.",
+  "forgotPasswordTitle": "Forgot password",
+  "forgotPasswordDescription": "Enter the username on your account. We will send a link that lets you set a new password.",
+  "sendResetInstructions": "Send reset link",
+  "passwordResetSent": "If the account can receive reset instructions, we have sent a link to its email.",
+  "passwordResetLinkSentTitle": "We sent you a link",
+  "passwordResetEmailInstruction": "Open the email registered to this user and tap the link to set a new password.",
+  "openEmailApp": "Open email app",
+  "openEmailAppFailed": "No email application could be opened.",
+  "resendLink": "Resend link",
+  "resendLinkCountdown": "Resend link in {duration}",
+  "@resendLinkCountdown": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordResetNotArriving": "Link not arriving? Check your spam folder",
+  "backToLogin": "Back to sign in",
+  "enterPin": "Enter your PIN",
+  "pin": "PIN",
+  "pinIncorrect": "The PIN you entered is incorrect.",
+  "biometricReason": "Place your finger on the fingerprint sensor.",
+  "biometricReasonWithFace": "Use your fingerprint or look at the screen.",
+  "biometricPrompt": "Use your fingerprint to unlock the application.",
+  "biometricPromptWithFace": "Use your fingerprint or Face ID to unlock the application.",
+  "biometricFailed": "Biometric verification was not completed.",
+  "tryAgain": "Try again",
+  "setupVerification": "How do you want to unlock the app?",
+  "setupVerificationDescription": "Pick one for this phone. You can change this later in Settings.",
+  "fingerprint": "Fingerprint",
+  "fingerprintOrFace": "Fingerprint / Face ID",
+  "newPin": "New PIN",
+  "confirmPin": "Confirm PIN",
+  "confirmCredentials": "Confirm your account credentials before saving this verification method.",
+  "verificationSetupFailed": "Verification could not be saved. Check the values and try again.",
+  "continueAction": "Continue",
+  "companyLabel": "Company",
+  "change": "Change",
+  "recentCompanies": "Recently used on this device",
+  "noSavedAccounts": "No account on this device yet",
+  "accountCount": "{count} account(s) on this device",
+  "companyRequired": "Enter your company code.",
+  "usernameRequired": "Enter your username to continue.",
+  "passwordRequired": "Enter your password to continue.",
+  "companyNotFound": "Company code not found.",
+  "welcomeBack": "Welcome back, {name}",
+  "whoIsSigningIn": "Who is signing in?",
+  "savedAccountsDescription": "These accounts have signed in on this device before. You’ll still need your password.",
+  "differentUser": "Sign in as a different user",
+  "removeAccount": "Remove",
+  "removeAccountTitle": "Remove this account from this device?",
+  "removeAccountMessage": "{name} will no longer appear on this device. You can sign in again later.",
+  "@removeAccountMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "help": "Help",
+  "signInHelp": "Trouble signing in",
+  "helpDescription": "Contact your HR for your company code or username. Use Forgot password to request a reset link for your account.",
+  "helpSupport": "Help & Support",
+  "helpContact": "Contact",
+  "helpFirstSignInQuestion": "I'm signing in for the first time.",
+  "helpFirstSignInAnswer": "Open the activation link in the email from HR. The app fills in your company and username, then lets you choose a password. If the app asks for a code, enter the 6 digits sent to your email.",
+  "helpForgotPasswordQuestion": "I forgot my password.",
+  "helpForgotPasswordAnswer": "Tap Forgot password on the sign-in screen and enter your username. The app sends a reset link to the email registered for your account. If that email is no longer available, contact HR Service.",
+  "helpUsernameQuestion": "What do I enter as username?",
+  "helpUsernameAnswer": "Enter the username registered by HR. It may be your work email, employee ID, or another assigned name. If you are unsure, contact HR Service and mention your employee ID.",
+  "helpCompanyCodeQuestion": "Where do I find the company code?",
+  "helpCompanyCodeAnswer": "The company code is in the letter or message HR sent when your account was created. You only enter it once on this phone; afterward, previously used companies appear as options.",
+  "helpPasswordInsteadOfPinQuestion": "The app asked for my password instead of my PIN.",
+  "helpPasswordInsteadOfPinAnswer": "Your PIN or fingerprint unlocks the app while your session is active. After signing out, when the session expires, or after too many incorrect PIN attempts, sign in with your password.",
+  "helpTooManyAttemptsQuestion": "The app says too many attempts.",
+  "helpTooManyAttemptsAnswer": "Too many incorrect attempts may temporarily pause sign-in. Wait briefly and try again, or use Forgot password to set a new password.",
+  "helpMultipleCompaniesQuestion": "I work for two companies in the group.",
+  "helpMultipleCompaniesAnswer": "Each company has its own account. Sign in to one, then use Add account to add the other. Afterward, you can switch accounts without signing out.",
+  "helpEmailHr": "Email HR Service",
+  "helpCallHr": "Call HR Service",
+  "helpHrAvailability": "Mon–Fri 08:00–17:00",
+  "companyContact": "Can’t sign in? Contact your company HR.",
+  "usePin": "Use a PIN",
+  "pinDescription": "Six digits you type in",
+  "useBiometric": "Use fingerprint or face",
+  "biometricDescription": "Uses the fingerprints or face saved on this phone",
+  "skipVerification": "Skip — use my password each time",
+  "usePassword": "Use password",
+  "forgotPin": "Forgot your PIN?",
+  "forgotPinDescription": "Remove this PIN and sign in with your password.",
+  "pinAttemptsExceeded": "Too many attempts. Sign in with your password.",
+  "createPin": "Create your PIN",
+  "confirmYourPin": "Confirm your PIN",
+  "createPinReady": "Your account is ready.",
+  "createPinDescription": "Pick 6 digits. You’ll use this to unlock the app on this phone.",
+  "confirmPinDescription": "Enter the same 6 digits again.",
+  "pinMismatch": "PINs don’t match. Try again.",
+  "noBiometricSensor": "This phone can’t use fingerprint or face. Use a PIN to unlock the app.",
+  "checkEmail": "Check your email",
+  "@accountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@welcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationType": "Verification type",
+  "accounts": "Accounts",
+  "close": "Close",
+  "switchAccount": "Switch account",
+  "addAccount": "Add account",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm password",
+  "passwordMismatch": "Passwords do not match.",
+  "invalidResetLink": "This reset link is invalid or has expired."
+}

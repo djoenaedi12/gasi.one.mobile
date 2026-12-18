@@ -9,13 +9,18 @@ environment:
 resolution: workspace
 
 dependencies:
+  # Integrates with Flutter Material. Version 4 uses material_ui widgets.
+  calendar_date_picker2: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.1
   flutter_localizations:
     sdk: flutter
   gasione_core_api: ^0.1.0
   intl: ^0.20.3
   file_picker: ^13.1.0
+  image_picker: ^1.2.4
+  share_plus: ^13.3.1
   mime: ^2.0.0
   skeletonizer: ^3.0.0
   # Shared blocking overlay; consumers use AppLoading from this package.

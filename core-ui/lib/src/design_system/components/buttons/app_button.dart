@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
-enum AppButtonVariant { primary, secondary, destructive, outline, ghost, link }
+import '../../foundations/app_colors.dart';
+import '../../foundations/app_semantic_colors.dart';
+import '../../foundations/app_typography.dart';
+
+enum AppButtonVariant {
+  primary,
+  secondary,
+  destructive,
+  outline,
+  neutralOutline,
+  ghost,
+  link,
+  destructiveOutline,
+  successOutline,
+}
 
 class AppButton extends StatelessWidget {
   const AppButton.primary({
@@ -10,6 +24,8 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.padding,
+    this.compact = false,
     super.key,
   }) : variant = AppButtonVariant.primary;
 
@@ -19,8 +35,10 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.padding,
     super.key,
-  }) : variant = AppButtonVariant.secondary;
+  }) : variant = AppButtonVariant.secondary,
+       compact = false;
 
   const AppButton.destructive({
     required this.label,
@@ -28,8 +46,32 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.padding,
     super.key,
-  }) : variant = AppButtonVariant.destructive;
+  }) : variant = AppButtonVariant.destructive,
+       compact = false;
+
+  const AppButton.destructiveOutline({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.expand = false,
+    this.padding,
+    this.compact = false,
+    super.key,
+  }) : variant = AppButtonVariant.destructiveOutline;
+
+  const AppButton.successOutline({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.expand = false,
+    this.padding,
+    this.compact = false,
+    super.key,
+  }) : variant = AppButtonVariant.successOutline;
 
   const AppButton.outline({
     required this.label,
@@ -37,8 +79,21 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.padding,
+    this.compact = false,
     super.key,
   }) : variant = AppButtonVariant.outline;
+
+  const AppButton.neutralOutline({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.expand = false,
+    this.padding,
+    this.compact = false,
+    super.key,
+  }) : variant = AppButtonVariant.neutralOutline;
 
   const AppButton.ghost({
     required this.label,
@@ -46,6 +101,8 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.padding,
+    this.compact = false,
     super.key,
   }) : variant = AppButtonVariant.ghost;
 
@@ -55,14 +112,18 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.expand = false,
+    this.padding,
     super.key,
-  }) : variant = AppButtonVariant.link;
+  }) : variant = AppButtonVariant.link,
+       compact = false;
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool isLoading;
   final bool expand;
+  final EdgeInsetsGeometry? padding;
+  final bool compact;
   final AppButtonVariant variant;
 
   @override
@@ -74,35 +135,39 @@ class AppButton extends StatelessWidget {
       isLoading: isLoading,
     );
 
+    final style = _style(context);
     final button = switch (variant) {
       AppButtonVariant.primary => FilledButton(
         onPressed: callback,
-        style: _loadingStyle(context),
+        style: style,
         child: child,
       ),
       AppButtonVariant.secondary => FilledButton.tonal(
         onPressed: callback,
-        style: _loadingStyle(context),
+        style: style,
         child: child,
       ),
       AppButtonVariant.destructive => FilledButton(
         onPressed: callback,
-        style: isLoading ? _loadingStyle(context) : _destructiveStyle(context),
+        style: style,
         child: child,
       ),
-      AppButtonVariant.outline => OutlinedButton(
+      AppButtonVariant.outline ||
+      AppButtonVariant.neutralOutline ||
+      AppButtonVariant.destructiveOutline ||
+      AppButtonVariant.successOutline => OutlinedButton(
         onPressed: callback,
-        style: _loadingStyle(context),
+        style: style,
         child: child,
       ),
       AppButtonVariant.ghost => TextButton(
         onPressed: callback,
-        style: _loadingStyle(context),
+        style: style,
         child: child,
       ),
       AppButtonVariant.link => TextButton(
         onPressed: callback,
-        style: isLoading ? _loadingStyle(context) : _linkStyle(context),
+        style: style,
         child: child,
       ),
     };
@@ -114,57 +179,125 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  ButtonStyle _destructiveStyle(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return FilledButton.styleFrom(
-      backgroundColor: colors.error,
-      foregroundColor: colors.onError,
-    );
-  }
-
-  ButtonStyle? _loadingStyle(BuildContext context) {
-    if (!isLoading) {
-      return null;
-    }
-
-    final colors = Theme.of(context).colorScheme;
-    return switch (variant) {
-      AppButtonVariant.primary => FilledButton.styleFrom(
-        disabledBackgroundColor: Color.alphaBlend(
-          colors.primary.withValues(alpha: 0.78),
-          colors.surface,
-        ),
-        disabledForegroundColor: colors.onPrimary,
-      ),
-      AppButtonVariant.secondary => FilledButton.styleFrom(
-        disabledBackgroundColor: colors.secondaryContainer,
-        disabledForegroundColor: colors.onSecondaryContainer,
-      ),
-      AppButtonVariant.destructive => FilledButton.styleFrom(
-        disabledBackgroundColor: Color.alphaBlend(
-          colors.error.withValues(alpha: 0.78),
-          colors.surface,
-        ),
-        disabledForegroundColor: colors.onError,
-      ),
-      AppButtonVariant.outline => OutlinedButton.styleFrom(
-        disabledForegroundColor: colors.primary,
-        side: BorderSide(color: colors.primary),
-      ),
-      AppButtonVariant.ghost || AppButtonVariant.link => TextButton.styleFrom(
-        disabledForegroundColor: colors.primary,
-      ),
+  ButtonStyle _style(BuildContext context) {
+    final colors = context.appColors;
+    final filled = switch (variant) {
+      AppButtonVariant.primary ||
+      AppButtonVariant.secondary ||
+      AppButtonVariant.destructive => true,
+      _ => false,
     };
-  }
-
-  ButtonStyle _linkStyle(BuildContext context) {
-    final theme = Theme.of(context);
-    return TextButton.styleFrom(
-      foregroundColor: theme.colorScheme.primary,
-      textStyle: theme.textTheme.labelLarge?.copyWith(
-        decoration: TextDecoration.underline,
-        decorationColor: theme.colorScheme.primary,
+    final (background, foreground) = switch (variant) {
+      AppButtonVariant.primary => (colors.primary, colors.primaryForeground),
+      AppButtonVariant.secondary => (
+        colors.secondary,
+        colors.secondaryForeground,
       ),
+      AppButtonVariant.destructive => (
+        colors.destructive,
+        colors.destructiveForeground,
+      ),
+      AppButtonVariant.destructiveOutline => (
+        Colors.transparent,
+        colors.destructiveText,
+      ),
+      AppButtonVariant.successOutline => (
+        Colors.transparent,
+        context.semanticColors.onSuccessContainer,
+      ),
+      AppButtonVariant.link => (Colors.transparent, colors.link),
+      AppButtonVariant.neutralOutline => (
+        Colors.transparent,
+        colors.foreground,
+      ),
+      _ => (Colors.transparent, colors.primary),
+    };
+    final borderColor = switch (variant) {
+      AppButtonVariant.outline ||
+      AppButtonVariant.neutralOutline => colors.border,
+      AppButtonVariant.destructiveOutline ||
+      AppButtonVariant.successOutline => foreground,
+      _ => null,
+    };
+    final disabledBackground = filled
+        ? Color.alphaBlend(
+            colors.foreground.withValues(alpha: 0.12),
+            colors.background,
+          )
+        : Colors.transparent;
+    final disabledForeground = colors.foreground.withValues(alpha: 0.38);
+    final loadingBackground = variant == AppButtonVariant.secondary
+        ? background
+        : Color.alphaBlend(
+            background.withValues(alpha: 0.78),
+            colors.background,
+          );
+    final textStyle = AppTypography.of(context).labelLarge!.copyWith(
+      decoration: variant == AppButtonVariant.link
+          ? TextDecoration.underline
+          : TextDecoration.none,
+    );
+
+    return ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, compact ? 44 : 50)),
+      padding: WidgetStatePropertyAll(
+        padding ??
+            (compact
+                ? const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.controlInset,
+                    vertical: AppSpacing.xs,
+                  )
+                : const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
+                  )),
+      ),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
+      textStyle: WidgetStateProperty.resolveWith(
+        (states) => textStyle.copyWith(
+          decorationColor: states.contains(WidgetState.disabled) && !isLoading
+              ? disabledForeground
+              : foreground,
+        ),
+      ),
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (!states.contains(WidgetState.disabled)) return background;
+        if (isLoading) return filled ? loadingBackground : Colors.transparent;
+        return disabledBackground;
+      }),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled) && !isLoading
+            ? disabledForeground
+            : foreground,
+      ),
+      iconColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled) && !isLoading
+            ? disabledForeground
+            : foreground,
+      ),
+      side: WidgetStateProperty.resolveWith(
+        (states) => borderColor != null
+            ? BorderSide(
+                color: states.contains(WidgetState.disabled) && !isLoading
+                    ? disabledForeground
+                    : borderColor,
+              )
+            : BorderSide.none,
+      ),
+      overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return Colors.transparent;
+        if (states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.focused)) {
+          return foreground.withValues(alpha: 0.12);
+        }
+        if (states.contains(WidgetState.hovered)) {
+          return foreground.withValues(alpha: 0.08);
+        }
+        return Colors.transparent;
+      }),
+      elevation: const WidgetStatePropertyAll(0),
+      shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
     );
   }
 }

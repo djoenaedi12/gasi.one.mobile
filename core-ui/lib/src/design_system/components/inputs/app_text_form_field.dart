@@ -4,16 +4,24 @@ import 'package:gasione_core_ui/src/design_system/components/inputs/app_field_er
 import 'package:gasione_core_ui/src/design_system/components/typography/app_label.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import '../../foundations/app_colors.dart';
+import 'app_input_style.dart';
+
 class AppTextFormField extends StatelessWidget {
   const AppTextFormField({
     required this.controller,
     required this.label,
     this.hint,
+    this.helperText,
+    this.helperMaxLines,
+    this.tooltip,
     this.labelAbove = true,
+    this.labelVisible = true,
     this.requiredIndicator = false,
     this.enabled = true,
     this.readOnly = false,
     this.autofocus = false,
+    this.focusNode,
     this.autofillHints,
     this.obscureText = false,
     this.keyboardType,
@@ -27,6 +35,7 @@ class AppTextFormField extends StatelessWidget {
     this.onFieldSubmitted,
     this.prefixIcon,
     this.suffixIcon,
+    this.labelTrailing,
     this.prefixText,
     this.minLines = 1,
     this.maxLines = 1,
@@ -37,11 +46,16 @@ class AppTextFormField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final String? hint;
+  final String? helperText;
+  final int? helperMaxLines;
+  final String? tooltip;
   final bool labelAbove;
+  final bool labelVisible;
   final bool requiredIndicator;
   final bool enabled;
   final bool readOnly;
   final bool autofocus;
+  final FocusNode? focusNode;
   final Iterable<String>? autofillHints;
   final bool obscureText;
   final TextInputType? keyboardType;
@@ -55,6 +69,7 @@ class AppTextFormField extends StatelessWidget {
   final ValueChanged<String>? onFieldSubmitted;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
+  final Widget? labelTrailing;
   final String? prefixText;
   final int minLines;
   final int maxLines;
@@ -64,9 +79,13 @@ class AppTextFormField extends StatelessWidget {
   Widget build(BuildContext context) {
     final field = TextFormField(
       controller: controller,
+      style: AppInputStyle.textStyle(context, enabled: enabled),
+      cursorColor: context.appColors.ring,
+      cursorErrorColor: context.appColors.destructiveText,
       enabled: enabled,
       readOnly: readOnly,
       autofocus: autofocus,
+      focusNode: focusNode,
       autofillHints: autofillHints,
       obscureText: obscureText,
       keyboardType: keyboardType,
@@ -75,7 +94,11 @@ class AppTextFormField extends StatelessWidget {
       inputFormatters: inputFormatters,
       validator: validator,
       forceErrorText: errorText,
-      errorBuilder: (_, errorText) => AppInputDecorationError(errorText),
+      errorBuilder: (_, errorText) => AppInputDecorationError(
+        errorText,
+        helperText: helperText,
+        helperMaxLines: helperMaxLines,
+      ),
       autovalidateMode: autovalidateMode,
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
@@ -83,23 +106,43 @@ class AppTextFormField extends StatelessWidget {
       maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength,
       decoration: InputDecoration(
-        label: labelAbove
+        label: labelAbove || !labelVisible
             ? null
-            : AppLabel(text: label, requiredIndicator: requiredIndicator),
+            : AppLabel(
+                text: label,
+                requiredIndicator: requiredIndicator,
+                tooltip: tooltip,
+              ),
         hintText: hint,
+        helperText: helperText,
+        helperMaxLines: helperMaxLines,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         prefixText: prefixText,
-      ),
+      ).applyDefaults(AppInputStyle.decoration(context)),
     );
 
+    if (!labelVisible) {
+      return Semantics(label: label, textField: true, child: field);
+    }
     if (!labelAbove) {
       return field;
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppLabel(text: label, requiredIndicator: requiredIndicator),
+        Row(
+          children: [
+            Expanded(
+              child: AppLabel(
+                text: label,
+                requiredIndicator: requiredIndicator,
+                tooltip: tooltip,
+              ),
+            ),
+            ?labelTrailing,
+          ],
+        ),
         const SizedBox(height: AppSpacing.xs),
         field,
       ],

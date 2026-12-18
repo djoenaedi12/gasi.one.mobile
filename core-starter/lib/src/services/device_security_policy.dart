@@ -1,6 +1,6 @@
 import 'package:gasione_core_api/gasione_core_api.dart';
 
-/// Preserves the installed EPC rules without depending on native plugins or UI.
+/// Evaluates device access rules independently of native plugins and UI.
 class DeviceSecurityPolicy {
   const DeviceSecurityPolicy();
 

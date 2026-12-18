@@ -181,6 +181,11 @@ class ApiProvider {
   }
 
   void _sessionExpired(dynamic response) {
+    final onSessionExpired = Config.onLegacySessionExpired;
+    if (onSessionExpired != null) {
+      unawaited(onSessionExpired());
+      return;
+    }
     var json = jsonDecode(response.body);
     String message = "Your session has been expired".tr();
     if(json['message'].toString().contains("Module")) {

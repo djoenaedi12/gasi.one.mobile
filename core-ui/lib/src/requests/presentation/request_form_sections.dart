@@ -1,8 +1,64 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
+import '../../design_system/components/buttons/app_button.dart';
+import '../../design_system/components/surfaces/app_card.dart';
+import '../../design_system/components/typography/app_text.dart';
+import '../../design_system/foundations/app_colors.dart';
 import '../../design_system/foundations/app_spacing.dart';
+import '../../pickers/picker_definition.dart';
 import '../localization/request_localizations.dart';
+import 'request_attachment_files.dart';
+import 'request_attachment_preview_dialog.dart';
+
+class RequestFormSection extends StatelessWidget {
+  const RequestFormSection({
+    super.key,
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        AppText(title, variant: AppTextVariant.title),
+        ...children,
+      ],
+    ),
+  );
+}
+
+/// A labeled value for read-only request details.
+class RequestDetailValue extends StatelessWidget {
+  const RequestDetailValue(this.label, this.value, {super.key});
+
+  final String label;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.xs,
+      children: [
+        AppText(
+          label,
+          variant: AppTextVariant.bodySmall,
+          tone: AppTextTone.muted,
+        ),
+        AppText(value == null || value.trim().isEmpty ? '—' : value),
+      ],
+    );
+  }
+}
 
 /// Custom fields keep their installed string wire values. The feature owns the
 /// draft map, so errors and rebuilds do not discard entered values.
@@ -11,13 +67,23 @@ class RequestCustomFieldsSection extends StatelessWidget {
     super.key,
     required this.fields,
     required this.values,
-    required this.onChanged,
+    required void Function(int, String?) this.onChanged,
     this.editing = false,
-  });
+  }) : savedLabels = const {};
+
+  const RequestCustomFieldsSection.readOnly({
+    super.key,
+    required this.fields,
+    required this.values,
+    this.savedLabels = const {},
+  }) : editing = false,
+       onChanged = null;
+
   final List<CustomFieldDefinition> fields;
   final Map<int, String?> values;
-  final void Function(int, String?) onChanged;
+  final void Function(int, String?)? onChanged;
   final bool editing;
+  final Map<int, String> savedLabels;
   String? _validate(
     BuildContext context,
     CustomFieldDefinition field,
@@ -51,38 +117,86 @@ class RequestCustomFieldsSection extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (final field in fields)
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: _field(context, field),
-        ),
-    ],
-  );
-  Widget _field(BuildContext context, CustomFieldDefinition field) {
+  Widget build(BuildContext context) {
+    if (onChanged == null) {
+      final fieldsById = {for (final field in fields) field.id: field};
+      return Column(
+        children: [
+          for (final entry in values.entries)
+            ListTile(
+              title: Text(
+                fieldsById[entry.key]?.name ??
+                    savedLabels[entry.key] ??
+                    '#${entry.key}',
+              ),
+              subtitle: Text(
+                _displayValue(context, fieldsById[entry.key], entry.value),
+              ),
+            ),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        for (final field in fields)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _field(context, field, onChanged!),
+          ),
+      ],
+    );
+  }
+
+  String _displayValue(
+    BuildContext context,
+    CustomFieldDefinition? field,
+    String? value,
+  ) {
+    if (value == null || value.isEmpty) return '—';
+    if (field != null) {
+      for (final option in _options(context, field)) {
+        if (option.value == value) return option.label;
+      }
+    }
+    return value;
+  }
+
+  List<CustomFieldOption> _options(
+    BuildContext context,
+    CustomFieldDefinition field,
+  ) => field.type == 'BOOL'
+      ? [
+          CustomFieldOption('1', RequestLocalizations.of(context).yes),
+          CustomFieldOption('0', RequestLocalizations.of(context).no),
+        ]
+      : field.options;
+
+  Widget _field(
+    BuildContext context,
+    CustomFieldDefinition field,
+    void Function(int, String?) onChanged,
+  ) {
     final value = values.containsKey(field.id)
         ? values[field.id]
         : field.defaultValue;
     final enabled = !editing || field.editable;
-    final options = field.type == 'BOOL'
-        ? [
-            CustomFieldOption('1', RequestLocalizations.of(context).yes),
-            CustomFieldOption('0', RequestLocalizations.of(context).no),
-          ]
-        : field.options;
     if (const ['BOOL', 'LIST', 'ENUMERATION'].contains(field.type)) {
+      final options = {
+        for (final option in _options(context, field))
+          option.value: option.label,
+      };
+      if (value != null) options.putIfAbsent(value, () => value);
       return DropdownButtonFormField<String>(
         key: ValueKey(field.id),
         initialValue: value,
         decoration: InputDecoration(labelText: field.name),
         items: [
-          for (final option in options)
-            DropdownMenuItem(value: option.value, child: Text(option.label)),
+          for (final option in options.entries)
+            DropdownMenuItem(value: option.key, child: Text(option.value)),
         ],
         onChanged: enabled ? (v) => onChanged(field.id, v) : null,
         validator: enabled ? (v) => _validate(context, field, v) : null,
-        onSaved: (v) => onChanged(field.id, v),
+        onSaved: enabled ? (v) => onChanged(field.id, v) : null,
       );
     }
     return TextFormField(
@@ -102,8 +216,8 @@ class RequestCustomFieldsSection extends StatelessWidget {
           ? const TextInputType.numberWithOptions(decimal: true, signed: true)
           : TextInputType.text,
       onChanged: (v) => onChanged(field.id, v),
-      onSaved: (v) => onChanged(field.id, v),
-      validator: (v) => _validate(context, field, v),
+      onSaved: enabled ? (v) => onChanged(field.id, v) : null,
+      validator: enabled ? (v) => _validate(context, field, v) : null,
     );
   }
 }
@@ -115,11 +229,13 @@ class RequestAttachmentsField extends StatefulWidget {
     required this.pickers,
     required this.attachments,
     required this.onChanged,
+    this.onUploadingChanged,
   });
   final AttachmentRepository repository;
   final PickerLauncher pickers;
   final List<RequestAttachment> attachments;
   final ValueChanged<List<RequestAttachment>> onChanged;
+  final ValueChanged<bool>? onUploadingChanged;
   @override
   State<RequestAttachmentsField> createState() =>
       _RequestAttachmentsFieldState();
@@ -134,10 +250,14 @@ class _RequestAttachmentsFieldState extends State<RequestAttachmentsField> {
       _busy = true;
       _failed = false;
     });
+    widget.onUploadingChanged?.call(true);
     try {
-      final file = await widget.pickers.open(
+      final file = await widget.pickers.open<RequestAttachmentSelection>(
         context,
         RequestPickerKeys.attachment,
+        request: PickerRequest(
+          title: RequestLocalizations.of(context).attachmentSource,
+        ),
       );
       if (!mounted) return;
       if (file != null) {
@@ -159,18 +279,42 @@ class _RequestAttachmentsFieldState extends State<RequestAttachmentsField> {
     } catch (_) {
       _failed = true;
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        widget.onUploadingChanged?.call(false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
+      AppButton.outline(
+        label: RequestLocalizations.of(context).addAttachment,
+        icon: Icons.add,
+        expand: true,
+        isLoading: _busy,
+        onPressed: _add,
+      ),
       for (final attachment in widget.attachments)
         ListTile(
+          contentPadding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.md,
+          ),
           title: Text(attachment.name),
+          onTap: !_busy && isImageAttachment(attachment)
+              ? () => showRequestAttachmentPreview(
+                  context,
+                  attachment: attachment,
+                  load: () => widget.repository.download(attachment.name),
+                )
+              : null,
           trailing: IconButton(
-            icon: const Icon(Icons.close),
+            icon: const Icon(Icons.remove_circle_outline),
+            color: context.appColors.destructiveText,
+            tooltip: RequestLocalizations.of(context).removeAttachment,
+            padding: EdgeInsets.zero,
+            alignment: AlignmentDirectional.centerEnd,
             onPressed: _busy
                 ? null
                 : () => widget.onChanged(
@@ -180,14 +324,11 @@ class _RequestAttachmentsFieldState extends State<RequestAttachmentsField> {
                   ),
           ),
         ),
-      if (_failed) Text(RequestLocalizations.of(context).failed),
-      TextButton.icon(
-        onPressed: _busy ? null : _add,
-        icon: _busy
-            ? const CircularProgressIndicator()
-            : const Icon(Icons.attach_file),
-        label: Text(RequestLocalizations.of(context).addAttachment),
-      ),
+      if (_failed)
+        AppText(
+          RequestLocalizations.of(context).attachmentUploadFailed,
+          tone: AppTextTone.error,
+        ),
     ],
   );
 }

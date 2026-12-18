@@ -50,6 +50,11 @@ void main() {
               AppButton.primary(label: 'Primary', onPressed: () {}),
               AppButton.secondary(label: 'Secondary', onPressed: () {}),
               AppButton.destructive(label: 'Delete', onPressed: () {}),
+              AppButton.destructiveOutline(
+                label: 'Cancel request',
+                onPressed: () {},
+              ),
+              AppButton.successOutline(label: 'Approve', onPressed: () {}),
               AppButton.outline(label: 'Outline', onPressed: () {}),
               AppButton.ghost(label: 'Ghost', onPressed: () {}),
               AppButton.link(label: 'Link', onPressed: () {}),
@@ -60,16 +65,47 @@ void main() {
     );
 
     expect(find.byType(FilledButton), findsNWidgets(3));
-    expect(find.byType(OutlinedButton), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNWidgets(3));
     expect(find.byType(TextButton), findsNWidgets(2));
 
     final deleteButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Delete'),
     );
-    final deleteContext = tester.element(find.text('Delete'));
     expect(
       deleteButton.style?.backgroundColor?.resolve({}),
-      Theme.of(deleteContext).colorScheme.error,
+      AppColors.light.destructive,
+    );
+
+    final cancelButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Cancel request'),
+    );
+    expect(
+      cancelButton.style?.backgroundColor?.resolve({}),
+      Colors.transparent,
+    );
+    expect(
+      cancelButton.style?.foregroundColor?.resolve({}),
+      AppColors.light.destructiveText,
+    );
+    expect(
+      cancelButton.style?.side?.resolve({})?.color,
+      AppColors.light.destructiveText,
+    );
+
+    final approveButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Approve'),
+    );
+    expect(
+      approveButton.style?.backgroundColor?.resolve({}),
+      Colors.transparent,
+    );
+    expect(
+      approveButton.style?.foregroundColor?.resolve({}),
+      AppColors.light.successText,
+    );
+    expect(
+      approveButton.style?.side?.resolve({})?.color,
+      AppColors.light.successText,
     );
 
     final linkButton = tester.widget<TextButton>(
@@ -102,10 +138,9 @@ void main() {
     expect(button.onPressed, isNull);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
-    final buttonContext = tester.element(find.byType(FilledButton));
     expect(
       button.style?.backgroundColor?.resolve({WidgetState.disabled}),
-      isNot(Theme.of(buttonContext).colorScheme.primary),
+      isNot(AppColors.light.primary),
     );
     expect(pressed, isFalse);
   });

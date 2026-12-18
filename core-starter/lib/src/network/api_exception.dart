@@ -16,6 +16,7 @@ class ApiException implements Exception {
     this.statusCode,
     this.code,
     this.errors = const [],
+    this.transportError,
   });
 
   final ApiExceptionType type;
@@ -23,6 +24,7 @@ class ApiException implements Exception {
   final int? statusCode;
   final String? code;
   final List<ErrorDetail> errors;
+  final ({String type, Type? cause, int? osErrorCode})? transportError;
 
   @override
   String toString() => message ?? type.name;

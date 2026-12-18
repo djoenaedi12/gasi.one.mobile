@@ -7,7 +7,8 @@ for package in plugins/*; do
   if [[ "$package" != plugins/legacy_epc && -f "$package/pubspec.yaml" ]]; then packages+=("$package"); fi
 done
 format_paths=(tool plugins/legacy_epc/lib/src plugins/legacy_epc/lib/legacy_epc.dart)
-legacy_analysis_paths=(plugins/legacy_epc/lib/src)
+legacy_analysis_paths=(plugins/legacy_epc/lib/src plugins/legacy_epc/test)
+format_paths+=(plugins/legacy_epc/test)
 # Keep the retained splash checked until its removal during the CR cutover.
 if [[ -f plugins/legacy_epc/lib/view/splash_screen_page.dart ]]; then
   format_paths+=(plugins/legacy_epc/lib/view/splash_screen_page.dart)
@@ -28,6 +29,8 @@ for package in "${packages[@]}"; do
     (cd "$package" && flutter test --no-pub --reporter expanded)
   fi
 done
+
+(cd plugins/legacy_epc && flutter test --no-pub --reporter expanded)
 
 if [[ " $* " == *" --apk "* ]]; then
   (cd platform-app && flutter build apk --debug --no-pub)

@@ -51,7 +51,7 @@ class _SplashScreenPageState extends State<SplashScreenPage> {
             children: [
               Expanded(
                 child: Image.asset(
-                  "assets/img/logo.png",
+                  "packages/epeoplecare/assets/img/logo.png",
                   width: 200.0,
                   height: 200.0,
                 ),

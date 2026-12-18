@@ -1,52 +1,66 @@
 import 'package:flutter/material.dart';
-import 'package:gasione_core_ui/src/design_system/components/buttons/app_button.dart';
 import 'package:gasione_core_ui/src/design_system/components/typography/app_text.dart';
+import 'package:gasione_core_ui/src/design_system/foundations/app_colors.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
 class AppEmptyView extends StatelessWidget {
   const AppEmptyView({
     required this.title,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-    this.icon = Icons.inbox_outlined,
+    this.description,
+    this.icon,
+    this.action,
     super.key,
-  }) : assert(
-         (actionLabel == null && onAction == null) ||
-             (actionLabel != null && onAction != null),
-         'actionLabel and onAction must either both be set or both be null.',
-       );
+  });
 
   final String title;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-  final IconData icon;
+  final String? description;
+  final Widget? icon;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48),
-            const SizedBox(height: AppSpacing.sm),
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: colors.primary.withValues(alpha: 0.10),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors.primary.withValues(alpha: 0.05),
+                    spreadRadius: 8,
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child:
+                  icon ??
+                  Icon(Icons.inbox_outlined, size: 36, color: colors.primary),
+            ),
+            const SizedBox(height: AppSpacing.md),
             AppText(
               title,
               textAlign: TextAlign.center,
               variant: AppTextVariant.title,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            AppText(
-              message,
-              textAlign: TextAlign.center,
-              tone: AppTextTone.muted,
-            ),
-            if (actionLabel != null && onAction != null) ...[
+            if (description != null && description!.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              AppText(
+                description!,
+                textAlign: TextAlign.center,
+                tone: AppTextTone.muted,
+              ),
+            ],
+            if (action != null) ...[
               const SizedBox(height: AppSpacing.md),
-              AppButton.secondary(label: actionLabel!, onPressed: onAction),
+              action!,
             ],
           ],
         ),

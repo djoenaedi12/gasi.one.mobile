@@ -1,5 +1,5 @@
 name: gasione_core_api
-description: Stable contracts and value types shared across GASI One plugins.
+description: Stable contracts and value types shared across GASI One feature packages.
 version: 0.1.0
 publish_to: none
 
@@ -7,11 +7,6 @@ environment:
   sdk: ^3.13.5
 
 resolution: workspace
-
-dependencies:
-  flutter:
-    sdk: flutter
-  go_router: ^18.0.2
 
 dev_dependencies:
   flutter_test:

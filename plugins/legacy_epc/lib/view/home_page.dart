@@ -57,11 +57,6 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    // TRANSITION[LEGACY-NAVIGATION]: explicit post-verification readiness.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Config.onAuthenticatedAreaReady?.call();
-    });
-
     _getLastAttendance();
     _getAnnouncement();
     _setImage();

@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparingApp.
   ///
   /// In en, this message translates to:
-  /// **'Preparing the application…'**
+  /// **'Getting things ready…'**
   String get preparingApp;
 
   /// No description provided for @appPreparationFailed.
@@ -443,14 +443,62 @@ abstract class AppLocalizations {
   /// No description provided for @invalidApplicationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Invalid application'**
+  /// **'Invalid Application'**
   String get invalidApplicationTitle;
 
   /// No description provided for @invalidApplicationMessage.
   ///
   /// In en, this message translates to:
-  /// **'The application signature is invalid. Please reinstall the application from the official store.'**
+  /// **'This copy of GASI:One was not installed from Google Play or the App Store. To protect your data, it can\'t be used.'**
   String get invalidApplicationMessage;
+
+  /// No description provided for @invalidApplicationDeleteInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this app'**
+  String get invalidApplicationDeleteInstruction;
+
+  /// No description provided for @invalidApplicationReinstallInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reinstall from Google Play or App Store'**
+  String get invalidApplicationReinstallInstruction;
+
+  /// No description provided for @getOfficialApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Get official app'**
+  String get getOfficialApplication;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Required'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of GASI:One is available. Update the app to keep using it.'**
+  String get updateRequiredMessage;
+
+  /// No description provided for @yourApplicationVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version'**
+  String get yourApplicationVersion;
+
+  /// No description provided for @minimumApplicationVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum supported version'**
+  String get minimumApplicationVersion;
+
+  /// No description provided for @updateApplicationNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateApplicationNow;
 
   /// No description provided for @exitApplication.
   ///

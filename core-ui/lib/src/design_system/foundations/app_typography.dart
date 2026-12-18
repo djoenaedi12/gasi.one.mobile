@@ -1,6 +1,27 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 abstract final class AppTypography {
+  /// Resolves design-system typography without requiring a custom app theme.
+  static TextTheme of(BuildContext context) {
+    final colors = context.appColors;
+    final typography = Typography.material2014(
+      platform: Theme.of(context).platform,
+    );
+    final base = colors.brightness == Brightness.dark
+        ? typography.white
+        : typography.black;
+    final category =
+        Localizations.of<MaterialLocalizations>(
+          context,
+          MaterialLocalizations,
+        )?.scriptCategory ??
+        ScriptCategory.englishLike;
+    return apply(typography.geometryThemeFor(category).merge(base))
+        .apply(bodyColor: colors.foreground, displayColor: colors.foreground);
+  }
+
   static TextTheme apply(TextTheme base) {
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(

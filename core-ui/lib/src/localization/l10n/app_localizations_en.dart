@@ -21,7 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get preparingApp => 'Preparing the application…';
+  String get preparingApp => 'Getting things ready…';
 
   @override
   String get appPreparationFailed =>
@@ -215,11 +215,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'GASI:One requires a physical device without root or jailbreak, with developer mode disabled, and the app installed in internal storage.\n\nUse another device if it is rooted, jailbroken, or an emulator. Disable developer mode, or reinstall in internal storage if needed.\n\nContact your administrator if you need help.';
 
   @override
-  String get invalidApplicationTitle => 'Invalid application';
+  String get invalidApplicationTitle => 'Invalid Application';
 
   @override
   String get invalidApplicationMessage =>
-      'The application signature is invalid. Please reinstall the application from the official store.';
+      'This copy of GASI:One was not installed from Google Play or the App Store. To protect your data, it can\'t be used.';
+
+  @override
+  String get invalidApplicationDeleteInstruction => 'Delete this app';
+
+  @override
+  String get invalidApplicationReinstallInstruction =>
+      'Reinstall from Google Play or App Store';
+
+  @override
+  String get getOfficialApplication => 'Get official app';
+
+  @override
+  String get updateRequiredTitle => 'Update Required';
+
+  @override
+  String get updateRequiredMessage =>
+      'A new version of GASI:One is available. Update the app to keep using it.';
+
+  @override
+  String get yourApplicationVersion => 'Your version';
+
+  @override
+  String get minimumApplicationVersion => 'Minimum supported version';
+
+  @override
+  String get updateApplicationNow => 'Update now';
 
   @override
   String get exitApplication => 'Exit';

@@ -11,6 +11,9 @@ workspace:
   - core-starter
   - core-ui
   - platform-app
+  - plugins/auth
+  - plugins/business_context
+  - plugins/time_attendance
   # TRANSITION[LEGACY-EPC]: remove with the package after all consumers migrate.
   - plugins/legacy_epc
 

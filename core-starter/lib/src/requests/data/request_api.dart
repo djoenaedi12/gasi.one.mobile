@@ -107,6 +107,23 @@ String requestString(Map<String, dynamic> value, String key) {
   return item;
 }
 
+String? requestShiftSubtitle(Map<String, dynamic> row) {
+  final checkIn = _shiftClockTime(row['schedule_in']);
+  final checkOut = _shiftClockTime(row['schedule_out']);
+  if (checkIn == null && checkOut == null) return null;
+
+  final nextDay = row['cross_day'] == true && checkOut != null;
+  return '${checkIn ?? '—'} – ${checkOut ?? '—'}${nextDay ? ' (+1 day)' : ''}';
+}
+
+String? _shiftClockTime(Object? value) {
+  if (value is! String) return null;
+  final time = value.trim();
+  final match = RegExp(r'^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?$')
+      .firstMatch(time);
+  return match == null ? null : time.substring(0, 5);
+}
+
 EmployeeIdentity requestEmployee(Map<String, dynamic> value) =>
     EmployeeIdentity(
       id: requestInt(value, 'id'),

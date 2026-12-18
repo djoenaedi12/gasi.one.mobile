@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../design_system/components/dialogs/app_dialog.dart';
 import 'picker_header.dart';
 
 /// A bounded, keyboard-aware container for picker content with its own list.
@@ -23,6 +24,7 @@ abstract final class AppPickerSheet {
           child: Column(
             children: [
               PickerHeader(title: title),
+              const AppDialogDivider(),
               Expanded(child: builder(context)),
             ],
           ),

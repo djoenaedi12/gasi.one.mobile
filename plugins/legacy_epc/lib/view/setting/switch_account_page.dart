@@ -9,7 +9,6 @@ import 'package:epeoplecare/provider/string_provider.dart';
 import 'package:epeoplecare/view/auth/client_page.dart';
 import 'package:flutter/material.dart';
 import 'package:epeoplecare/model/client.dart';
-import 'package:flutter_phoenix/flutter_phoenix.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SwitchAccountPage extends StatefulWidget {
@@ -105,7 +104,7 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
                           }
                         }
 
-                        Phoenix.rebirth(context);
+                        Config.restartApp?.call();
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

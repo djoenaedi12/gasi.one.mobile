@@ -113,7 +113,7 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
               Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child:
-                      content != null ? Image.network("${Repository().getBaseUrl()}/api/v1/file/download/$content", headers: Repository().generateHeader()) : Image.asset("assets/img/no-image-available.png")),
+                      content != null ? Image.network("${Repository().getBaseUrl()}/api/v1/file/download/$content", headers: Repository().generateHeader()) : Image.asset("packages/epeoplecare/assets/img/no-image-available.png")),
               divider ? Divider(color: Colors.grey.shade300) : Container(),
             ],
           )

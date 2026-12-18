@@ -69,4 +69,47 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('invalid application matches the centered prototype state', (
+    tester,
+  ) async {
+    var openedOfficialApp = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppDeviceAccessDeniedPage(
+          security: const DeviceSecurity(
+            unsafeDevice: false,
+            signatureValid: false,
+          ),
+          onExit: () {},
+          onGetOfficialApp: () => openedOfficialApp = true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.gpp_bad_outlined), findsOneWidget);
+    expect(find.text('Invalid Application'), findsOneWidget);
+    expect(find.text('Delete this app'), findsOneWidget);
+    expect(
+      find.text('Reinstall from Google Play or App Store'),
+      findsOneWidget,
+    );
+    expect(find.text('Exit'), findsNothing);
+
+    final contentCenter = tester.getCenter(
+      find.byKey(const Key('device-access-denied-content')),
+    );
+    final actionTop = tester.getTopLeft(
+      find.widgetWithText(AppButton, 'Get official app'),
+    );
+    expect(contentCenter.dy, closeTo(actionTop.dy / 2, 1));
+
+    await tester.tap(find.widgetWithText(AppButton, 'Get official app'));
+    expect(openedOfficialApp, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }

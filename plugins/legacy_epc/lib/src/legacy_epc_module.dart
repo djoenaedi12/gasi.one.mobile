@@ -1,151 +1,202 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:epeoplecare/config.dart';
+import 'package:epeoplecare/model/license.dart';
+import 'package:epeoplecare/model/user.dart';
+import 'package:epeoplecare/model/verification_type.dart';
 import 'package:epeoplecare/provider/alert_provider.dart';
+import 'package:epeoplecare/provider/appearance_setting_provider.dart';
+import 'package:epeoplecare/provider/client_provider.dart';
+import 'package:epeoplecare/provider/enum_provider.dart';
+import 'package:epeoplecare/provider/session_provider.dart';
+import 'package:epeoplecare/provider/string_provider.dart';
 import 'package:epeoplecare/repository/parameter_repository.dart';
 import 'package:epeoplecare/repository/repository.dart';
-import 'package:epeoplecare/view/auth/client_page.dart';
-import 'package:epeoplecare/view/auth/login_page.dart';
 import 'package:epeoplecare/view/home_page.dart';
-import 'package:epeoplecare/view/verification/verification_page.dart';
-import 'package:epeoplecare/view/verification/verification_setup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
+import 'package:gasione_plugin_business_context/gasione_plugin_business_context.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'legacy_business_context_bridge.dart';
+import 'legacy_theme.dart';
 
-/// Temporary EPC pages and update policies until their owning plugins migrate.
-/// TRANSITION[LEGACY-EPC]: the module is temporary; injected core services stay.
-/// Retire duties incrementally according to docs/migration-cleanup.md.
-///
-/// This module never initializes Firebase, platform services, or an app shell.
-/// Metadata and push access reference the instances supplied by the host.
-class LegacyEpcModule extends ChangeNotifier
-    implements BusinessContextProvider, AuthRestorer {
+/// TRANSITION[LEGACY-EPC]: hands the new session to existing EPC pages.
+/// Auth and business-context services remain the owners of session restoration.
+final class LegacyEpcModule {
   LegacyEpcModule({
     required SharedPreferences preferences,
+    required this.auth,
     required AppRuntime runtime,
     required PushTokenProvider notifications,
     required GlobalKey<NavigatorState> navigatorKey,
     required String language,
-    required String cameraPreference,
-    required this._directoryUrl,
-    required this._directoryToken,
+    required this.restartApp,
+    required this.directoryUrl,
+    required this.directoryToken,
     this.onError,
-    this.onAuthenticatedAreaReady,
-  }) {
-    _preferences = preferences;
-    _bridge = LegacyBusinessContextBridge(
-      preferences,
-      businessContextChanged,
-      isActive: () => !_disposed,
-    );
-    Config.onAuthenticatedAreaReady = onAuthenticatedAreaReady;
+  }) : _preferences = preferences {
     Config.runtime = runtime;
     Config.notifications = notifications;
     Config.navigatorKey = navigatorKey;
+    Config.restartApp = restartApp;
     Config.language = language;
-    Config.cameraPreference = cameraPreference;
+    final camera = preferences.getString('cameraPreference');
+    Config.cameraPreference = camera?.isNotEmpty == true
+        ? camera!
+        : Platform.isIOS
+        ? 'inapp'
+        : 'system';
+    Config.authProvider = auth;
+    Config.companyRoute = AuthRoutes.company;
+    Config.loginRoute = AuthRoutes.login;
+    Config.verifyLocalPin = auth.verifyLocalPin;
+    Config.openVerificationSettings = (context) => _openVerification(context);
+    Config.openChangePin = (context) =>
+        _openVerification(context, changePin: true);
+    Config.onLegacySessionExpired = _requestSessionRecovery;
+    clearSessionContext();
   }
 
-  // TRANSITION[LEGACY-UPDATE]: transport callbacks are supplied by the host.
-  final String _directoryUrl;
-  final Future<String> Function() _directoryToken;
+  final AuthSession auth;
+  final SharedPreferences _preferences;
+  final VoidCallback restartApp;
+  final String directoryUrl;
+  final Future<String> Function() directoryToken;
   final void Function(String operation, Object error, StackTrace stack)?
   onError;
-  final VoidCallback? onAuthenticatedAreaReady;
   bool _started = false;
   bool _disposed = false;
+  int _handoff = 0;
+  Future<void> Function()? _recoverSession;
 
-  late final SharedPreferences _preferences;
-  late final LegacyBusinessContextBridge _bridge;
-  StreamSubscription<String>? _pushSubscription;
-  Future<AuthStatus>? _restoration;
-  @override
-  Future<AuthStatus> restore() =>
-      _restoration ??= _restore().whenComplete(() => _restoration = null);
-  Future<AuthStatus> _restore() async {
-    final status = await _bridge.restore();
-    if (!_disposed && Config.user != null) unawaited(_registerCurrentToken());
-    return status;
+  Future<void> _requestSessionRecovery() async {
+    if (_disposed) return;
+    await _recoverSession?.call();
   }
 
-  Future<void> _registerCurrentToken() => _run('push_registration', () async {
-    final token = await Config.notifications.getToken();
-    if (token != null) await _registerPush(token);
-  });
-  Future<void> _registerPush(String token) =>
-      _run('push_registration', () async {
-        final session = Config.session;
-        if (session == null || Config.user == null) return;
-        await Repository().getUserRepository().setFcm(token: token);
-        if (_disposed || !identical(Config.session, session)) return;
-        await _preferences.setString('fcmToken', token);
-        if (!_disposed && identical(Config.session, session)) {
-          Config.fcmToken = token;
-        }
-      });
+  void bindSessionRecovery(Future<void> Function() recoverSession) {
+    _recoverSession = recoverSession;
+  }
 
-  final _contextChanges = StreamController<ActiveBusinessContext?>.broadcast();
-  Object? _session;
-  int _generation = 0;
-  @override
-  ActiveBusinessContext? get activeContext {
-    if (!identical(_session, Config.session)) {
-      _session = Config.session;
-      _generation++;
+  void bindAccounts({
+    required Future<Result<AuthStatus>> Function(AccountKey) switchAccount,
+    required Future<void> Function(BuildContext, AuthStatus) onAuthenticated,
+  }) {
+    Config.openAccounts = (context) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => AuthAccountsSheet(
+        session: auth,
+        switchAccount: switchAccount,
+        onAuthenticated: onAuthenticated,
+      ),
+    );
+  }
+
+  /// The only data handoff: read installed company/session and use the ready
+  /// business snapshot. No login, user lookup, device binding, or push registration.
+  Future<void> installBusinessContext(BusinessContext context) async {
+    final attempt = ++_handoff;
+    final version = auth.tenantApi.sessionStore.version;
+    final companyCode = auth.companyCode;
+    void checkSession() {
+      if (_disposed ||
+          attempt != _handoff ||
+          !auth.tenantApi.sessionStore.isCurrent(version) ||
+          !auth.hasSelectedCompany ||
+          !auth.hasActiveSession ||
+          auth.companyCode != companyCode ||
+          auth.username != context.user.username) {
+        throw StateError('The EPC session changed during handoff.');
+      }
     }
-    return legacyActiveContext('legacy-$_generation');
-  }
 
-  @override
-  Stream<ActiveBusinessContext?> get contextChanges => _contextChanges.stream;
-  void refreshContext() {
-    if (!_disposed) _contextChanges.add(activeContext);
+    checkSession();
+    final company = await ClientProvider().getClient('');
+    final session = await SessionProvider().getSession('');
+    final appearance = await AppearanceSettingProvider().getAppearanceSetting();
+    checkSession();
+    if (company == null ||
+        session == null ||
+        session.username != context.user.username) {
+      throw StateError('The installed EPC session is incomplete.');
+    }
+    final user = User.fromJson(context.user.compatibilityPayload);
+    if (user == null) throw StateError('The EPC user mapping failed.');
+    await Repository().initData();
+    checkSession();
+    Config.client = company;
+    Config.session = session;
+    Config.user = user;
+    final license = context.license;
+    Config.license = license == null
+        ? null
+        : License(
+            license.value,
+            license.expiryDate,
+            [...license.modules],
+            license.companyCode,
+            license.hostName,
+          );
+    Config.appearanceSetting = appearance;
+    Config.DEFAULT_COLOR =
+        StringProvider.hexToColor(appearance?.colorMobile ?? '') ??
+        const Color(0xFF1E88E5);
+    Config.DEFAULT_ACCENT_COLOR =
+        StringProvider.hexToColor(appearance?.accentColorMobile ?? '') ??
+        Colors.white;
+    Config.serverTimezone = context.serverTimezone;
+    Config.showDisabledMenu = context.showDisabledMenu;
+    Config.switchAccount = context.switchAccountEnabled;
+    Config.isManager = context.isManager;
+    Config.fcmToken = _preferences.getString('fcmToken') ?? '';
+    _synchronizeVerification();
   }
-
-  List<PluginPageRoute> get authPageRoutes => [
-    PluginPageRoute(
-      path: '/auth/company',
-      builder: (_, _) => const ClientPage(),
-    ),
-    PluginPageRoute(path: '/auth/login', builder: (_, _) => const LoginPage()),
-  ];
 
   void clearSessionContext() {
+    _handoff++;
     Config.session = null;
     Config.user = null;
     Config.license = null;
-    refreshContext();
   }
 
-  // TRANSITION[LEGACY-AUTH]: retain installed entry destinations until the
-  // Pre-Home CR replaces them with auth-plugin pages.
-  Widget buildEntryPage(AuthStatus status) => switch (status) {
-    AuthStatus.companyRequired => const ClientPage(),
-    AuthStatus.loginRequired => const LoginPage(),
-    AuthStatus.verificationRequired => VerificationPage(
-      verificationType: Config.verificationType!,
-    ),
-    AuthStatus.verificationSetupRequired => const VerificationSetupPage(
-      isTwoFactorAuthentication: true,
-    ),
-    AuthStatus.authenticated => const HomePage(),
-  };
+  void installPushToken(String token) => Config.fcmToken = token;
+
+  void _synchronizeVerification() {
+    final method = _preferences.getString('verificationType');
+    Config.verificationType = method == null
+        ? null
+        : EnumProvider.fromString(VerificationType.values, method);
+  }
+
+  Future<void> _openVerification(
+    BuildContext context, {
+    bool changePin = false,
+  }) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            AuthVerificationSettingsPage(session: auth, changePin: changePin),
+      ),
+    );
+    if (!_disposed) _synchronizeVerification();
+  }
+
+  Widget buildHome() {
+    _synchronizeVerification();
+    return const LegacyTheme(child: HomePage());
+  }
 
   void setLanguage(String language) {
     Config.language = language;
     Repository().setLanguange(language);
   }
 
-  // TRANSITION[LEGACY-ENTRY-NOTICES]: move these policies/dialogs with the
-  // remaining pre-Home flows. CompanyPage does not depend on EPC globals.
   void showCompanyNotices() {
+    clearSessionContext();
     Config.client = null;
-    Config.session = null;
-    Config.user = null;
-    Config.license = null;
     Config.isManager = false;
     Config.switchAccount = false;
     AlertProvider.showUpdateAvailableDialog();
@@ -154,37 +205,21 @@ class LegacyEpcModule extends ChangeNotifier
   void start() {
     if (_started || _disposed) return;
     _started = true;
-    unawaited(_run('update_check', _checkForUpdates));
-    _pushSubscription = Config.notifications.tokenRefreshes.listen(
-      (token) => unawaited(_registerPush(token)),
+    unawaited(
+      _checkForUpdates().catchError((Object error, StackTrace stack) {
+        if (!_disposed) onError?.call('update_check', error, stack);
+      }),
     );
-  }
-
-  /// TRANSITION[LEGACY-BUSINESS-CONTEXT]: called only by the platform adapter
-  /// after it updates Config. Remove with that adapter.
-  void businessContextChanged() {
-    if (!_disposed) {
-      refreshContext();
-      notifyListeners();
-    }
-  }
-
-  Future<void> _run(String operation, Future<void> Function() task) async {
-    try {
-      if (!_disposed) await task();
-    } catch (error, stack) {
-      if (!_disposed) onError?.call(operation, error, stack);
-    }
   }
 
   // TRANSITION[LEGACY-UPDATE]: replace with the host update service, preserving
   // version policy and rate-limit behavior before retiring this implementation.
   Future<void> _checkForUpdates() async {
     try {
-      final token = await _directoryToken();
+      final token = await directoryToken();
       if (_disposed) return;
       final version = await ParameterRepository(
-        _directoryUrl,
+        directoryUrl,
         '',
         '',
         Config.language,
@@ -218,14 +253,19 @@ class LegacyEpcModule extends ChangeNotifier
     }
   }
 
-  @override
   void dispose() {
     _disposed = true;
-    if (identical(Config.onAuthenticatedAreaReady, onAuthenticatedAreaReady)) {
-      Config.onAuthenticatedAreaReady = null;
+    _handoff++;
+    if (identical(Config.restartApp, restartApp)) Config.restartApp = null;
+    if (identical(Config.authProvider, auth)) {
+      clearSessionContext();
+      Config.authProvider = null;
+      Config.verifyLocalPin = null;
+      Config.openVerificationSettings = null;
+      Config.openChangePin = null;
+      Config.openAccounts = null;
+      Config.onLegacySessionExpired = null;
     }
-    unawaited(_pushSubscription?.cancel());
-    unawaited(_contextChanges.close());
-    super.dispose();
+    _recoverSession = null;
   }
 }

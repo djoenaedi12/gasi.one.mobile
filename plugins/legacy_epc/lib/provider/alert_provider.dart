@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:epeoplecare/config.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_phoenix/flutter_phoenix.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../src/legacy_theme.dart';
 // import 'package:launch_review/launch_review.dart';
 
 class AlertProvider {
@@ -33,7 +33,7 @@ class AlertProvider {
       barrierDismissible: isDismissable,
       context: context,
       builder: (BuildContext context) {
-        return alert;
+        return LegacyTheme(child: alert);
       },
     );
 
@@ -69,7 +69,7 @@ class AlertProvider {
       barrierDismissible: isDismissable,
       context: context,
       builder: (BuildContext context) {
-        return alert;
+        return LegacyTheme(child: alert);
       },
     );
   }
@@ -84,9 +84,7 @@ class AlertProvider {
             actions: [
               TextButton(
                 child: Text("Try Again".tr()),
-                onPressed: () async {
-                  Phoenix.rebirth(context);
-                },
+                onPressed: Config.restartApp,
               ),
             ],
           );
@@ -97,7 +95,7 @@ class AlertProvider {
             builder: (BuildContext context) {
               return PopScope(
                 canPop: false,
-                child: alert
+                child: LegacyTheme(child: alert)
               );
             },
           );
@@ -134,7 +132,7 @@ class AlertProvider {
             builder: (BuildContext context) {
               return PopScope(
                 canPop: false,
-                child: alert
+                child: LegacyTheme(child: alert)
               );
             },
           );

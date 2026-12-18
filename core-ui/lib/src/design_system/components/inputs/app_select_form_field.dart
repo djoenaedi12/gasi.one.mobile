@@ -4,6 +4,8 @@ import 'package:gasione_core_ui/src/design_system/components/inputs/app_field_er
 import 'package:gasione_core_ui/src/design_system/components/typography/app_label.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import 'app_input_style.dart';
+
 class AppSelectFormField<T> extends StatelessWidget {
   const AppSelectFormField({
     required this.label,
@@ -11,6 +13,9 @@ class AppSelectFormField<T> extends StatelessWidget {
     required this.options,
     required this.onChanged,
     this.hint,
+    this.helperText,
+    this.helperMaxLines,
+    this.tooltip,
     this.enabled = true,
     this.searchable = false,
     this.labelAbove = true,
@@ -25,6 +30,9 @@ class AppSelectFormField<T> extends StatelessWidget {
   final List<AppChoiceOption<T>> options;
   final ValueChanged<T?>? onChanged;
   final String? hint;
+  final String? helperText;
+  final int? helperMaxLines;
+  final String? tooltip;
   final bool enabled;
   final bool searchable;
   final bool labelAbove;
@@ -36,6 +44,12 @@ class AppSelectFormField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final field = DropdownMenuFormField<T>(
       initialSelection: value,
+      inputDecorationTheme: AppInputStyle.decoration(context)
+          .copyWith(helperMaxLines: helperMaxLines),
+      textStyle: AppInputStyle.textStyle(
+        context,
+        enabled: enabled && onChanged != null,
+      ),
       enabled: enabled && onChanged != null,
       expandedInsets: EdgeInsets.zero,
       selectOnly: !searchable,
@@ -43,10 +57,19 @@ class AppSelectFormField<T> extends StatelessWidget {
       enableSearch: searchable,
       label: labelAbove
           ? null
-          : AppLabel(text: label, requiredIndicator: requiredIndicator),
+          : AppLabel(
+              text: label,
+              requiredIndicator: requiredIndicator,
+              tooltip: tooltip,
+            ),
       hintText: hint,
+      helperText: helperText,
       validator: validator,
-      errorBuilder: (_, errorText) => AppInputDecorationError(errorText),
+      errorBuilder: (_, errorText) => AppInputDecorationError(
+        errorText,
+        helperText: helperText,
+        helperMaxLines: helperMaxLines,
+      ),
       autovalidateMode: autovalidateMode,
       onSelected: onChanged,
       dropdownMenuEntries: [
@@ -66,7 +89,11 @@ class AppSelectFormField<T> extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppLabel(text: label, requiredIndicator: requiredIndicator),
+        AppLabel(
+          text: label,
+          requiredIndicator: requiredIndicator,
+          tooltip: tooltip,
+        ),
         const SizedBox(height: AppSpacing.xs),
         field,
       ],

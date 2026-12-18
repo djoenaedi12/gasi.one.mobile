@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -39,6 +40,41 @@ void main() {
       expect(observed.headers['Authorization'], 'Bearer active-access');
     },
   );
+
+  test('session-bound PUT is rejected before using a newer session', () async {
+    final tokens = MemoryTokenStorage();
+    var transportCalls = 0;
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+    dio.httpClientAdapter = _CallbackAdapter((options) async {
+      transportCalls++;
+      return _jsonResponse({'success': true}, 200);
+    });
+    final client = ApiClient(
+      dio: dio,
+      tokenStorage: tokens,
+      enableRetry: false,
+      enableLogging: false,
+    );
+    addTearDown(client.close);
+    final current = client.sessionStore.beginSession();
+    await client.sessionStore.saveTokens(
+      version: current,
+      accessToken: 'new-access',
+      refreshToken: 'new-refresh',
+    );
+
+    await expectLater(
+      client.putJson('/push', sessionVersion: current - 1),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.type,
+          'type',
+          ApiExceptionType.cancelled,
+        ),
+      ),
+    );
+    expect(transportCalls, 0);
+  });
 
   test('refreshes once and replays concurrent unauthorized requests', () async {
     final tokenStorage = MemoryTokenStorage()
@@ -210,6 +246,166 @@ void main() {
     expect(response['value'], 'recovered');
     expect(requestCount, 3);
   });
+
+  for (final cause in const [
+    SocketException('Connection reset', osError: OSError('Reset', 104)),
+    HttpException('Connection closed while receiving data'),
+    HttpException('Socket closed before request was sent'),
+    HttpException('Connection closed before response was received'),
+    HttpException('Connection closed before data was received'),
+    HttpException('Connection closed before full body was received'),
+    HttpException('Connection reset by peer'),
+    HandshakeException('Connection terminated during handshake'),
+  ]) {
+    test('retries an interrupted read with $cause', () async {
+      var calls = 0;
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+      dio.httpClientAdapter = _CallbackAdapter((_) async {
+        if (++calls == 1) throw cause;
+        return _jsonResponse({'value': 'recovered'}, 200);
+      });
+      final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+      addTearDown(client.close);
+
+      expect(await client.getJson('/unstable'), {'value': 'recovered'});
+      expect(calls, 2);
+    });
+  }
+
+  test('retries a profile lookup when the transport message varies', () async {
+    var calls = 0;
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+    dio.httpClientAdapter = _CallbackAdapter((options) async {
+      expect(options.path, '/api/v1/user/get');
+      expect(options.queryParameters, {'username': 'employee'});
+      if (++calls < 3) {
+        throw const HttpException('Peer disconnected from the HTTP stream');
+      }
+      return _jsonResponse({'success': true}, 200);
+    });
+    final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+    addTearDown(client.close);
+
+    expect(
+      await client.getJson(
+        '/api/v1/user/get',
+        queryParameters: {'username': 'employee'},
+      ),
+      {'success': true},
+    );
+    expect(calls, 3);
+  });
+
+  test(
+    'reports a network failure after exhausting transport retries',
+    () async {
+      var calls = 0;
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+      dio.httpClientAdapter = _CallbackAdapter((_) async {
+        calls++;
+        throw const HttpException('Peer disconnected from the HTTP stream');
+      });
+      final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+      addTearDown(client.close);
+
+      await expectLater(
+        client.getJson('/api/v1/user/get'),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.type,
+            'type',
+            ApiExceptionType.network,
+          ),
+        ),
+      );
+      expect(calls, 3);
+    },
+  );
+
+  test(
+    'an invalid HTTP response is not retried as a dropped connection',
+    () async {
+      var calls = 0;
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+      dio.httpClientAdapter = _CallbackAdapter((_) async {
+        calls++;
+        throw const HttpException('Invalid response, invalid HTTP version');
+      });
+      final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+      addTearDown(client.close);
+
+      await expectLater(
+        client.getJson('/profile'),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.type,
+            'type',
+            ApiExceptionType.unknown,
+          ),
+        ),
+      );
+      expect(calls, 1);
+    },
+  );
+
+  test('does not retry an interrupted GET that opts out', () async {
+    var calls = 0;
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+    dio.httpClientAdapter = _CallbackAdapter((_) async {
+      calls++;
+      throw const HttpException('Peer disconnected from the HTTP stream');
+    });
+    final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+    addTearDown(client.close);
+
+    await expectLater(
+      client.getJson('/effect', retryPolicy: RequestRetryPolicy.never),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.type, 'type', ApiExceptionType.network)
+            .having((error) => error.transportError, 'transportError', (
+              type: 'unknown',
+              cause: HttpException,
+              osErrorCode: null,
+            )),
+      ),
+    );
+    expect(calls, 1);
+  });
+
+  test('does not retry a TLS handshake failure', () async {
+    var calls = 0;
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+    dio.httpClientAdapter = _CallbackAdapter((_) async {
+      calls++;
+      throw const HandshakeException('Certificate verification failed');
+    });
+    final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+    addTearDown(client.close);
+
+    await expectLater(client.getJson('/profile'), throwsA(isA<ApiException>()));
+    expect(calls, 1);
+  });
+
+  test(
+    'does not retry a certificate failure wrapped as HttpException',
+    () async {
+      var calls = 0;
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+      dio.httpClientAdapter = _CallbackAdapter((_) async {
+        calls++;
+        throw const HttpException('Certificate verification failed');
+      });
+      final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
+      addTearDown(client.close);
+
+      await expectLater(
+        client.getJson('/profile'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(calls, 1);
+    },
+  );
 
   test('expires the session when the refresh token is rejected', () async {
     final tokenStorage = MemoryTokenStorage()

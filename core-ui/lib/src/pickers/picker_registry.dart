@@ -3,6 +3,7 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 
 import 'app_picker_dialog.dart';
 import 'app_picker_sheet.dart';
+import 'picker_definition.dart';
 
 /// Compiled picker registry with early duplicate checks and typed launch results.
 final class PickerRegistry implements PickerLauncher {
@@ -44,6 +45,7 @@ final class PickerRegistry implements PickerLauncher {
         return AppPickerDialog.show<T>(
           context,
           title: resolvedRequest.title,
+          shrinkWrap: definition.shrinkWrap,
           builder: (context) => definition.builder(context, resolvedRequest),
         );
     }

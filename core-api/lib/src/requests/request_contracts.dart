@@ -38,15 +38,37 @@ final class WorkflowHistoryEntry {
   const WorkflowHistoryEntry({
     required this.id,
     required this.status,
+    this.nodeId,
+    this.nodeName,
     this.executor,
     this.executedAt,
     this.remark,
   });
   final int id;
+  final int? nodeId;
+  final String? nodeName;
   final WorkflowStatus? status;
   final EmployeeIdentity? executor;
   final DateTime? executedAt;
   final String? remark;
+}
+
+final class WorkflowApprovalNode {
+  const WorkflowApprovalNode({
+    required this.id,
+    required this.name,
+    this.ownerName,
+    this.ownerCount,
+    this.ownerType,
+    this.status,
+  });
+
+  final int id;
+  final String name;
+  final String? ownerName;
+  final int? ownerCount;
+  final String? ownerType;
+  final String? status;
 }
 
 final class WorkflowExecutor {
@@ -61,11 +83,27 @@ final class RequestAttachment {
     required this.name,
     required this.contentType,
     required this.size,
+    this.metadata,
   });
   final int id;
   final String name;
   final String contentType;
   final int size;
+  final RequestAttachmentMetadata? metadata;
+}
+
+final class RequestAttachmentMetadata {
+  const RequestAttachmentMetadata({
+    this.latitude,
+    this.longitude,
+    this.address,
+    this.createdAt,
+  });
+
+  final String? latitude;
+  final String? longitude;
+  final String? address;
+  final DateTime? createdAt;
 }
 
 final class CustomFieldOption {
@@ -110,6 +148,7 @@ final class RequestMetadata {
     required this.status,
     required this.employee,
     this.workflowId,
+    this.workflowNodeEditable = false,
     this.createdAt,
   });
   final int id;
@@ -117,6 +156,10 @@ final class RequestMetadata {
   final WorkflowStatus status;
   final EmployeeIdentity employee;
   final int? workflowId;
+
+  /// Editability configured on the request's current workflow node.
+  final bool workflowNodeEditable;
+
   final DateTime? createdAt;
 }
 
@@ -217,6 +260,13 @@ final class WorkflowNode {
 }
 
 abstract interface class WorkflowReferenceRepository {
+  Future<Result<PageResult<EmployeeIdentity>>> owners({
+    required int nodeId,
+    required int workflowId,
+    required int page,
+    required int size,
+  });
+
   Future<Result<List<WorkflowNode>>> overrideNodes({
     required int employeeId,
     required String routeType,

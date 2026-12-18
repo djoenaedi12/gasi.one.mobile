@@ -3,6 +3,9 @@ import 'package:gasione_core_ui/src/design_system/components/inputs/app_field_er
 import 'package:gasione_core_ui/src/design_system/components/typography/app_label.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import '../dialogs/app_date_picker.dart';
+import 'app_input_style.dart';
+
 typedef AppDateFormatter = String Function(
   BuildContext context,
   DateTime value,
@@ -16,6 +19,9 @@ class AppDateFormField extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.hint,
+    this.helperText,
+    this.helperMaxLines,
+    this.tooltip,
     this.enabled = true,
     this.labelAbove = true,
     this.requiredIndicator = false,
@@ -33,6 +39,9 @@ class AppDateFormField extends StatelessWidget {
   final DateTime firstDate;
   final DateTime lastDate;
   final String? hint;
+  final String? helperText;
+  final int? helperMaxLines;
+  final String? tooltip;
   final bool enabled;
   final bool labelAbove;
   final bool requiredIndicator;
@@ -66,6 +75,7 @@ class AppDateFormField extends StatelessWidget {
           child: InkWell(
             onTap: canInteract ? () => _pickDate(context, fieldState) : null,
             child: InputDecorator(
+              baseStyle: AppInputStyle.textStyle(context, enabled: canInteract),
               isEmpty: selectedDate == null,
               decoration: InputDecoration(
                 enabled: canInteract,
@@ -74,14 +84,29 @@ class AppDateFormField extends StatelessWidget {
                     : AppLabel(
                         text: label,
                         requiredIndicator: requiredIndicator,
+                        tooltip: tooltip,
                       ),
                 hintText: hint,
+                helperText: helperText,
+                helperMaxLines: helperMaxLines,
                 error: fieldState.errorText == null
                     ? null
-                    : AppInputDecorationError(fieldState.errorText!),
+                    : AppInputDecorationError(
+                        fieldState.errorText!,
+                        helperText: helperText,
+                        helperMaxLines: helperMaxLines,
+                      ),
                 suffixIcon: const Icon(Icons.calendar_today_outlined),
-              ),
-              child: formattedValue == null ? null : Text(formattedValue),
+              ).applyDefaults(AppInputStyle.decoration(context)),
+              child: formattedValue == null
+                  ? null
+                  : Text(
+                      formattedValue,
+                      style: AppInputStyle.textStyle(
+                        context,
+                        enabled: canInteract,
+                      ),
+                    ),
             ),
           ),
         );
@@ -94,7 +119,11 @@ class AppDateFormField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppLabel(text: label, requiredIndicator: requiredIndicator),
+        AppLabel(
+          text: label,
+          requiredIndicator: requiredIndicator,
+          tooltip: tooltip,
+        ),
         const SizedBox(height: AppSpacing.xs),
         field,
       ],
@@ -105,22 +134,16 @@ class AppDateFormField extends StatelessWidget {
     BuildContext context,
     FormFieldState<DateTime> field,
   ) async {
-    var initialDate = field.value ?? currentDate ?? DateTime.now();
-    if (initialDate.isBefore(firstDate)) {
-      initialDate = firstDate;
-    } else if (initialDate.isAfter(lastDate)) {
-      initialDate = lastDate;
-    }
-
-    final selectedDate = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
+    final selectedDate = await showAppDatePicker(
+      context,
+      title: label,
+      initialDate: field.value,
       firstDate: firstDate,
       lastDate: lastDate,
       currentDate: currentDate,
       selectableDayPredicate: selectableDayPredicate,
     );
-    if (selectedDate == null || !context.mounted) {
+    if (selectedDate == null || !field.mounted) {
       return;
     }
 

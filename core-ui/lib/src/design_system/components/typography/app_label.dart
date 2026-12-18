@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import '../../foundations/app_colors.dart';
+import '../../foundations/app_typography.dart';
+
 class AppLabel extends StatelessWidget {
   const AppLabel({
     required this.text,
     this.requiredIndicator = false,
+    this.tooltip,
     this.trailing,
     super.key,
   });
 
   final String text;
   final bool requiredIndicator;
+  final String? tooltip;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final labelStyle = theme.textTheme.labelLarge?.copyWith(
-      color: theme.colorScheme.onSurface,
-    );
+    final colors = context.appColors;
+    final labelStyle = AppTypography.of(context).labelLarge!;
     final label = Text.rich(
       TextSpan(
         text: text,
@@ -26,22 +29,36 @@ class AppLabel extends StatelessWidget {
           if (requiredIndicator)
             TextSpan(
               text: ' *',
-              style: labelStyle?.copyWith(color: theme.colorScheme.error),
+              style: labelStyle.copyWith(color: colors.destructiveText),
             ),
         ],
       ),
       style: labelStyle,
     );
 
-    if (trailing == null) {
+    if (tooltip == null && trailing == null) {
       return label;
     }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         label,
-        const SizedBox(width: AppSpacing.xs),
-        trailing!,
+        if (tooltip case final String message) ...[
+          const SizedBox(width: AppSpacing.xs),
+          Tooltip(
+            message: message,
+            triggerMode: TooltipTriggerMode.tap,
+            child: Icon(
+              Icons.info_outline_rounded,
+              size: 18,
+              color: colors.mutedForeground,
+            ),
+          ),
+        ],
+        if (trailing case final Widget trailingWidget) ...[
+          const SizedBox(width: AppSpacing.xs),
+          trailingWidget,
+        ],
       ],
     );
   }

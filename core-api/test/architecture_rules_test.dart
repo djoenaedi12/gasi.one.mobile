@@ -65,6 +65,12 @@ void main() {
       isNotNull,
     );
   });
+  test('core-api remains independent of Flutter UI types', () {
+    expect(
+      check('gasione_core_api', 'flutter', layer: 'picker'),
+      contains('independent of Flutter'),
+    );
+  });
   test('loading vendor access is confined to the core-ui bridge', () {
     for (final package in [
       'gasione',
@@ -110,6 +116,26 @@ void main() {
       isNull,
     );
   });
+  test('workspace packages cannot import another package internals', () {
+    expect(
+      check(
+        'gasione',
+        'gasione_plugin_auth',
+        layer: 'app',
+        path: 'lib/src/auth_session.dart',
+      ),
+      contains('public entry point'),
+    );
+    expect(
+      check(
+        'gasione_plugin_auth',
+        'gasione_plugin_auth',
+        layer: 'data',
+        path: 'lib/src/domain/session.dart',
+      ),
+      isNull,
+    );
+  });
   test('presentation cannot bypass domain repository contracts', () {
     expect(
       check(
@@ -129,6 +155,36 @@ void main() {
       ),
       isNull,
     );
+  });
+  test('plugins use the shared integration and presentation structure', () {
+    expect(
+      pluginStructureViolations(
+        packageName: 'gasione_plugin_orders',
+        packageFiles: const [
+          'lib/gasione_plugin_orders.dart',
+          'lib/src/orders_feature_module.dart',
+          'lib/src/orders_routes.dart',
+          'lib/src/presentation/pages/orders_page.dart',
+          'lib/src/presentation/sheets/order_filter_sheet.dart',
+          'lib/src/presentation/cubits/orders_cubit.dart',
+          'lib/src/data/datasources/orders_remote_data_source.dart',
+          'lib/src/data/repositories/orders_repository_impl.dart',
+          'lib/src/domain/repositories/orders_repository.dart',
+        ],
+      ),
+      isEmpty,
+    );
+    final violations = pluginStructureViolations(
+      packageName: 'gasione_plugin_orders',
+      packageFiles: const [
+        'lib/src/orders_page.dart',
+        'lib/src/presentation/pages/orders.dart',
+      ],
+    );
+    expect(violations, hasLength(3));
+    expect(violations.join('\n'), contains('Missing public plugin barrel'));
+    expect(violations.join('\n'), contains('plugin src root is reserved'));
+    expect(violations.join('\n'), contains('must end with _page.dart'));
   });
   // TRANSITION[LEGACY-EPC]: retire these EPC-specific assertions with the package;
   // keep all general core/plugin dependency tests above.

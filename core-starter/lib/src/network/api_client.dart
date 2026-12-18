@@ -150,6 +150,7 @@ class ApiClient {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     bool authenticated = true,
+    int? sessionVersion,
   }) {
     return _jsonRequest(
       () => _dio.put<dynamic>(
@@ -158,7 +159,11 @@ class ApiClient {
         queryParameters: queryParameters,
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
-        options: _options(authenticated, headers: headers),
+        options: _options(
+          authenticated,
+          headers: headers,
+          sessionVersion: sessionVersion,
+        ),
       ),
     );
   }
@@ -251,6 +256,7 @@ class ApiClient {
     String? contentType,
     Set<int> acceptedStatusCodes = const {},
     RequestRetryPolicy retryPolicy = RequestRetryPolicy.never,
+    int? sessionVersion,
   }) {
     return Options(
       headers: headers,
@@ -263,6 +269,7 @@ class ApiClient {
                     acceptedStatusCodes.contains(status)),
       extra: {
         if (!authenticated) AuthInterceptor.skipAuthKey: true,
+        AuthInterceptor.sessionVersionKey: ?sessionVersion,
         RetryInterceptor.policyKey: retryPolicy,
       },
     );

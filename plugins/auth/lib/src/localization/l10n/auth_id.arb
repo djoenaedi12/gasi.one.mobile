@@ -1,0 +1,194 @@
+{
+  "@@locale": "id",
+  "companyWelcome": "Di perusahaan mana Anda bekerja?",
+  "companyDescription": "Masukkan kode perusahaan dari HR Anda. Anda hanya perlu melakukannya sekali di perangkat ini.",
+  "companyCode": "Kode perusahaan",
+  "companyContinue": "Lanjutkan",
+  "loginWelcome": "Selamat datang di {companyName}",
+  "@loginWelcome": {
+    "placeholders": {
+      "companyName": {
+        "type": "String"
+      }
+    }
+  },
+  "username": "Nama pengguna",
+  "usernameHint": "Masukkan nama pengguna",
+  "password": "Kata sandi",
+  "passwordHint": "Masukkan kata sandi",
+  "showPassword": "Tampilkan kata sandi",
+  "hidePassword": "Sembunyikan kata sandi",
+  "forgotPassword": "Lupa kata sandi?",
+  "signIn": "Masuk",
+  "changeCompany": "Ganti perusahaan",
+  "invalidCredentials": "Username atau password salah.",
+  "deviceNotSame": "Akun ini sudah aktif di perangkat lain.",
+  "mfaTitle": "Verifikasi email Anda",
+  "mfaDescription": "Masukkan kode verifikasi yang dikirim ke {receiver}.",
+  "@mfaDescription": {
+    "placeholders": {
+      "receiver": {
+        "type": "String"
+      }
+    }
+  },
+  "mfaCodeSent": "Kami mengirim kode 6 digit ke",
+  "mfaCodeExpires": "{minutes, plural, =1{Kode akan kedaluwarsa dalam 1 menit.} other{Kode akan kedaluwarsa dalam {minutes} menit.}}",
+  "@mfaCodeExpires": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "otpCode": "Kode verifikasi",
+  "otpLength": "Masukkan 6 digit kode verifikasi.",
+  "verify": "Verifikasi",
+  "resendCode": "Kirim ulang kode",
+  "resendIn": "Kirim ulang dalam {seconds} detik",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resendCountdown": "Kirim ulang kode dalam {duration}",
+  "@resendCountdown": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "otpNotArriving": "Kode belum diterima? Periksa folder spam Anda",
+  "otpResent": "Kode verifikasi telah dikirim ulang.",
+  "otpInvalid": "Kode verifikasi salah.",
+  "otpLocked": "Terlalu banyak percobaan yang salah. Masuk kembali untuk meminta kode baru.",
+  "otpExpired": "Kode verifikasi telah kedaluwarsa. Kirim ulang atau masuk kembali.",
+  "otpTransactionInvalid": "Permintaan verifikasi ini tidak berlaku lagi. Silakan masuk kembali.",
+  "forgotPasswordTitle": "Lupa kata sandi",
+  "forgotPasswordDescription": "Masukkan nama pengguna pada akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.",
+  "sendResetInstructions": "Kirim tautan reset",
+  "passwordResetSent": "Jika akun dapat menerima instruksi reset, tautan telah dikirim ke email akun tersebut.",
+  "passwordResetLinkSentTitle": "Kami telah mengirimkan tautan",
+  "passwordResetEmailInstruction": "Buka email yang terdaftar atas pengguna tersebut, lalu ketuk tautannya untuk membuat kata sandi baru.",
+  "openEmailApp": "Buka aplikasi email",
+  "openEmailAppFailed": "Aplikasi email tidak dapat dibuka.",
+  "resendLink": "Kirim ulang tautan",
+  "resendLinkCountdown": "Kirim ulang tautan dalam {duration}",
+  "@resendLinkCountdown": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordResetNotArriving": "Tautan belum diterima? Periksa folder spam Anda",
+  "backToLogin": "Kembali ke halaman masuk",
+  "enterPin": "Masukkan PIN Anda",
+  "pin": "PIN",
+  "pinIncorrect": "PIN yang Anda masukkan salah.",
+  "biometricReason": "Tempelkan jari Anda pada sensor sidik jari.",
+  "biometricReasonWithFace": "Gunakan sidik jari atau lihat ke layar.",
+  "biometricPrompt": "Gunakan sidik jari untuk membuka aplikasi.",
+  "biometricPromptWithFace": "Gunakan sidik jari atau Face ID untuk membuka aplikasi.",
+  "biometricFailed": "Verifikasi biometrik tidak selesai.",
+  "tryAgain": "Coba lagi",
+  "setupVerification": "Bagaimana Anda ingin membuka aplikasi?",
+  "setupVerificationDescription": "Pilih satu untuk ponsel ini. Anda dapat mengubahnya nanti di Pengaturan.",
+  "fingerprint": "Sidik jari",
+  "fingerprintOrFace": "Sidik jari / Face ID",
+  "newPin": "PIN baru",
+  "confirmPin": "Konfirmasi PIN",
+  "confirmCredentials": "Konfirmasikan kredensial akun sebelum menyimpan metode verifikasi ini.",
+  "verificationSetupFailed": "Verifikasi tidak dapat disimpan. Periksa data dan coba lagi.",
+  "continueAction": "Lanjutkan",
+  "companyLabel": "Perusahaan",
+  "change": "Ubah",
+  "recentCompanies": "Terakhir dipakai di perangkat ini",
+  "noSavedAccounts": "Belum ada akun di perangkat ini",
+  "accountCount": "{count} akun di perangkat ini",
+  "companyRequired": "Masukkan kode perusahaan Anda.",
+  "usernameRequired": "Masukkan username untuk melanjutkan.",
+  "passwordRequired": "Masukkan password untuk melanjutkan.",
+  "companyNotFound": "Kode perusahaan tidak ditemukan.",
+  "welcomeBack": "Selamat datang kembali, {name}",
+  "whoIsSigningIn": "Siapa yang akan masuk?",
+  "savedAccountsDescription": "Akun berikut pernah masuk di perangkat ini. Anda tetap memerlukan password.",
+  "differentUser": "Masuk sebagai pengguna lain",
+  "removeAccount": "Hapus",
+  "removeAccountTitle": "Hapus akun ini dari perangkat?",
+  "removeAccountMessage": "{name} tidak akan ditampilkan lagi di perangkat ini. Anda dapat masuk kembali nanti.",
+  "@removeAccountMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Batal",
+  "help": "Bantuan",
+  "signInHelp": "Kesulitan masuk",
+  "helpDescription": "Hubungi HR untuk mengetahui kode perusahaan atau username Anda. Gunakan Lupa password untuk meminta tautan reset akun Anda.",
+  "helpSupport": "Bantuan & Dukungan",
+  "helpContact": "Kontak",
+  "helpFirstSignInQuestion": "Saya masuk untuk pertama kali.",
+  "helpFirstSignInAnswer": "Buka tautan aktivasi dalam email dari HR. Aplikasi akan mengisi perusahaan dan username Anda, lalu meminta Anda membuat password. Jika aplikasi meminta kode, masukkan 6 digit yang dikirim ke email Anda.",
+  "helpForgotPasswordQuestion": "Saya lupa password.",
+  "helpForgotPasswordAnswer": "Ketuk Lupa password pada halaman masuk dan masukkan username Anda. Aplikasi akan mengirim tautan reset ke email yang terdaftar pada akun. Jika email tersebut sudah tidak dapat digunakan, hubungi HR Service.",
+  "helpUsernameQuestion": "Apa yang harus diisi sebagai username?",
+  "helpUsernameAnswer": "Masukkan username yang didaftarkan oleh HR. Username dapat berupa email kantor, ID karyawan, atau nama lain yang ditentukan. Jika tidak yakin, hubungi HR Service dan sampaikan ID karyawan Anda.",
+  "helpCompanyCodeQuestion": "Di mana saya menemukan kode perusahaan?",
+  "helpCompanyCodeAnswer": "Kode perusahaan tersedia dalam surat atau pesan dari HR saat akun Anda dibuat. Anda hanya perlu memasukkannya sekali di ponsel ini; setelah itu, perusahaan yang pernah digunakan akan muncul sebagai pilihan.",
+  "helpPasswordInsteadOfPinQuestion": "Aplikasi meminta password, bukan PIN saya.",
+  "helpPasswordInsteadOfPinAnswer": "PIN atau sidik jari digunakan untuk membuka aplikasi selama sesi masih aktif. Setelah keluar, saat sesi kedaluwarsa, atau setelah terlalu banyak kesalahan PIN, masuklah menggunakan password.",
+  "helpTooManyAttemptsQuestion": "Aplikasi menampilkan terlalu banyak percobaan.",
+  "helpTooManyAttemptsAnswer": "Terlalu banyak percobaan yang salah dapat menghentikan proses masuk sementara. Tunggu sebentar lalu coba lagi, atau gunakan Lupa password untuk membuat password baru.",
+  "helpMultipleCompaniesQuestion": "Saya bekerja untuk dua perusahaan dalam grup.",
+  "helpMultipleCompaniesAnswer": "Setiap perusahaan memiliki akun tersendiri. Masuk ke salah satunya, lalu gunakan Tambah akun untuk menambahkan akun lainnya. Setelah itu, Anda dapat berganti akun tanpa keluar.",
+  "helpEmailHr": "Email HR Service",
+  "helpCallHr": "Hubungi HR Service",
+  "helpHrAvailability": "Sen–Jum 08.00–17.00",
+  "companyContact": "Tidak bisa masuk? Hubungi HR perusahaan Anda.",
+  "usePin": "Gunakan PIN",
+  "pinDescription": "Enam digit yang Anda masukkan",
+  "useBiometric": "Gunakan sidik jari atau wajah",
+  "biometricDescription": "Menggunakan sidik jari atau wajah yang tersimpan di ponsel ini",
+  "skipVerification": "Lewati — gunakan password setiap kali",
+  "usePassword": "Gunakan password",
+  "forgotPin": "Lupa PIN Anda?",
+  "forgotPinDescription": "Hapus PIN ini dan masuk dengan password Anda.",
+  "pinAttemptsExceeded": "Terlalu banyak percobaan. Masuk dengan password Anda.",
+  "createPin": "Buat PIN Anda",
+  "confirmYourPin": "Konfirmasi PIN Anda",
+  "createPinReady": "Akun Anda sudah siap.",
+  "createPinDescription": "Pilih 6 digit untuk membuka aplikasi di ponsel ini.",
+  "confirmPinDescription": "Masukkan kembali 6 digit yang sama.",
+  "pinMismatch": "PIN tidak cocok. Coba lagi.",
+  "noBiometricSensor": "Ponsel ini tidak mendukung sidik jari atau wajah. Gunakan PIN untuk membuka aplikasi.",
+  "checkEmail": "Periksa email Anda",
+  "@accountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@welcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationType": "Jenis verifikasi",
+  "accounts": "Akun",
+  "close": "Tutup",
+  "switchAccount": "Ganti akun",
+  "addAccount": "Tambah akun",
+  "newPassword": "Password baru",
+  "confirmPassword": "Konfirmasi password",
+  "passwordMismatch": "Password tidak cocok.",
+  "invalidResetLink": "Tautan reset tidak valid atau sudah kedaluwarsa."
+}

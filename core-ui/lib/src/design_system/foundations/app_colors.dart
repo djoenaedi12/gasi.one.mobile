@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Shared color roles copied from gasi.one.web/core-ui/src/index.css.
-/// Components consume these through AppTheme, ColorScheme, and AppSemanticColors.
+/// Shared color roles aligned with the GASI One prototype.
+/// Components consume the active [AppPalette] through `context.appColors`.
 abstract final class AppColors {
+  static const scrim = Color(0x730F172A);
+
   static const light = AppPalette(
     brightness: Brightness.light,
-    background: Color(0xFFF8FAFC),
+    background: Color(0xFFF6F8FB),
     foreground: Color(0xFF0F172A),
     card: Color(0xFFFFFFFF),
     cardForeground: Color(0xFF0F172A),
@@ -13,62 +15,82 @@ abstract final class AppColors {
     popoverForeground: Color(0xFF0F172A),
     primary: Color(0xFF0072CE),
     primaryForeground: Color(0xFFFFFFFF),
-    secondary: Color(0xFFE6F1FA),
-    secondaryForeground: Color(0xFF0059A1),
+    secondary: Color(0xFFE5F0F9),
+    secondaryForeground: Color(0xFF005396),
     surface: Color(0xFFDBE2EA),
     surfaceForeground: Color(0xFF0F172A),
     neutral: Color(0xFFFFFFFF),
     neutralForeground: Color(0xFF0F172A),
     muted: Color(0xFFDBE2EA),
     mutedForeground: Color(0xFF475569),
-    accent: Color(0xFFEBF4FB),
-    accentForeground: Color(0xFF0F172A),
+    subtleForeground: Color(0xFF5F6B7A),
+    accent: Color(0xFFE5F0F9),
+    accentForeground: Color(0xFF005396),
     success: Color(0xFF0CE956),
     successForeground: Color(0xFF052E16),
+    successText: Color(0xFF0A7C39),
+    successSoft: Color(0xFFE3FBEC),
     warning: Color(0xFFEEBD2B),
     warningForeground: Color(0xFF422006),
-    info: Color(0xFF59A3DF),
+    warningText: Color(0xFF7D5C00),
+    warningSoft: Color(0xFFFDF5E2),
+    info: Color(0xFF71A8F4),
     infoForeground: Color(0xFF0F172A),
+    infoText: Color(0xFF1D5FB8),
+    infoSoft: Color(0xFFE9F1FD),
     destructive: Color(0xFFEF0619),
     destructiveForeground: Color(0xFFFFFFFF),
+    destructiveText: Color(0xFFD3040F),
+    destructiveSoft: Color(0xFFFDE8E9),
     link: Color(0xFF0072CE),
-    border: Color(0xFFE2E8F0),
-    input: Color(0xFFCBD5E1),
+    border: Color(0xFFDBE2EA),
+    borderSubtle: Color(0xFFEBEFF4),
+    input: Color(0xFFC0CAD7),
     ring: Color(0xFF0072CE),
   );
 
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    background: Color(0xFF0F172A),
-    foreground: Color(0xFFFFFFFF),
-    card: Color(0xFF1E293B),
-    cardForeground: Color(0xFFFFFFFF),
-    popover: Color(0xFF1E293B),
-    popoverForeground: Color(0xFFFFFFFF),
-    primary: Color(0xFF1188E7),
+    background: Color(0xFF0B1220),
+    foreground: Color(0xFFF1F5F9),
+    card: Color(0xFF1B2739),
+    cardForeground: Color(0xFFF1F5F9),
+    popover: Color(0xFF243248),
+    popoverForeground: Color(0xFFF1F5F9),
+    primary: Color(0xFF6E93FF),
     primaryForeground: Color(0xFF0F172A),
-    secondary: Color(0xFF10375F),
-    secondaryForeground: Color(0xFFC4E1F9),
-    surface: Color(0xFF1E293B),
-    surfaceForeground: Color(0xFFFFFFFF),
-    neutral: Color(0xFF0F172A),
-    neutralForeground: Color(0xFFFFFFFF),
-    muted: Color(0xFF1E293B),
-    mutedForeground: Color(0xFFCBD5E1),
-    accent: Color(0xFF0F2948),
-    accentForeground: Color(0xFFCBE5FA),
+    secondary: Color(0xFF1B2A49),
+    secondaryForeground: Color(0xFFC6D6FF),
+    surface: Color(0xFF2A3A52),
+    surfaceForeground: Color(0xFFF1F5F9),
+    neutral: Color(0xFF0B1220),
+    neutralForeground: Color(0xFFF1F5F9),
+    muted: Color(0xFF2A3A52),
+    mutedForeground: Color(0xFFC2CDDC),
+    subtleForeground: Color(0xFF8B99AD),
+    accent: Color(0xFF1B2A49),
+    accentForeground: Color(0xFFC6D6FF),
     success: Color(0xFF42FF82),
     successForeground: Color(0xFF052E16),
+    successText: Color(0xFF42FF82),
+    successSoft: Color(0xFF123A22),
     warning: Color(0xFFFBD76A),
     warningForeground: Color(0xFF422006),
-    info: Color(0xFF58ACEE),
+    warningText: Color(0xFFFBD76A),
+    warningSoft: Color(0xFF3A2E12),
+    info: Color(0xFF69A7FC),
     infoForeground: Color(0xFF0F172A),
+    infoText: Color(0xFF69A7FC),
+    infoSoft: Color(0xFF16294A),
     destructive: Color(0xFFFF4252),
     destructiveForeground: Color(0xFFFFFFFF),
-    link: Color(0xFF1188E7),
-    border: Color(0xFF334155),
-    input: Color(0xFF334155),
-    ring: Color(0xFF1188E7),
+    destructiveText: Color(0xFFFF4252),
+    destructiveSoft: Color(0xFF3E1A1E),
+    link: Color(0xFF6E93FF),
+    border: Color(0xFF36465F),
+    borderSubtle: Color(0xFF2B3A52),
+    input: Color(0xFF4A5B77),
+    ring: Color(0xFF6E93FF),
   );
 }
 
@@ -93,21 +115,65 @@ class AppPalette {
     required this.neutralForeground,
     required this.muted,
     required this.mutedForeground,
+    required this.subtleForeground,
     required this.accent,
     required this.accentForeground,
     required this.success,
     required this.successForeground,
+    required this.successText,
+    required this.successSoft,
     required this.warning,
     required this.warningForeground,
+    required this.warningText,
+    required this.warningSoft,
     required this.info,
     required this.infoForeground,
+    required this.infoText,
+    required this.infoSoft,
     required this.destructive,
     required this.destructiveForeground,
+    required this.destructiveText,
+    required this.destructiveSoft,
     required this.link,
     required this.border,
+    required this.borderSubtle,
     required this.input,
     required this.ring,
   });
+
+  /// Maps tokens for native Material widgets; component styles live in components.
+  ColorScheme get colorScheme => ColorScheme(
+    brightness: brightness,
+    primary: primary,
+    onPrimary: primaryForeground,
+    primaryContainer: accent,
+    onPrimaryContainer: accentForeground,
+    secondary: secondary,
+    onSecondary: secondaryForeground,
+    secondaryContainer: secondary,
+    onSecondaryContainer: secondaryForeground,
+    tertiary: info,
+    onTertiary: infoForeground,
+    tertiaryContainer: infoSoft,
+    onTertiaryContainer: infoText,
+    error: destructive,
+    onError: destructiveForeground,
+    errorContainer: destructiveSoft,
+    onErrorContainer: destructiveText,
+    surface: background,
+    onSurface: foreground,
+    surfaceContainerLowest: card,
+    surfaceContainerLow: card,
+    surfaceContainer: surface,
+    surfaceContainerHigh: muted,
+    onSurfaceVariant: mutedForeground,
+    outline: input,
+    outlineVariant: border,
+    inverseSurface: foreground,
+    onInverseSurface: background,
+    inversePrimary: primary,
+    surfaceTint: primary,
+  );
 
   final Brightness brightness;
   final Color background;
@@ -126,18 +192,35 @@ class AppPalette {
   final Color neutralForeground;
   final Color muted;
   final Color mutedForeground;
+  final Color subtleForeground;
   final Color accent;
   final Color accentForeground;
   final Color success;
   final Color successForeground;
+  final Color successText;
+  final Color successSoft;
   final Color warning;
   final Color warningForeground;
+  final Color warningText;
+  final Color warningSoft;
   final Color info;
   final Color infoForeground;
+  final Color infoText;
+  final Color infoSoft;
   final Color destructive;
   final Color destructiveForeground;
+  final Color destructiveText;
+  final Color destructiveSoft;
   final Color link;
   final Color border;
+  final Color borderSubtle;
   final Color input;
   final Color ring;
+}
+
+/// Resolves the shared palette from the active Flutter theme.
+extension AppPaletteBuildContext on BuildContext {
+  AppPalette get appColors => Theme.of(this).brightness == Brightness.dark
+      ? AppColors.dark
+      : AppColors.light;
 }

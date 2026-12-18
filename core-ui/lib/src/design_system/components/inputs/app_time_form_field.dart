@@ -3,6 +3,9 @@ import 'package:gasione_core_ui/src/design_system/components/inputs/app_field_er
 import 'package:gasione_core_ui/src/design_system/components/typography/app_label.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import '../dialogs/app_time_picker.dart';
+import 'app_input_style.dart';
+
 typedef AppTimeFormatter = String Function(
   BuildContext context,
   TimeOfDay value,
@@ -14,6 +17,9 @@ class AppTimeFormField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.hint,
+    this.helperText,
+    this.helperMaxLines,
+    this.tooltip,
     this.enabled = true,
     this.labelAbove = true,
     this.requiredIndicator = false,
@@ -27,6 +33,9 @@ class AppTimeFormField extends StatelessWidget {
   final TimeOfDay? value;
   final ValueChanged<TimeOfDay?>? onChanged;
   final String? hint;
+  final String? helperText;
+  final int? helperMaxLines;
+  final String? tooltip;
   final bool enabled;
   final bool labelAbove;
   final bool requiredIndicator;
@@ -62,6 +71,7 @@ class AppTimeFormField extends StatelessWidget {
           child: InkWell(
             onTap: canInteract ? () => _pickTime(context, fieldState) : null,
             child: InputDecorator(
+              baseStyle: AppInputStyle.textStyle(context, enabled: canInteract),
               isEmpty: selectedTime == null,
               decoration: InputDecoration(
                 enabled: canInteract,
@@ -70,14 +80,29 @@ class AppTimeFormField extends StatelessWidget {
                     : AppLabel(
                         text: label,
                         requiredIndicator: requiredIndicator,
+                        tooltip: tooltip,
                       ),
                 hintText: hint,
+                helperText: helperText,
+                helperMaxLines: helperMaxLines,
                 error: fieldState.errorText == null
                     ? null
-                    : AppInputDecorationError(fieldState.errorText!),
+                    : AppInputDecorationError(
+                        fieldState.errorText!,
+                        helperText: helperText,
+                        helperMaxLines: helperMaxLines,
+                      ),
                 suffixIcon: const Icon(Icons.schedule_outlined),
-              ),
-              child: formattedValue == null ? null : Text(formattedValue),
+              ).applyDefaults(AppInputStyle.decoration(context)),
+              child: formattedValue == null
+                  ? null
+                  : Text(
+                      formattedValue,
+                      style: AppInputStyle.textStyle(
+                        context,
+                        enabled: canInteract,
+                      ),
+                    ),
             ),
           ),
         );
@@ -90,7 +115,11 @@ class AppTimeFormField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppLabel(text: label, requiredIndicator: requiredIndicator),
+        AppLabel(
+          text: label,
+          requiredIndicator: requiredIndicator,
+          tooltip: tooltip,
+        ),
         const SizedBox(height: AppSpacing.xs),
         field,
       ],
@@ -101,9 +130,9 @@ class AppTimeFormField extends StatelessWidget {
     BuildContext context,
     FormFieldState<TimeOfDay> field,
   ) async {
-    final selectedTime = await showTimePicker(
-      context: context,
-      initialTime: field.value ?? TimeOfDay.now(),
+    final selectedTime = await showAppTimePicker(
+      context,
+      initialTime: field.value,
     );
     if (selectedTime == null || !context.mounted) {
       return;

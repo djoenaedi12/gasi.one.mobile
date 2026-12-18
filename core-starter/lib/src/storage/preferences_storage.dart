@@ -10,9 +10,8 @@ abstract interface class PreferencesStorage {
 ///
 /// Useful when an installed app must retain its preferences during migration.
 /// SharedPreferencesAsync's default Android backend may be a different store.
-/// COMPAT[INSTALLED-DATA]: this reusable storage implementation is not disposable
-/// legacy glue. Keep its backend/keys until an explicit data migration replaces
-/// them, including for users upgrading after all EPC source has been removed.
+/// Keep this backend and its keys until an explicit data migration replaces
+/// them, including for users upgrading from older app versions.
 class CachedPreferencesStorage implements PreferencesStorage {
   CachedPreferencesStorage(this._preferences);
 

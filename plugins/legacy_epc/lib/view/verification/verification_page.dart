@@ -146,7 +146,8 @@ class _VerificationPageState extends State<VerificationPage> {
                   EasyLoading.show(status: 'Please Wait'.tr());
                   String? pin = await PreferencesProvider().getSharedPref("pin");
                   EasyLoading.dismiss();
-                  if(_pinController.text != pin) {
+                  final matches = Config.verifyLocalPin != null ? await Config.verifyLocalPin!(_pinController.text) : _pinController.text == pin;
+                  if(!matches) {
                     AlertProvider.showAlertDialog(
                       message: "PIN code you entered is wrong".tr(),
                     ).then((value) {
@@ -210,7 +211,7 @@ class _VerificationPageState extends State<VerificationPage> {
             onTap: _fingerVerification,
             child: _isFaceAvailable 
             ? SvgPicture.asset(
-                "assets/img/faceid.svg",
+                "packages/epeoplecare/assets/img/faceid.svg",
                 height: 75,
                 width: 75,
                 colorFilter: ColorFilter.mode(Config.DEFAULT_COLOR, BlendMode.srcIn),

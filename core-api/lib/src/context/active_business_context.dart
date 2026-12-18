@@ -1,8 +1,14 @@
 final class EmployeeIdentity {
-  const EmployeeIdentity({required this.id, required this.name, this.number});
+  const EmployeeIdentity({
+    required this.id,
+    required this.name,
+    this.number,
+    this.version,
+  });
   final int id;
   final String name;
   final String? number;
+  final int? version;
 }
 
 final class CompanyIdentity {

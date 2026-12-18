@@ -34,7 +34,7 @@ void main() {
           app(const AppSplashPage.loading(version: '4.15.0')),
         );
         final splash = tester.element(find.byType(AppSplashPage));
-        final logo = tester.element(find.byType(Image));
+        final logo = tester.element(find.byType(AppBrandMark));
         await tester.pumpWidget(
           app(
             AppSplashPage.failure(version: '4.15.0', onRetry: () => retries++),
@@ -42,12 +42,14 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(tester.element(find.byType(AppSplashPage)), same(splash));
-        expect(tester.element(find.byType(Image)), same(logo));
+        expect(tester.element(find.byType(AppBrandMark)), same(logo));
         expect(find.byType(Scaffold), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(find.text('© ${DateTime.now().year} GASI:One'), findsOneWidget);
         expect(find.textContaining('4.15.0'), findsOneWidget);
         expect(
           tester.widget<Text>(find.text(message)).style?.color,
-          palette.destructive,
+          palette.destructiveText,
         );
         await tester.tap(find.text(retryLabel));
         expect(retries, 1);
@@ -56,8 +58,10 @@ void main() {
         await tester.pumpWidget(
           app(const AppSplashPage.loading(version: '4.15.0')),
         );
-        await tester.pumpAndSettle();
-        expect(tester.element(find.byType(Image)), same(logo));
+        // Loading animates until the host finishes; advance a bounded frame.
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(tester.element(find.byType(AppBrandMark)), same(logo));
         expect(find.text(message), findsNothing);
         expect(find.text(retryLabel), findsNothing);
       },
@@ -89,7 +93,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(Image), findsOneWidget);
+      expect(find.byType(AppBrandMark), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.ensureVisible(find.text('Retry'));
       await tester.pumpAndSettle();
@@ -110,12 +114,28 @@ void main() {
       home: AppSplashPage.loading(version: version),
     );
     await tester.pumpWidget(app(null));
-    final logo = tester.widget<Image>(find.byType(Image));
+    final logo = tester.widget<AppBrandMark>(find.byType(AppBrandMark));
+    expect(logo.size, 200);
+    final image = tester.widget<Image>(find.byType(Image));
     expect(
-      (logo.image as AssetImage).keyName,
+      (image.image as AssetImage).keyName,
       'packages/gasione_core_ui/assets/branding/logo.png',
     );
-    expect(logo.semanticLabel, 'GASI:One');
+    final semantics = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byType(AppBrandMark),
+        matching: find.byType(Semantics),
+      ),
+    );
+    expect(semantics.properties.label, 'GASI:One');
+    expect(find.text('Menyiapkan aplikasi…'), findsOneWidget);
+    expect(find.text('© ${DateTime.now().year} GASI:One'), findsOneWidget);
+    final progress = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(progress.value, isNull);
+    expect(progress.color, AppColors.light.primary);
+    expect(progress.backgroundColor, AppColors.light.muted);
     expect(find.textContaining('Versi'), findsNothing);
     await tester.pumpWidget(app('4.15.0'));
     expect(find.text('Versi 4.15.0'), findsOneWidget);

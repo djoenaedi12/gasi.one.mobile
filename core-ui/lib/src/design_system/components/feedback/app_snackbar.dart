@@ -3,9 +3,11 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 
 import '../../../localization/failure_localization.dart';
 import '../../../localization/l10n/app_localizations.dart';
+import '../../foundations/app_colors.dart';
 import '../../foundations/app_radius.dart';
 import '../../foundations/app_semantic_colors.dart';
 import '../../foundations/app_spacing.dart';
+import '../../foundations/app_typography.dart';
 
 /// Brief feedback on the current page. New messages replace pending feedback.
 /// Use AppErrorView for a failed load and AppResultPage for a completed flow.
@@ -34,8 +36,7 @@ abstract final class AppSnackbar {
     String message,
     _SnackbarVariant variant,
   ) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = context.appColors;
     final semantic = context.semanticColors;
     final (background, foreground, icon) = switch (variant) {
       _SnackbarVariant.success => (
@@ -44,8 +45,8 @@ abstract final class AppSnackbar {
         Icons.check_circle_outline,
       ),
       _SnackbarVariant.error => (
-        colors.error,
-        colors.onError,
+        colors.destructive,
+        colors.destructiveForeground,
         Icons.error_outline,
       ),
       _SnackbarVariant.warning => (
@@ -83,9 +84,8 @@ abstract final class AppSnackbar {
               Expanded(
                 child: Text(
                   message,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: foreground,
-                  ),
+                  style: AppTypography.of(context).bodyMedium!
+                      .copyWith(color: foreground),
                 ),
               ),
             ],

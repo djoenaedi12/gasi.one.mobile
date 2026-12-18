@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../foundations/app_colors.dart';
 import '../foundations/app_radius.dart';
 import '../foundations/app_spacing.dart';
 import 'app_result_content.dart';
@@ -14,16 +15,23 @@ abstract final class AppResultDialog {
   }) => showDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierColor: Theme.of(context).colorScheme.scrim.withValues(alpha: 0.5),
-    builder: (context) => Dialog(
-      alignment: Alignment.center,
-      constraints: const BoxConstraints(maxWidth: 520),
-      insetPadding: const EdgeInsets.all(AppSpacing.lg),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SingleChildScrollView(child: builder(context)),
-    ),
+    barrierColor: AppColors.scrim,
+    builder: (context) {
+      final content = builder(context);
+      return Dialog(
+        backgroundColor: context.appColors.popover,
+        surfaceTintColor: Colors.transparent,
+        alignment: Alignment.center,
+        constraints: BoxConstraints(maxWidth: content.compact ? 352 : 520),
+        insetPadding: EdgeInsets.all(
+          content.compact ? AppSpacing.md : AppSpacing.lg,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SingleChildScrollView(child: content),
+      );
+    },
   );
 }

@@ -44,6 +44,14 @@ void main() {
         expect(find.byType(Scaffold), findsOneWidget);
         expect(find.byType(BottomSheet), findsNothing);
         expect(find.byType(AppResultContent), findsOneWidget);
+        final divider = tester.widget<Divider>(
+          find.descendant(
+            of: find.byType(AppDialogDivider),
+            matching: find.byType(Divider),
+          ),
+        );
+        expect(divider.height, 1);
+        expect(divider.color, palette.border);
         final material = find
             .descendant(
               of: find.byType(Dialog),
