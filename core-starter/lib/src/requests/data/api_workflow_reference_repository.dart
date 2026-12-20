@@ -40,16 +40,7 @@ final class ApiWorkflowReferenceRepository
           query: {'employee': employeeId, 'routeType': routeType},
         ),
       ))
-        WorkflowNode(
-          id: requestInt(row, 'id'),
-          name: row['name'] as String? ?? '',
-          editable: row['editable'] == true,
-          ownerType: row['node_owner_type'] as String?,
-          ownerIds: [
-            for (final owner in requestObjects(row['node_owners'] ?? []))
-              requestInt(owner, 'owner_id'),
-          ],
-        ),
+        requestWorkflowNode(row),
     ],
   );
   @override

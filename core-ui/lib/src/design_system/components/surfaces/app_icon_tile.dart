@@ -10,6 +10,8 @@ class AppIconTile extends StatelessWidget {
     this.size = 72,
     this.iconSize = 32,
     this.radius = AppRadius.xl,
+    this.backgroundColor,
+    this.foregroundColor,
     super.key,
   });
 
@@ -17,6 +19,8 @@ class AppIconTile extends StatelessWidget {
   final double size;
   final double iconSize;
   final double radius;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +29,14 @@ class AppIconTile extends StatelessWidget {
       dimension: size,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.accent,
+          color: backgroundColor ?? colors.accent,
           borderRadius: BorderRadius.circular(radius),
         ),
-        child: Icon(icon, color: colors.primary, size: iconSize),
+        child: Icon(
+          icon,
+          color: foregroundColor ?? colors.primary,
+          size: iconSize,
+        ),
       ),
     );
   }

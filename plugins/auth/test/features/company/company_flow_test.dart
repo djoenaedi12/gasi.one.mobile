@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
@@ -61,7 +62,7 @@ class _Adapter implements HttpClientAdapter {
 
 class _Harness {
   _Harness(this.preferences, this.directory);
-  final SharedPreferences preferences;
+  final SecurePreferences preferences;
   final Directory directory;
   late final AuthSession session;
   final requests = <RequestOptions>[];
@@ -73,10 +74,11 @@ class _Harness {
     Map<String, Object?> company = _company,
     Map<String, Object?>? appearance = _appearance,
     Future<ResponseBody?> Function(RequestOptions)? intercept,
-    SharedPreferences Function(SharedPreferences)? decoratePreferences,
+    SecurePreferences Function(SecurePreferences)? decoratePreferences,
   }) async {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues(initial);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await SecurePreferences.open();
     final dir = Directory.systemTemp.createTempSync('gasi-company-');
     final fixture = _Harness(prefs, dir);
     final dio = Dio();
@@ -140,9 +142,9 @@ class _Harness {
   }
 }
 
-class _FailedCommit extends Fake implements SharedPreferences {
+class _FailedCommit extends Fake implements SecurePreferences {
   _FailedCommit(this.delegate);
-  final SharedPreferences delegate;
+  final SecurePreferences delegate;
   @override
   Object? get(String key) => delegate.get(key);
   @override
@@ -297,8 +299,8 @@ void main() {
       final result = await fixture.session.selectCompany('acme');
       expect((result as FailureResult<void>).failure, isA<UnknownFailure>());
       expect(fixture.preferences.getString('isClient'), '0');
-      await fixture.preferences.reload();
-      expect(fixture.preferences.getString('isClient'), '0');
+      final reopened = await SecurePreferences.open();
+      expect(reopened.getString('isClient'), '0');
     },
   );
 

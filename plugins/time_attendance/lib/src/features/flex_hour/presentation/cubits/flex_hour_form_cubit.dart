@@ -46,7 +46,7 @@ final class FlexHourFormCubit
 
   @override
   FlexHourDraft buildDraft(String description) => FlexHourDraft.fromCommon(
-    buildCommonDraft(
+    buildAttendanceDraft(
       dateFrom: state.values.dateFrom!,
       dateTo: state.values.dateTo!,
       description: description,

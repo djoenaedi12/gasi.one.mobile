@@ -84,11 +84,6 @@ class ParameterRepository extends BaseRepository<Parameter> {
     return result;
   }
 
-  Future<Parameter?> getFirstInstallmentVisibility() async {
-    Parameter? result = await findByName("LOAN_INSTALLMENT_VISIBILITY");
-    return result;
-  }
-
   @override
   Parameter? fromJson(Map<String, dynamic>? json) {
     return Parameter.fromJson(json);

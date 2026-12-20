@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:gasione_core_starter/gasione_core_starter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/datasources/business_context_remote_data_source.dart';
 import '../data/repositories/business_context_repository_impl.dart';
@@ -18,7 +17,7 @@ final class BusinessContextService implements BusinessContextProvider {
     required ApiClient api,
     required AppRuntime runtime,
     required this.notifications,
-    required SharedPreferences preferences,
+    required SecurePreferences preferences,
     required String Function() baseUrl,
     required String Function() language,
     this.onPushRegistered,
@@ -53,7 +52,7 @@ final class BusinessContextService implements BusinessContextProvider {
   late final PushRegistrationService _push;
   late final InstalledBusinessContextStorage _storage;
   late final ApiClient _api;
-  late final SharedPreferences _preferences;
+  late final SecurePreferences _preferences;
   late final String Function() _baseUrl;
 
   // Resources that must be released by dispose().
@@ -83,9 +82,11 @@ final class BusinessContextService implements BusinessContextProvider {
   Future<BusinessContext> load({
     required String username,
     required bool validateDevice,
+    bool refreshCompanyParameters = false,
   }) => _load(
     username: username,
     validateDevice: validateDevice,
+    refreshCompanyParameters: refreshCompanyParameters,
     preserveCurrent: false,
   );
 
@@ -97,12 +98,14 @@ final class BusinessContextService implements BusinessContextProvider {
   }) => _load(
     username: username,
     validateDevice: validateDevice,
+    refreshCompanyParameters: false,
     preserveCurrent: true,
   );
 
   Future<BusinessContext> _load({
     required String username,
     required bool validateDevice,
+    required bool refreshCompanyParameters,
     required bool preserveCurrent,
   }) async {
     _ensureNotDisposed();
@@ -126,6 +129,8 @@ final class BusinessContextService implements BusinessContextProvider {
     final context = await _loader.load(
       username: username,
       validateDevice: validateDevice,
+      company: company,
+      refreshCompanyParameters: refreshCompanyParameters,
       ensureCurrent: ensureCurrent,
     );
     ensureCurrent();

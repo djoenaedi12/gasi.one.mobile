@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 
 import '../../domain/entities/business_license.dart';
 import '../models/business_context_mapper.dart';
@@ -6,7 +6,35 @@ import '../models/business_context_mapper.dart';
 final class InstalledBusinessContextStorage {
   InstalledBusinessContextStorage(this._preferences);
 
-  final SharedPreferences _preferences;
+  final SecurePreferences _preferences;
+
+  String? readCompanyParameter(CompanyIdentity company, String name) {
+    final value = _preferences.get(_companyParameterKey(company, name));
+    return value is String && value.trim().isNotEmpty ? value : null;
+  }
+
+  Future<void> saveCompanyParameter(
+    CompanyIdentity company,
+    String name,
+    String value, {
+    required void Function() ensureCurrent,
+  }) async {
+    ensureCurrent();
+    if (!await _preferences.setString(
+      _companyParameterKey(company, name),
+      value,
+    )) {
+      throw StateError('Could not persist company parameter.');
+    }
+  }
+
+  String _companyParameterKey(CompanyIdentity company, String name) {
+    final code = Uri.encodeComponent(company.code);
+    final url = Uri.encodeComponent(
+      company.baseUrl.replaceAll(RegExp(r'/+$'), ''),
+    );
+    return 'business_context.parameter:$code:$url:$name';
+  }
 
   /// COMPAT[INSTALLED-DATA]: retain the license keys used by installed EPC
   /// versions and account switching until an explicit data migration exists.
@@ -44,7 +72,7 @@ final class InstalledBusinessContextStorage {
         }
       } catch (_) {
         if (entry.key == 'license') {
-          // SharedPreferences updates its in-memory cache before the write.
+          // A failed license commit must leave the cache incomplete.
           ensureCurrent();
           await _preferences.remove('license');
         }

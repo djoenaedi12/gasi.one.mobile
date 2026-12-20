@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 import 'package:gasione_plugin_auth/src/features/verification/data/local_verification_service.dart';
 import 'package:gasione_plugin_auth/src/features/verification/domain/local_verification_method.dart';
@@ -29,7 +30,7 @@ void main() {
         'verificationType': 'PIN',
         'pin': '123456',
       });
-      final preferences = await SharedPreferences.getInstance();
+      final preferences = await SecurePreferences.open();
       final service = LocalVerificationService(preferences);
 
       expect(service.method, LocalVerificationMethod.pin);
@@ -47,7 +48,7 @@ void main() {
       'code': 'ACME',
       'username': 'first',
     });
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final service = LocalVerificationService(preferences);
     await service.savePin('123456');
     await preferences.setString('username', 'second');
@@ -71,7 +72,7 @@ void main() {
       'pin': '123456',
     });
     final service = LocalVerificationService(
-      await SharedPreferences.getInstance(),
+      await SecurePreferences.open(),
     );
     var verified = 0;
     await tester.pumpWidget(
@@ -136,7 +137,7 @@ void main() {
       'pin': '123456',
     });
     final service = LocalVerificationService(
-      await SharedPreferences.getInstance(),
+      await SecurePreferences.open(),
     );
     var passwordFallbacks = 0;
     await tester.pumpWidget(
@@ -183,7 +184,7 @@ void main() {
       'username': 'agus',
     });
     final service = LocalVerificationService(
-      await SharedPreferences.getInstance(),
+      await SecurePreferences.open(),
       checkBiometrics: () async => true,
       checkFace: () async => false,
       authenticate: (_) async => false,
@@ -211,7 +212,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final service = LocalVerificationService(
       preferences,
       checkBiometrics: () async => false,
@@ -254,7 +255,7 @@ void main() {
 
   testWidgets('fresh login can skip local verification', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final service = LocalVerificationService(
       preferences,
       checkBiometrics: () async => false,

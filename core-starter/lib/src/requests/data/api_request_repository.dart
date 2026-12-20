@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
+import '../../network/api_exception.dart';
 import '../../network/request_retry_policy.dart';
 import 'request_api.dart';
 
@@ -92,25 +94,63 @@ final class ApiRequestRepository<T, D> implements RequestRepository<T, D> {
             command.sendBackDetailId == null) {
           throw const FormatException('Send back requires a workflow detail.');
         }
-        await api.post(
-          '$endpoint/approval',
-          encodeWorkflow?.call(command) ??
-              {
-                'workflow': {'id': command.workflowId},
-                'workflow_status': switch (command.action) {
-                  WorkflowAction.approve => 'APPROVED',
-                  WorkflowAction.reject => 'REJECTED',
-                  WorkflowAction.sendBack => 'SENDBACKED',
-                  WorkflowAction.pullBack => 'PULLBACKED',
-                  _ => throw ArgumentError('Unsupported workflow action.'),
-                },
-                'remark': command.remark,
-                'workflow_detail': command.sendBackDetailId == null
-                    ? null
-                    : {'id': command.sendBackDetailId},
-              },
-        );
+        final sessionId = api.context.activeContext?.sessionId;
+        final payload =
+            encodeWorkflow?.call(command) ??
+            await _approvalPayload(command, sessionId);
+        _checkSession(sessionId);
+        await api.post('$endpoint/approval', payload);
       });
+
+  Future<Map<String, Object?>> _approvalPayload(
+    WorkflowCommand command,
+    String? sessionId,
+  ) async {
+    var workflow = command.workflowReference;
+    if (workflow['id'] != command.workflowId || workflow['version'] is! int) {
+      final request = requestObject(
+        await api.get('$endpoint/get', query: {'workflow': command.workflowId}),
+      );
+      workflow = requestObject(request['workflow']);
+    }
+    if (workflow['id'] != command.workflowId || workflow['version'] is! int) {
+      throw const FormatException('Expected a versioned workflow entity.');
+    }
+    _checkSession(sessionId);
+    final detailId = command.sendBackDetailId;
+    final detail = detailId == null
+        ? null
+        : requestObject(await api.get('/api/v1/workflow/detail/$detailId'));
+    if (detail != null && detail['id'] != detailId) {
+      throw const FormatException('Unexpected workflow detail.');
+    }
+    if (kDebugMode) {
+      debugPrint(
+        '[$endpoint] ${command.action.name} workflow id=${command.workflowId} '
+        'version=${workflow['version']} fields=${workflow.length}',
+      );
+    }
+    return {
+      'workflow': workflow,
+      'workflow_status': switch (command.action) {
+        WorkflowAction.approve => 'APPROVED',
+        WorkflowAction.reject => 'REJECTED',
+        WorkflowAction.sendBack => 'SENDBACKED',
+        WorkflowAction.pullBack => 'PULLBACKED',
+        WorkflowAction.revokeApproval => 'REVOKED',
+        _ => throw ArgumentError('Unsupported workflow action.'),
+      },
+      'remark': command.remark,
+      'workflow_detail': detail,
+    };
+  }
+
+  void _checkSession(String? sessionId) {
+    if (sessionId != api.context.activeContext?.sessionId) {
+      throw const ApiException(ApiExceptionType.cancelled);
+    }
+  }
+
   @override
   Future<Result<List<WorkflowHistoryEntry>>> history(int workflowId) =>
       requestResult(

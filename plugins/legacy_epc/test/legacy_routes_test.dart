@@ -4,6 +4,7 @@ import 'package:epeoplecare/module/attendance/view/attendance/attendance_page.da
 import 'package:epeoplecare/module/attendance/view/correction/attendance_correction_page.dart';
 import 'package:epeoplecare/module/attendance/view/flex_hour/flex_hour_page.dart';
 import 'package:epeoplecare/module/attendance/view/wfh/work_from_home_page.dart';
+import 'package:epeoplecare/module/benefit/view/enrollment/benefit_enrollment_page.dart';
 import 'package:epeoplecare/src/legacy_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ void main() {
     ('/module/attendance/correction', AttendanceCorrectionPage),
     ('/module/attendance/flex-hour', FlexHourPage),
     ('/module/attendance/wfh', WorkFromHomePage),
+    ('/module/benefit/enrollment', BenefitEnrollmentPage),
   ]) {
     testWidgets('$path keeps its existing page and route settings', (
       tester,

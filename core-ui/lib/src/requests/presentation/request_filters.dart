@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
+import '../../design_system/components/dialogs/app_choice_dialog.dart';
 import '../../design_system/components/inputs/app_choice_option.dart';
 import '../../design_system/foundations/app_colors.dart';
 import '../../design_system/foundations/app_spacing.dart';
-import 'request_choice_dialog.dart';
-import 'request_reference_picker.dart';
+import '../../pickers/reference/reference_picker.dart';
 
 /// A feature-owned filter change that can be safely merged with other active
 /// request filters.
@@ -47,7 +47,7 @@ final class RequestFilterDefinition {
       active: selected.isNotEmpty,
       clear: clear,
       open: (context) async {
-        final result = await showRequestChoiceDialog(
+        final result = await showAppChoiceDialog(
           context,
           title: title,
           options: options,
@@ -81,7 +81,7 @@ final class RequestFilterDefinition {
       active: selected.isNotEmpty,
       clear: clear,
       open: (context) async {
-        final selection = await RequestReferencePicker.showMultiSelectDialog(
+        final selection = await ReferencePicker.showMultiSelectDialog(
           context,
           title: title,
           repository: references,

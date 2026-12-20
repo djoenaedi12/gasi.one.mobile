@@ -1,4 +1,5 @@
 import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 import '../../../../shared/requests/presentation/attendance_form_cubit.dart';
 import '../../domain/entities/work_from_home.dart';
@@ -104,7 +105,7 @@ final class WorkFromHomeFormCubit
   }
 
   _DurationInput? _durationInput(
-    AttendanceFormState<WorkFromHomeFormValues> form,
+    RequestFormState<WorkFromHomeFormValues> form,
   ) {
     final from = form.values.dateFrom;
     final to = form.values.dateTo;
@@ -160,7 +161,7 @@ final class WorkFromHomeFormCubit
   Future<void> calculateDuration() => _calculateDuration(state);
 
   Future<void> _calculateDuration(
-    AttendanceFormState<WorkFromHomeFormValues> updated,
+    RequestFormState<WorkFromHomeFormValues> updated,
   ) async {
     if (!hasSession) return;
     final generation = ++_durationGeneration;
@@ -194,7 +195,7 @@ final class WorkFromHomeFormCubit
   @override
   WorkFromHomeDraft buildDraft(String description) =>
       WorkFromHomeDraft.fromCommon(
-        buildCommonDraft(
+        buildAttendanceDraft(
           dateFrom: state.values.dateFrom!,
           dateTo: state.values.dateTo!,
           description: description,

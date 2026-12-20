@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -111,12 +112,13 @@ void main() {
   test(
     'cached storage reads and writes the exact keys used by installed EPC',
     () async {
+      FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({
         'deviceId': 'installed-device',
         'language': 'id',
       });
-      final preferences = await SharedPreferences.getInstance();
-      final storage = CachedPreferencesStorage(preferences);
+      final preferences = await SecurePreferences.open();
+      final storage = preferences;
       expect(await storage.readString('deviceId'), 'installed-device');
       expect(await storage.readString('language'), 'id');
       await storage.writeString('deviceId', 'updated-device');

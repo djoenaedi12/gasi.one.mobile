@@ -38,19 +38,38 @@ final class _Verification extends Fake implements LocalVerificationRepository {
   }
 }
 
-Widget _app(_Verification verification) => MaterialApp(
+Widget _app(_Verification verification, {bool dialog = false}) => MaterialApp(
   locale: const Locale('en'),
   supportedLocales: const [Locale('en'), Locale('id')],
   localizationsDelegates: const [
     AuthLocalizations.delegate,
     AppLocalizations.delegate,
   ],
-  home: VerificationTypePage(
-    auth: _Auth(),
-    verification: verification,
-    username: 'agus',
-    requireCurrentVerification: false,
-  ),
+  theme: AppTheme.light(),
+  home: dialog
+      ? Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => VerificationTypePage(
+                  auth: _Auth(),
+                  verification: verification,
+                  username: 'agus',
+                  requireCurrentVerification: false,
+                  asDialog: true,
+                ),
+              ),
+              child: const Text('Open verification settings'),
+            ),
+          ),
+        )
+      : VerificationTypePage(
+          auth: _Auth(),
+          verification: verification,
+          username: 'agus',
+          requireCurrentVerification: false,
+        ),
 );
 
 void main() {
@@ -94,5 +113,45 @@ void main() {
 
     expect(find.text('Create your PIN'), findsOneWidget);
     expect(find.text('Password'), findsNothing);
+  });
+
+  testWidgets('verification dialog opens PIN setup and returns on cancel', (
+    tester,
+  ) async {
+    final verification = _Verification(LocalVerificationMethod.biometric);
+    await tester.pumpWidget(_app(verification, dialog: true));
+    await tester.tap(find.text('Open verification settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppDialogHeader), findsOneWidget);
+    expect(find.text('Verification type'), findsOneWidget);
+    expect(find.byType(AppCard), findsNothing);
+    await tester.tap(find.text('PIN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create your PIN'), findsOneWidget);
+    expect(verification.authenticateCalls, 0);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(AppDialog), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppDialog), findsNothing);
+  });
+
+  testWidgets('verification dialog saves biometrics and closes', (
+    tester,
+  ) async {
+    final verification = _Verification(LocalVerificationMethod.pin);
+    await tester.pumpWidget(_app(verification, dialog: true));
+    await tester.tap(find.text('Open verification settings'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Use fingerprint or face'));
+    await tester.pumpAndSettle();
+    expect(verification.method, LocalVerificationMethod.biometric);
+    expect(verification.authenticateCalls, 1);
+    expect(verification.verifyPinCalls, 0);
+    expect(find.byType(AppDialog), findsNothing);
   });
 }

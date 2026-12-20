@@ -6,36 +6,94 @@ final class RequestLocalizations {
   const RequestLocalizations(this.locale);
   final Locale locale;
   bool get _id => locale.languageCode == 'id';
-  String get chooseFile => _id ? 'Pilih berkas' : 'Choose file';
-  String get addAttachment => _id ? 'Tambah lampiran' : 'Add attachment';
-  String get removeAttachment => _id ? 'Hapus lampiran' : 'Remove attachment';
-  String get attachment => _id ? 'Lampiran' : 'Attachment';
-  String get noAttachments => _id ? 'Tidak ada lampiran' : 'No attachments';
-  String get attachmentZoomIn => _id ? 'Perbesar' : 'Zoom in';
-  String get attachmentZoomOut => _id ? 'Perkecil' : 'Zoom out';
-  String get rotateAttachment => _id ? 'Putar gambar' : 'Rotate image';
-  String get shareAttachment => _id ? 'Bagikan lampiran' : 'Share attachment';
-  String get attachmentPreviewFailed =>
-      _id ? 'Gambar tidak dapat ditampilkan.' : 'Could not preview the image.';
-  String get attachmentShareFailed => _id
-      ? 'Lampiran tidak dapat dibagikan.'
-      : 'Could not share the attachment.';
-  String get attachmentSource =>
-      _id ? 'Pilih sumber lampiran' : 'Choose attachment source';
-  String get attachmentCamera => _id ? 'Kamera' : 'Camera';
-  String get attachmentPhotoLibrary => _id ? 'Galeri foto' : 'Photo library';
-  String get attachmentFiles => _id ? 'Berkas' : 'Files';
-  String get attachmentSourceFailed => _id
-      ? 'Sumber lampiran tidak dapat dibuka atau dibaca.'
-      : 'Could not open or read from this attachment source.';
-  String get attachmentUploadFailed => _id
-      ? 'Lampiran tidak dapat diunggah.'
-      : 'Could not upload the attachment.';
-  String get downloadAttachment =>
-      _id ? 'Unduh lampiran' : 'Download attachment';
-  String get attachmentDownloadFailed => _id
-      ? 'Lampiran tidak dapat diunduh'
-      : 'Could not download the attachment';
+
+  String get submissions => _id ? 'Pengajuan' : 'Submissions';
+  String get approvals => _id ? 'Persetujuan' : 'Approvals';
+  String get employee => _id ? 'Karyawan' : 'Employee';
+  String get assignment =>
+      _id ? 'Ajukan untuk karyawan lain' : 'Request for another employee';
+  String get assignee => _id ? 'Karyawan yang ditugaskan' : 'Assignee';
+  String get statusFilter => _id ? 'Status' : 'Status';
+  String get period => _id ? 'Periode' : 'Period';
+  String get allTime => _id ? 'Semua waktu' : 'All time';
+  String get thisMonth => _id ? 'Bulan ini' : 'This month';
+  String get last30Days => _id ? '30 hari terakhir' : 'Last 30 days';
+  String get thisYear => _id ? 'Tahun ini' : 'This year';
+  String get customRange => _id ? 'Rentang khusus' : 'Custom range';
+  String get newestFirst => _id ? 'Terbaru' : 'Newest first';
+  String get oldestFirst => _id ? 'Terlama' : 'Oldest first';
+  String get pullBack => _id ? 'Tarik kembali' : 'Pull back';
+  String get revoke => _id ? 'Ajukan pencabutan' : 'Request revocation';
+  String get requestRevocationTitle =>
+      _id ? 'Ajukan pencabutan pengajuan?' : 'Request revocation?';
+  String get requestRevocationMessage => _id
+      ? 'Ajukan permintaan untuk mencabut pengajuan yang sudah disetujui ini.'
+      : 'Send a request to revoke this approved request.';
+  String get sendRevocationRequest => _id ? 'Ajukan' : 'Send request';
+  String get revocationRequestSent => _id
+      ? 'Permintaan pencabutan telah dikirim.'
+      : 'Your revocation request has been sent.';
+  String get sendBack => _id ? 'Kembalikan' : 'Send back';
+  String get actionDialogBack => _id ? 'Kembali' : 'Back';
+  String get actionDialogKeepIt => _id ? 'Pertahankan' : 'Keep it';
+  String get cancelRequestConfirmationMessage => _id
+      ? 'Pembatalan ini bersifat permanen. Anda perlu membuat pengajuan baru.'
+      : 'This ends the request and can’t be undone. You’ll need to submit a new one.';
+  String get rejectRequestTitle =>
+      _id ? 'Tolak pengajuan ini?' : 'Reject this request?';
+  String get rejectRequestMessage => _id
+      ? 'Beri tahu pemohon alasannya. Alasan dicatat di pengajuan dan dapat dibaca oleh HR.'
+      : 'Tell the applicant why. This is recorded on the request and can be read by HR.';
+  String get rejectRequestHint =>
+      _id ? 'Alasan penolakan' : 'Reason for rejection';
+  String get sendBackRequestTitle =>
+      _id ? 'Kembalikan untuk diperbaiki?' : 'Send back for revision?';
+  String get sendBackRequestMessage => _id
+      ? 'Pengajuan dikembalikan ke pemohon untuk diperbaiki dan diajukan ulang. Pengajuan hilang dari antrean Anda sampai diajukan kembali.'
+      : 'The request goes back to the applicant to fix and resubmit. It leaves your queue until then.';
+  String get sendBackRequestHint =>
+      _id ? 'Apa yang perlu diperbaiki?' : 'What needs to change?';
+  String get pullBackRequestTitle =>
+      _id ? 'Tarik pengajuan ini?' : 'Pull this request back?';
+  String get pullBackRequestMessage => _id
+      ? 'Pengajuan kembali ke Anda agar bisa diedit dan diajukan ulang. Pemberi persetujuan tidak bisa melihatnya setelah ditarik.'
+      : 'It comes back to you so you can edit and submit again. Approvers stop seeing it.';
+  String get revokeApprovalTitle =>
+      _id ? 'Cabut persetujuan ini?' : 'Revoke this approval?';
+  String get revokeApprovalMessage => _id
+      ? 'Persetujuan Anda dicabut dan pengajuan ditutup dengan status Dibatalkan. Alasannya disampaikan kepada pemohon dan dicatat di pengajuan untuk HR.'
+      : 'Your approval is withdrawn and the request is closed as Cancelled. The applicant is told why, and the reason stays on the request for HR.';
+  String get revokeApprovalHint =>
+      _id ? 'Apa alasan pencabutannya?' : 'Why is it being revoked?';
+  String get confirmRevoke => _id ? 'Cabut' : 'Revoke';
+  String get requestDetails => _id ? 'Detail pengajuan' : 'Request details';
+  String get actionSucceeded =>
+      _id ? 'Pengajuan berhasil diperbarui' : 'Request updated successfully';
+  String get noSendBackTarget => _id
+      ? 'Pengajuan ini tidak dapat dikembalikan ke pemohon.'
+      : 'This request cannot be sent back to the applicant.';
+  String get loadFormFailed => _id
+      ? 'Form pengajuan tidak dapat disiapkan'
+      : 'Could not prepare the request form';
+  String get loadCustomFieldsFailed => _id
+      ? 'Label kolom tambahan tidak dapat dimuat'
+      : 'Could not load custom field labels';
+  String get attachments => _id ? 'Lampiran' : 'Attachments';
+  String get requestedFor => _id ? 'Pengajuan untuk' : 'Requested for';
+  String get self => _id ? 'Diri sendiri' : 'Self';
+  String get chooseAssignee => _id ? 'Pilih karyawan' : 'Choose employee';
+  String get reasonAndAttachment =>
+      _id ? 'Alasan dan lampiran' : 'Reason and attachment';
+  String get reason => _id ? 'Alasan' : 'Reason';
+  String get reasonHint =>
+      _id ? 'Tulis alasan pengajuan' : 'Add a reason for this request';
+  String get additionalInformation =>
+      _id ? 'Informasi tambahan' : 'Additional information';
+  String get approvalFlowAfterSubmit => _id
+      ? 'Alur persetujuan akan tampil setelah pengajuan dikirim.'
+      : 'The approval flow will appear after you submit.';
+  String get requiredField => _id ? 'Wajib diisi' : 'Required';
+
   String get saveDraft => _id ? 'Simpan draf' : 'Save draft';
   String get submit => _id ? 'Ajukan' : 'Submit';
   String get requestSubmitted =>
@@ -51,7 +109,9 @@ final class RequestLocalizations {
     WorkflowAction.reject => status(WorkflowStatus.rejected.wireValue),
     WorkflowAction.sendBack => status(WorkflowStatus.sentBack.wireValue),
     WorkflowAction.pullBack => status(WorkflowStatus.pulledBack.wireValue),
-    WorkflowAction.revoke => status(WorkflowStatus.revoked.wireValue),
+    WorkflowAction.revoke =>
+      _id ? 'Pencabutan diajukan' : 'Revocation requested',
+    WorkflowAction.revokeApproval => status(WorkflowStatus.revoked.wireValue),
   };
   String get discardChanges => _id ? 'Buang perubahan?' : 'Discard changes?';
   String get discardChangesMessage => _id
@@ -59,10 +119,6 @@ final class RequestLocalizations {
       : 'Your unsaved changes will be lost if you discard them.';
   String get keepEditing => _id ? 'Lanjut mengisi' : 'Keep editing';
   String get discard => _id ? 'Buang perubahan' : 'Discard';
-  String get requiredField => _id ? 'Wajib diisi' : 'Required';
-  String get invalidValue => _id ? 'Nilai tidak valid' : 'Invalid value';
-  String get yes => _id ? 'Ya' : 'Yes';
-  String get no => _id ? 'Tidak' : 'No';
   String get submission => _id ? 'Pengajuan Saya' : 'My Submission';
   String get approval => _id ? 'Persetujuan Saya' : 'My Approval';
   String get request => _id ? 'Pengajuan' : 'Request';
@@ -75,6 +131,10 @@ final class RequestLocalizations {
       : 'The request will be marked as cancelled.';
   String get keepRequest => _id ? 'Simpan pengajuan' : 'Keep request';
   String get approvalFlow => _id ? 'Alur persetujuan' : 'Approval flow';
+  String get approvalHistory =>
+      _id ? 'Riwayat persetujuan' : 'Approval history';
+  String get noApprovalHistory =>
+      _id ? 'Belum ada riwayat persetujuan' : 'No approval history';
   String get waiting => _id ? 'Menunggu persetujuan' : 'Waiting';
   String get upcoming => _id ? 'Tahap berikutnya' : 'Pending';
   String get approvers => _id ? 'Pemberi persetujuan' : 'Approvers';
@@ -120,10 +180,6 @@ final class RequestLocalizations {
   String get loadMore => _id ? 'Muat lagi' : 'Load more';
   String get back => _id ? 'Kembali' : 'Back';
   String get cancel => _id ? 'Batal' : 'Cancel';
-  String get clear => _id ? 'Hapus' : 'Clear';
-  String get clearSearch => _id ? 'Hapus pencarian' : 'Clear search';
-  String get apply => _id ? 'Terapkan' : 'Apply';
-  String applySelection(int count) => _actionWithCount(apply, count);
   String _actionWithCount(String label, int count) =>
       count == 0 ? label : '$label ($count)';
   String get dateFrom => _id ? 'Tanggal mulai' : 'Date from';

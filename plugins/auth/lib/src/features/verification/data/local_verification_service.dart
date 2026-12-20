@@ -2,8 +2,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../accounts/domain/account_key.dart';
 import '../domain/local_verification_method.dart';
@@ -27,7 +27,7 @@ final class LocalVerificationService implements LocalVerificationRepository {
        _checkFace = checkFace,
        _authenticate = authenticate;
 
-  final SharedPreferences _preferences;
+  final SecurePreferences _preferences;
   final FlutterSecureStorage _secure;
   final String _legacyOwner;
   String get _account =>

@@ -32,6 +32,7 @@ enum WorkflowAction {
   sendBack,
   pullBack,
   revoke,
+  revokeApproval,
 }
 
 final class WorkflowHistoryEntry {
@@ -84,12 +85,54 @@ final class RequestAttachment {
     required this.contentType,
     required this.size,
     this.metadata,
+    this.property = const {},
+    this.referenceData = const {},
   });
   final int id;
   final String name;
   final String contentType;
   final int size;
   final RequestAttachmentMetadata? metadata;
+
+  /// Media properties supplied by the API, including document classification.
+  final Map<String, Object?> property;
+
+  /// Original media entity from upload or detail, including its version.
+  final Map<String, Object?> referenceData;
+
+  String? get documentType {
+    for (final key in ['documentType', 'attachmentDocument']) {
+      if (property[key] case final String value when value.trim().isNotEmpty) {
+        return value.trim();
+      }
+    }
+    return null;
+  }
+}
+
+final class RequestAttachmentRequirement {
+  const RequestAttachmentRequirement({
+    required this.document,
+    this.mandatory = false,
+  });
+
+  final String document;
+  final bool mandatory;
+
+  bool matches(RequestAttachment attachment) =>
+      attachment.documentType?.toLowerCase() == document.trim().toLowerCase();
+
+  int uploadedCount(Iterable<RequestAttachment> attachments) =>
+      attachments.where(matches).length;
+
+  static List<RequestAttachmentRequirement> missingRequired(
+    Iterable<RequestAttachmentRequirement> requirements,
+    Iterable<RequestAttachment> attachments,
+  ) => [
+    for (final requirement in requirements)
+      if (requirement.mandatory && !attachments.any(requirement.matches))
+        requirement,
+  ];
 }
 
 final class RequestAttachmentMetadata {
@@ -119,20 +162,26 @@ final class CustomFieldDefinition {
     required this.type,
     required this.required,
     required this.editable,
+    this.description,
     this.defaultValue,
     this.minLength,
     this.maxLength,
     this.options = const [],
+    this.referenceData = const {},
   });
   final int id;
   final String name;
   final String type;
   final bool required;
   final bool editable;
+  final String? description;
   final String? defaultValue;
   final int? minLength;
   final int? maxLength;
   final List<CustomFieldOption> options;
+
+  /// Original field metadata required when submitting a custom value.
+  final Map<String, Object?> referenceData;
 }
 
 final class CustomFieldValue {
@@ -200,12 +249,14 @@ final class WorkflowCommand {
   const WorkflowCommand({
     required this.action,
     required this.workflowId,
+    this.workflowReference = const {},
     this.remark = '',
     this.sendBackDetailId,
     this.employeeId,
   });
   final WorkflowAction action;
   final int workflowId;
+  final Map<String, Object?> workflowReference;
   final String remark;
   final int? sendBackDetailId;
   final int? employeeId;
@@ -236,6 +287,8 @@ abstract interface class AttachmentRepository {
     required String path,
     required String name,
     required String contentType,
+    String? documentType,
+    Map<String, String> parameters = const {},
   });
   Future<Result<List<int>>> download(String name);
 }
@@ -251,12 +304,24 @@ final class WorkflowNode {
     required this.editable,
     required this.ownerType,
     required List<int> ownerIds,
+    this.version,
   }) : ownerIds = List.unmodifiable(ownerIds);
   final int id;
   final String name;
   final bool editable;
   final String? ownerType;
   final List<int> ownerIds;
+  final int? version;
+
+  Map<String, Object?> get overrideEmployeeFilters {
+    final key = switch (ownerType) {
+      'EMPLOYEE' => 'id',
+      'ATTRIBUTE' => 'attribute',
+      'ATTRIBUTE_ORGANIZATION_OF_APPLICANT' => 'attributeDept',
+      _ => null,
+    };
+    return {'recordRule': 0, 'active': '1', 'sort': 'name,ASC', ?key: ownerIds};
+  }
 }
 
 abstract interface class WorkflowReferenceRepository {

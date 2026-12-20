@@ -1,6 +1,6 @@
 import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart'
-    show requestShiftSubtitle;
+    show requestShiftSubtitle, WorkflowRequestModel;
 
 import '../../../../shared/requests/data/attendance_request_model.dart';
 import '../../domain/entities/flex_hour.dart';
@@ -19,7 +19,7 @@ abstract final class FlexHourModel {
   );
 
   static RequestReference _shiftReference(Map<String, dynamic> json) =>
-      AttendanceRequestModel.reference(
+      WorkflowRequestModel.reference(
         json,
         subtitle: requestShiftSubtitle(json),
       );
@@ -27,7 +27,7 @@ abstract final class FlexHourModel {
   static Map<String, Object?> encode(
     FlexHourDraft draft,
     WorkflowAction action,
-  ) => _encodeDraft(draft, AttendanceRequestModel.statusFor(action));
+  ) => _encodeDraft(draft, WorkflowRequestModel.statusFor(action));
 
   static Map<String, Object?> encodeCancellation(FlexHour request) =>
       _encodeDraft(

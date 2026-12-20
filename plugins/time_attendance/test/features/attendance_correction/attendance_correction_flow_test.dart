@@ -71,8 +71,20 @@ Object? _respond(AttendanceApiCall call) {
       return attendanceTestPage([]);
     case '/api/v1/workflow/node/getoverridenode':
       return [
-        {'id': 51, 'name': 'Manager', 'editable': true},
+        {
+          'id': 51,
+          'name': 'Manager',
+          'editable': false,
+          'node_owner_type': 'EMPLOYEE',
+          'node_owners': [
+            {'owner_id': 8},
+          ],
+        },
       ];
+    case '/api/v1/employee':
+      return attendanceTestPage([
+        {'id': 8, 'name': 'Reviewer', 'code': 'E008', 'version': 5},
+      ]);
     case '/api/v1/attendance':
       final date = DateTime.parse(call.values['attendanceDate'] as String);
       final employeeId = call.values['employee.id'];
@@ -123,7 +135,10 @@ Future<AttendanceTestApi> _openWorkspace(WidgetTester tester) async {
   final module = TimeAttendanceFeatureModule(api: api, context: context);
   await tester.pumpWidget(
     PickerScope(
-      launcher: PickerRegistry(requestPickers(module.references)),
+      launcher: PickerRegistry([
+        attachmentPicker(),
+        ...referencePickers(module.references),
+      ]),
       child: MaterialApp(
         theme: AppTheme.light(),
         builder: AppLoading.init(),
@@ -190,6 +205,19 @@ Future<void> _pickDateTime(
   await tester.enterText(inputs.at(0), hour);
   await tester.enterText(inputs.at(1), '00');
   await tester.tap(find.descendant(of: dialog, matching: find.text('OK')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pickOverrideApprover(WidgetTester tester) async {
+  final field = find.byWidgetPredicate(
+    (widget) =>
+        widget is AppPickerFormField<EmployeeIdentity> &&
+        widget.label == 'Manager',
+  );
+  await tester.ensureVisible(field);
+  await tester.tap(find.descendant(of: field, matching: find.byType(InkWell)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Reviewer'));
   await tester.pumpAndSettle();
 }
 
@@ -343,7 +371,11 @@ void main() {
       await tester.tap(find.byType(AppSwitch));
       await tester.pumpAndSettle();
       expect(find.text('Recorded attendance'), findsNothing);
-      final assignee = find.byType(AppPickerFormField<EmployeeIdentity>);
+      final assignee = find.byWidgetPredicate(
+        (widget) =>
+            widget is AppPickerFormField<EmployeeIdentity> &&
+            widget.label == 'Assignee',
+      );
       await tester.tap(
         find.descendant(of: assignee, matching: find.byType(InkWell)),
       );
@@ -441,6 +473,7 @@ void main() {
     expect(tester.widget<AppButton>(submit).onPressed, isNull);
     await selectType('Check-out');
     expect(tester.widget<AppButton>(submit).onPressed, isNotNull);
+    await _pickOverrideApprover(tester);
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
@@ -494,6 +527,7 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
     expect(tester.widget<AppButton>(submit).onPressed, isNotNull);
+    await _pickOverrideApprover(tester);
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     await tester.pumpAndSettle();
@@ -578,7 +612,7 @@ void main() {
     expect(find.text('Check-out · 06:00 (+1 day)'), findsOneWidget);
     await tester.tap(find.text('AC-0012'));
     await tester.pumpAndSettle();
-    final summaryFields = find.byType(RequestSummaryFields);
+    final summaryFields = find.byType(AppSummaryFields);
     expect(
       find.descendant(
         of: summaryFields,
@@ -595,6 +629,7 @@ void main() {
     final command = client.calls.singleWhere((call) => call.method == 'POST');
     expect(command.path, endsWith('$correctionEndpoint/approval'));
     expect(command.values['workflow_status'], 'APPROVED');
+    expect(command.values['workflow'], correctionJson()['workflow']);
     expect(command.values['remark'], isEmpty);
     await _dismissResult(tester, 'Approved');
   });

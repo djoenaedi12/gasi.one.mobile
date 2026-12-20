@@ -1,6 +1,7 @@
-import '../../../../shared/requests/domain/attendance_request_repository.dart';
+import 'package:gasione_core_api/gasione_core_api.dart';
+
 import '../entities/flex_hour.dart';
 import '../entities/flex_hour_draft.dart';
 
 abstract interface class FlexHourRepository
-    implements AttendanceRequestRepository<FlexHour, FlexHourDraft> {}
+    implements WorkflowRequestRepository<FlexHour, FlexHourDraft> {}

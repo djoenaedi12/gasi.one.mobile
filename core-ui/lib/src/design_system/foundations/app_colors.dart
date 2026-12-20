@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 /// Components consume the active [AppPalette] through `context.appColors`.
 abstract final class AppColors {
   static const scrim = Color(0x730F172A);
+  static const tooltipIcon = Color(0xFF9E9E9E);
 
   static const light = AppPalette(
     brightness: Brightness.light,

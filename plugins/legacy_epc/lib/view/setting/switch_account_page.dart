@@ -9,7 +9,8 @@ import 'package:epeoplecare/provider/string_provider.dart';
 import 'package:epeoplecare/view/auth/client_page.dart';
 import 'package:flutter/material.dart';
 import 'package:epeoplecare/model/client.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
+import 'package:epeoplecare/provider/preferences_provider.dart';
 
 class SwitchAccountPage extends StatefulWidget {
   const SwitchAccountPage({super.key});
@@ -19,7 +20,7 @@ class SwitchAccountPage extends StatefulWidget {
 
 class _SwitchAccountPageState extends State<SwitchAccountPage> {
   
-  Future<SharedPreferences> prefInstance = SharedPreferences.getInstance();
+  Future<SecurePreferences> prefInstance = PreferencesProvider.instance;
   List<String> accounts = [];
   String currentAccount = "";
   
@@ -29,8 +30,8 @@ class _SwitchAccountPageState extends State<SwitchAccountPage> {
     _initData();
   }
 
-  _initData() async {
-    final SharedPreferences pref = await prefInstance;
+  Future<void> _initData() async {
+    final SecurePreferences pref = await prefInstance;
     List<String>? accountsTmp = pref.getStringList("accounts");
     if(accountsTmp != null) {
       setState(() {

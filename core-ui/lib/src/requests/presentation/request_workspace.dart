@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
+import '../../design_system/components/dialogs/app_modal_sheet.dart';
+import '../../design_system/components/dialogs/app_sort_dialog.dart';
 import '../../design_system/components/feedback/app_loading.dart';
+import '../../design_system/components/navigation/app_page_tabs.dart';
 import '../../design_system/patterns/app_result_content.dart';
 import '../../localization/failure_localization.dart';
 import '../../localization/l10n/app_localizations.dart';
@@ -14,7 +17,6 @@ import '../localization/request_localizations.dart';
 import 'request_action_dialog.dart';
 import 'request_components.dart';
 import 'request_filters.dart';
-import 'request_sort.dart';
 import 'request_summary_dialog.dart';
 import 'request_workspace_list.dart';
 import 'request_workspace_toolbar.dart';
@@ -95,7 +97,7 @@ class RequestWorkspace<T> extends StatefulWidget {
   primaryActionBuilder;
   final Future<List<String>?> Function(BuildContext, RequestMode, RequestQuery)?
   sortAction;
-  final List<RequestSortOption> Function(BuildContext, RequestMode)?
+  final List<AppSortOption> Function(BuildContext, RequestMode)?
   sortOptionsBuilder;
   final Widget? emptyState;
   final Widget? filteredEmptyState;
@@ -222,7 +224,7 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
     final cubit = _current;
     final revision = _inputRevision;
     final builder = widget.filterBuilder!;
-    final result = await showRequestModal<Map<String, Object?>>(
+    final result = await showAppModalSheet<Map<String, Object?>>(
       context,
       builder: (context) =>
           builder(context, cubit.state.query.mode, cubit.state.query),
@@ -257,12 +259,12 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
     await cubit.setQuery(search: '', filters: const {});
   }
 
-  Future<void> _sort(List<RequestSortOption> options) async {
+  Future<void> _sort(List<AppSortOption> options) async {
     final cubit = _current;
     final revision = _inputRevision;
     final action = widget.sortAction;
     final result = options.isNotEmpty
-        ? await showRequestSortDialog(
+        ? await showAppSortDialog(
             context,
             title: RequestLocalizations.of(context).sort,
             options: options,
@@ -270,7 +272,7 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
           )
         : action != null
         ? await action(context, cubit.state.query.mode, cubit.state.query)
-        : await showRequestModal<List<String>>(
+        : await showAppModalSheet<List<String>>(
             context,
             builder: (context) => widget.sortBuilder!(
               context,
@@ -468,8 +470,8 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
     );
     final sortOptions =
         widget.sortOptionsBuilder?.call(context, _mode) ??
-        const <RequestSortOption>[];
-    final RequestSortOption? selectedSort = sortOptions.isEmpty
+        const <AppSortOption>[];
+    final AppSortOption? selectedSort = sortOptions.isEmpty
         ? null
         : sortOptions.firstWhere(
             (option) => option.matches(list.query.sort),
@@ -507,13 +509,19 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
         ),
         body: Column(
           children: [
-            RequestWorkspaceModeTabs(
+            AppPageTabs(
               controller: _tabs,
-              busy: busy,
-              submissionLabel: widget.submissionLabel ?? strings.submission,
-              approvalLabel: widget.approvalLabel ?? strings.approval,
-              submissionCount: tabCounts.submission,
-              approvalCount: tabCounts.approval,
+              enabled: !busy,
+              tabs: [
+                AppPageTab(
+                  label: widget.submissionLabel ?? strings.submission,
+                  count: tabCounts.submission,
+                ),
+                AppPageTab(
+                  label: widget.approvalLabel ?? strings.approval,
+                  count: tabCounts.approval,
+                ),
+              ],
             ),
             RequestWorkspaceToolbar(
               search: _search,

@@ -4,7 +4,6 @@ import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
 import '../../../../shared/requests/presentation/attendance_request_formatters.dart';
-import '../../../../shared/requests/presentation/attendance_request_detail_fields.dart';
 import '../../domain/entities/work_from_home.dart';
 import 'work_from_home_formatters.dart';
 
@@ -21,14 +20,14 @@ class WorkFromHomeDetailFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    return AttendanceRequestDetailFields(
+    return RequestDetailFields(
       request: request,
       download: download,
       sections: [
-        RequestFormSection(
+        AppFormSection(
           title: strings.dates,
           children: [
-            RequestDetailValue(
+            AppDetailValue(
               strings.dateRange,
               formatAttendanceDateRange(
                 request.dateFrom,
@@ -36,20 +35,20 @@ class WorkFromHomeDetailFields extends StatelessWidget {
                 strings,
               ),
             ),
-            RequestDetailValue(
+            AppDetailValue(
               strings.duration,
               formatWorkFromHomeDuration(request.duration, strings),
             ),
           ],
         ),
-        RequestFormSection(
+        AppFormSection(
           title: strings.workLocationSection,
           children: [
-            RequestDetailValue(
+            AppDetailValue(
               strings.workingLocation,
               request.workingLocation?.label,
             ),
-            RequestDetailValue(strings.location, request.location),
+            AppDetailValue(strings.location, request.location),
           ],
         ),
       ],

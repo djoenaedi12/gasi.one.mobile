@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione/app/app.dart';
 import 'package:gasione/app/app_dependencies.dart';
@@ -27,6 +28,13 @@ class _FixtureApi extends ApiClient {
   int closes = 0;
   Completer<Map<String, dynamic>>? restoration;
   int restoreCalls = 0;
+  SessionExpiredCallback? sessionExpiredHandler;
+
+  @override
+  void setSessionExpiredHandler(SessionExpiredCallback callback) {
+    sessionExpiredHandler = callback;
+    super.setSessionExpiredHandler(callback);
+  }
 
   @override
   Future<Map<String, dynamic>> getJson(
@@ -37,6 +45,12 @@ class _FixtureApi extends ApiClient {
     bool authenticated = true,
     RequestRetryPolicy retryPolicy = RequestRetryPolicy.readOnly,
   }) {
+    if (path.endsWith('/api/v1/system/announcement')) {
+      return Future.value({
+        'success': true,
+        'data': {'content': <Object>[]},
+      });
+    }
     final pending = restoration;
     if (pending == null) throw StateError('Unexpected tenant GET in fixture');
     restoreCalls++;
@@ -154,6 +168,7 @@ void main() {
     (tester) async {
       tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
       addTearDown(tester.view.resetPadding);
+      FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({});
       await EasyLocalization.ensureInitialized();
       await _mockLegacyTranslations(tester);
@@ -169,7 +184,7 @@ void main() {
           security: DeviceSecurity(unsafeDevice: false, signatureValid: true),
         ),
         notifications: _Notifications(),
-        preferences: await SharedPreferences.getInstance(),
+        preferences: await SecurePreferences.open(),
         createAuthApi: (tokens, refresh) => _FixtureApi(tokens),
       );
       await tester.pumpWidget(GasioneApp(dependencies: dependencies));
@@ -221,6 +236,7 @@ void main() {
   testWidgets('required update blocks session restore before auth', (
     tester,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
     await _mockLegacyTranslations(tester);
@@ -238,7 +254,7 @@ void main() {
         security: DeviceSecurity(unsafeDevice: false, signatureValid: true),
       ),
       notifications: notifications,
-      preferences: await SharedPreferences.getInstance(),
+      preferences: await SecurePreferences.open(),
       createAuthApi: (tokens, refresh) {
         authClients++;
         return _FixtureApi(tokens);
@@ -266,10 +282,11 @@ void main() {
   testWidgets('leaving startup disposes services that finish later', (
     tester,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
     await _mockLegacyTranslations(tester);
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final notifications = _Notifications();
     final prepared = Completer<AppDependencies>();
     late GlobalKey<NavigatorState> navigator;
@@ -316,6 +333,7 @@ void main() {
   testWidgets(
     'slow session restoration retries on the same client and closes on exit',
     (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({
         'isClient': '1',
         'code': 'ACME',
@@ -345,7 +363,7 @@ void main() {
           security: DeviceSecurity(unsafeDevice: false, signatureValid: true),
         ),
         notifications: notifications,
-        preferences: await SharedPreferences.getInstance(),
+        preferences: await SecurePreferences.open(),
         createAuthApi: (tokens, refresh) =>
             client = _FixtureApi(tokens)..restoration = pending,
       );
@@ -410,13 +428,78 @@ void main() {
     },
   );
 
+  for (final statusCode in [401, 403]) {
+    testWidgets('rejected restored session opens login for HTTP $statusCode', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'isClient': '1',
+        'code': 'ACME',
+        'name': 'Acme',
+        'url': 'https://tenant.test',
+        'client_id': 'client',
+        'client_secret': 'secret',
+        'isLogin': '1',
+        'username': 'employee',
+        'access_token': 'token',
+        'refresh_token': 'refresh',
+      });
+      await EasyLocalization.ensureInitialized();
+      await _mockLegacyTranslations(tester);
+      final pending = Completer<Map<String, dynamic>>();
+      final preferences = await SecurePreferences.open();
+      late _FixtureApi client;
+      final dependencies = AppDependencies(
+        runtime: const AppRuntime(
+          info: AppInfo(
+            appName: 'GASI',
+            packageName: 'test.gasi',
+            version: '1.2.3',
+            buildNumber: '4',
+          ),
+          deviceId: 'existing-device',
+          security: DeviceSecurity(unsafeDevice: false, signatureValid: true),
+        ),
+        notifications: _Notifications(),
+        preferences: preferences,
+        createAuthApi: (tokens, refresh) =>
+            client = _FixtureApi(tokens)..restoration = pending,
+      );
+      await tester.pumpWidget(GasioneApp(dependencies: dependencies));
+      await tester.pump();
+      expect(client.restoreCalls, 1);
+      if (statusCode == 401) {
+        // A rejected token refresh invokes the expiry callback first.
+        await client.sessionStore.expire(client.sessionStore.version);
+        await client.sessionExpiredHandler!();
+      }
+      pending.completeError(
+        ApiException(ApiExceptionType.badResponse, statusCode: statusCode),
+      );
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginPage), findsOneWidget);
+      expect(find.byType(AppSplashPage), findsNothing);
+      expect(find.text('Retry'), findsNothing);
+      expect(dependencies.navigatorKey.currentState!.canPop(), isFalse);
+      expect(preferences.getString('isLogin'), '0');
+      expect(preferences.getString('access_token'), isNull);
+      expect(preferences.getString('code'), 'ACME');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    });
+  }
+
   testWidgets('failed service preparation retries in the same application', (
     tester,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
     await _mockLegacyTranslations(tester);
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final notifications = _Notifications();
     var attempts = 0;
     await tester.pumpWidget(
@@ -474,6 +557,7 @@ void main() {
   testWidgets(
     'blocked device never creates legacy shell or starts its services',
     (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({});
       await EasyLocalization.ensureInitialized();
       await _mockLegacyTranslations(tester);
@@ -490,7 +574,7 @@ void main() {
           security: DeviceSecurity(unsafeDevice: true, signatureValid: true),
         ),
         notifications: notifications,
-        preferences: await SharedPreferences.getInstance(),
+        preferences: await SecurePreferences.open(),
         initialLocale: const Locale('en'),
       );
       await http.runWithClient(
@@ -530,13 +614,14 @@ void main() {
       (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        FlutterSecureStorage.setMockInitialValues({});
         SharedPreferences.setMockInitialValues({
           'language': language,
           'cameraPreference': 'system',
         });
         await EasyLocalization.ensureInitialized();
         await _mockLegacyTranslations(tester);
-        final preferences = await SharedPreferences.getInstance();
+        final preferences = await SecurePreferences.open();
         final notifications = _Notifications();
         final clients = <_FixtureApi>[];
         late AppDependencies dependencies;

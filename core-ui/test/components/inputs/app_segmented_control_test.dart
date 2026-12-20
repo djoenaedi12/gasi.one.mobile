@@ -48,6 +48,63 @@ void main() {
     });
   }
 
+  testWidgets('uses compact icon segments inside a narrow app bar', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    var selected = 'list';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            appBar: AppTopBar(
+              title: 'Attendance',
+              actions: [
+                Center(
+                  child: AppSegmentedControl<String>(
+                    value: selected,
+                    options: const {
+                      'list': 'List view',
+                      'calendar': 'Calendar view',
+                    },
+                    icons: const {
+                      'list': Icons.view_list_outlined,
+                      'calendar': Icons.calendar_month_outlined,
+                    },
+                    onChanged: (value) => setState(() => selected = value),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final control = find.byType(AppSegmentedControl<String>);
+    expect(tester.getSize(control), const Size(88, 46));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.view_list_outlined)).color,
+      AppColors.light.primaryForeground,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.calendar_month_outlined)).color,
+      AppColors.light.mutedForeground,
+    );
+    await tester.tap(find.byTooltip('Calendar view'));
+    await tester.pumpAndSettle();
+    expect(selected, 'calendar');
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.calendar_month_outlined)).color,
+      AppColors.light.primaryForeground,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('does not change while disabled', (tester) async {
     String? selected;
     await tester.pumpWidget(

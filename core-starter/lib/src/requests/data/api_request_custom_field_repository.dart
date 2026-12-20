@@ -23,31 +23,7 @@ final class ApiRequestCustomFieldRepository implements CustomFieldRepository {
             'size': 100,
           },
         ),
-        (row) => CustomFieldDefinition(
-          id: requestInt(row, 'id'),
-          name: requestString(row, 'name'),
-          type: requestString(row, 'custom_field_type'),
-          required: row['required'] == true,
-          editable: row['editable'] == true,
-          defaultValue: row['default_value'] as String?,
-          minLength: row['min_length'] as int?,
-          maxLength: row['max_length'] as int?,
-          options: [
-            for (final option in requestObjects(
-              row['custom_field_enumerations'] ?? [],
-            ))
-              CustomFieldOption(
-                requestInt(option, 'enumeration').toString(),
-                requestString(option, 'name'),
-              ),
-            if (row['possible_values'] is String)
-              for (final value
-                  in (row['possible_values'] as String)
-                      .split(RegExp(r'\r?\n'))
-                      .where((s) => s.isNotEmpty))
-                CustomFieldOption(value, value),
-          ],
-        ),
+        requestCustomField,
       );
       fields.addAll(result.content);
       if (!result.hasNext) return fields;

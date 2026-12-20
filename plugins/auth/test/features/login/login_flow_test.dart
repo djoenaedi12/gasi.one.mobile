@@ -72,7 +72,7 @@ final class _Fixture {
 
   final AuthSession session;
   final Future<void> Function(BuildContext, AuthStatus) onAuthenticated;
-  final SharedPreferences preferences;
+  final SecurePreferences preferences;
   final List<RequestOptions> requests;
   final List<String> bodies;
   late final Future<Result<AuthStatus>> Function() _prepare;
@@ -96,7 +96,7 @@ final class _Fixture {
     FlutterSecureStorage.setMockInitialValues({});
     final directory = Directory.systemTemp.createTempSync('prehome-fixture-');
     addTearDown(() => directory.deleteSync(recursive: true));
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final requests = <RequestOptions>[];
     final bodies = <String>[];
     final dio = Dio();
@@ -419,7 +419,7 @@ void main() {
   test(
     'successful login commits one installed session and account copy',
     () async {
-      late SharedPreferences observed;
+      late SecurePreferences observed;
       final fixture = await _Fixture.create(
         initial: {
           ..._installedCompany,

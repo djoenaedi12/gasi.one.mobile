@@ -28,7 +28,7 @@ void main() {
     await tester.pumpWidget(_app(WorkFromHomeCard(request: request)));
     await tester.pumpAndSettle();
 
-    final avatar = find.byType(RequestEmployeeAvatar);
+    final avatar = find.byType(AppInitialAvatar);
     final name = find.text('Employee');
     final number = find.text('E007');
     final status = find.byType(RequestStatusBadge);

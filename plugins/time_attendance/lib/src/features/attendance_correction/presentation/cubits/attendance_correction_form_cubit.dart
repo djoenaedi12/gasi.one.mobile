@@ -55,7 +55,7 @@ final class AttendanceCorrectionFormCubit
   AttendanceCorrectionDraft buildDraft(
     String description,
   ) => AttendanceCorrectionDraft.fromCommon(
-    buildCommonDraft(
+    buildAttendanceDraft(
       dateFrom: state.values.attendanceDate!,
       dateTo: state.values.attendanceDate!,
       description: description,

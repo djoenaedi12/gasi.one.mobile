@@ -691,9 +691,10 @@ class InputForm {
   Widget renderDetailField({
     String? title,
     String?content,
+    EdgeInsetsGeometry padding= const EdgeInsets.symmetric(horizontal: 10.0),
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+      padding: padding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -779,6 +780,7 @@ class InputForm {
     String? fieldName,
     void Function()? onTap,
     String? Function(String?)? validator,
+    bool showArrow= true,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -817,12 +819,14 @@ class InputForm {
                   color: Colors.red,
                 ),
               ),
-              suffixIcon: Container(
-                margin: const EdgeInsets.only(left: 20.0),
-                child: const Icon(
-                  Icons.arrow_right,
-                ),
-              ),
+              suffixIcon: showArrow
+                ? Container(
+                    margin: const EdgeInsets.only(left: 20.0),
+                    child: const Icon(
+                      Icons.arrow_right,
+                    ),
+                  )
+                : null,
             ),
           ),
         ),

@@ -2,6 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 
+import 'features/attendance/data/attendance_calendar_repository_impl.dart';
+import 'features/attendance/domain/attendance_calendar.dart';
+import 'features/attendance/data/team/team_attendance_repository_impl.dart';
+import 'features/attendance/domain/team/team_attendance.dart';
+import 'features/attendance/presentation/pages/attendance_page.dart';
 import 'features/attendance_correction/data/repositories/attendance_correction_repository_impl.dart';
 import 'features/attendance_correction/presentation/pages/attendance_correction_form_page.dart';
 import 'features/attendance_correction/presentation/pages/attendance_correction_page.dart';
@@ -11,7 +16,8 @@ import 'features/work_from_home/data/repositories/work_from_home_repository_impl
 import 'features/work_from_home/presentation/pages/work_from_home_page.dart';
 import 'localization/l10n/time_attendance_localizations.dart';
 import 'shared/attendance/data/attendance_record_repository_impl.dart';
-import 'shared/attendance/domain/attendance_record_repository.dart';
+import 'shared/attendance/data/attendance_schedule_repository_impl.dart';
+import 'shared/attendance/domain/attendance_schedule_repository.dart';
 import 'time_attendance_routes.dart';
 
 /// Integration surface for the independently routed Time & Attendance slices.
@@ -21,14 +27,25 @@ final class TimeAttendanceFeatureModule implements AppFeatureModule {
       flexHourRepository = FlexHourRepositoryImpl(api),
       correctionRepository = AttendanceCorrectionRepositoryImpl(api),
       attendanceRecords = AttendanceRecordRepositoryImpl(api),
+      attendanceSchedules = AttendanceScheduleRepositoryImpl(api),
+      attendanceCalendar = AttendanceCalendarRepositoryImpl(api),
       attachments = ApiRequestAttachmentRepository(api),
-      references = ApiRequestReferenceRepository(api);
+      references = ApiRequestReferenceRepository(api) {
+    teamAttendance = TeamAttendanceRepositoryImpl(
+      api: api,
+      references: references,
+      records: attendanceRecords,
+    );
+  }
 
   final BusinessContextProvider context;
   final WorkFromHomeRepositoryImpl repository;
   final FlexHourRepositoryImpl flexHourRepository;
   final AttendanceCorrectionRepositoryImpl correctionRepository;
-  final AttendanceRecordRepository attendanceRecords;
+  final AttendanceRecordRepositoryImpl attendanceRecords;
+  late final TeamAttendanceRepository teamAttendance;
+  final AttendanceScheduleRepository attendanceSchedules;
+  final AttendanceCalendarRepository attendanceCalendar;
   final AttachmentRepository attachments;
   final RequestReferenceRepository references;
 
@@ -37,6 +54,13 @@ final class TimeAttendanceFeatureModule implements AppFeatureModule {
 
   @override
   Map<String, WidgetBuilder> get routes => {
+    TimeAttendanceRoutes.attendance: (_) => AttendancePage(
+      repository: attendanceRecords,
+      schedules: attendanceSchedules,
+      calendarRepository: attendanceCalendar,
+      teamRepository: teamAttendance,
+      contextProvider: context,
+    ),
     TimeAttendanceRoutes.workFromHome: (_) => WorkFromHomePage(
       repository: repository,
       attachments: attachments,

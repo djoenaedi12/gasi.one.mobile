@@ -30,7 +30,9 @@ class MultipleAttachmentPage extends StatefulWidget {
   final CameraDevice preferredCameraDevice;
   final double padding;
   final Function? onPickerFile;
-  const MultipleAttachmentPage({Key? key, this.medias = const [], this.editable = false, this.isExpand = true, this.attachment, this.filePicker = true, this.galleryPicker = true, this.preferredCameraDevice = CameraDevice.rear, this.padding = 10.0, this.onPickerFile}) : super(key: key);
+  final Map<String, String>? uploadParameters;
+  final String? requirementsConfig;
+  const MultipleAttachmentPage({Key? key, this.medias = const [], this.editable = false, this.isExpand = true, this.attachment, this.filePicker = true, this.galleryPicker = true, this.preferredCameraDevice = CameraDevice.rear, this.padding = 10.0, this.onPickerFile, this.uploadParameters, this.requirementsConfig}) : super(key: key);
 
   @override
   State<StatefulWidget>  createState() => _MultipleAttachmentPageState();
@@ -73,6 +75,7 @@ class _MultipleAttachmentPageState extends State<MultipleAttachmentPage> {
   
   @override
   Widget build(BuildContext context) {
+    List<String> attachmentRequirements = _getAttachmentRequirements();
     return Column(
       children: [
         const SizedBox(
@@ -94,35 +97,7 @@ class _MultipleAttachmentPageState extends State<MultipleAttachmentPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     GestureDetector(
-                      onTap: () {
-                        if(widget.editable) {
-                          if(widget.onPickerFile != null) {
-                            widget.onPickerFile!();
-                          } else {
-                            showModalBottomSheet(
-                              context: Config.navigatorKey.currentContext!,
-                              builder: (BuildContext bc) {
-                                return PickerFile(
-                                  filePicker: widget.filePicker,
-                                  galleryPicker: widget.galleryPicker,
-                                  preferredCameraDevice: widget.preferredCameraDevice,
-                                );
-                              },
-                            ).then((value) {
-                              if(value != null) {
-                                EasyLoading.show(status: "Please Wait".tr());
-                                _mediaRepository.upload(value, "file", null).then((value) {
-                                  setState(() {
-                                    widget.medias.add(value.data);
-                                  });
-                                }).whenComplete(() {
-                                  EasyLoading.dismiss();
-                                });
-                              }
-                            });
-                          }
-                        }
-                      },
+                      onTap: _addAttachment,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
@@ -166,6 +141,19 @@ class _MultipleAttachmentPageState extends State<MultipleAttachmentPage> {
             color: Colors.grey[100],
             child: Column(
               children: [
+                Visibility(
+                  visible: attachmentRequirements.isNotEmpty,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        "${"Attachment Requirements".tr()}: ${attachmentRequirements.join("; ")}",
+                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      ),
+                    ),
+                  ),
+                ),
                 Container(
                   padding: const EdgeInsets.all(10.0),
                   constraints: const BoxConstraints(
@@ -284,7 +272,36 @@ class _MultipleAttachmentPageState extends State<MultipleAttachmentPage> {
                               ),
                               const SizedBox(width: 5),
                               Expanded(
-                                child: Text(widget.medias[index].name)
+                                child: Row(
+                                  children: [
+                                    Visibility(
+                                      visible: _getDocumentType(widget.medias[index]) != null,
+                                      child: Flexible(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          margin: const EdgeInsets.only(right: 6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.grey[300],
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: Text(
+                                            _getDocumentType(widget.medias[index]) ?? "",
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontSize: 11, color: Colors.black54),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        widget.medias[index].name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                )
                               ),
                             ],
                           );
@@ -306,5 +323,116 @@ class _MultipleAttachmentPageState extends State<MultipleAttachmentPage> {
         ),
       ],
     );
+  }
+
+  String? _getDocumentType(Media media) {
+    if(media.property == null || media.property!.isEmpty) return null;
+
+    try {
+      Map<String, dynamic> property = json.decode(media.property!);
+      String? documentType = property["documentType"] ?? property["attachmentDocument"];
+      return documentType == null || documentType.isEmpty ? null : documentType;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<void> _addAttachment() async {
+    if(!widget.editable) return;
+    if(widget.onPickerFile != null) {
+      widget.onPickerFile!();
+      return;
+    }
+
+    String? documentType;
+    List<Map<String, dynamic>> requirements = _getAttachmentRequirementData();
+    if(requirements.isNotEmpty) {
+      documentType = await showModalBottomSheet<String>(
+        context: Config.navigatorKey.currentContext!,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        builder: (BuildContext bc) {
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: Text("Document Type".tr()),
+                ),
+                Divider(height: 1, color: Colors.grey.shade300),
+                ...requirements.map((requirement) {
+                  String document = requirement["document"].toString();
+                  int uploaded = widget.medias.where((media) =>
+                    _getDocumentType(media)?.toLowerCase() == document.toLowerCase()).length;
+                  return ListTile(
+                    leading: Icon(
+                      uploaded > 0 ? Icons.check_circle : Icons.description_outlined,
+                      color: uploaded > 0 ? Colors.green : Config.DEFAULT_COLOR,
+                    ),
+                    title: Text(requirement["mandatory"] == true ? "$document *" : document),
+                    trailing: uploaded > 0 ? Text(uploaded.toString()) : null,
+                    onTap: () {
+                      Navigator.pop(bc, document);
+                    },
+                  );
+                }),
+              ],
+            ),
+          );
+        },
+      );
+      if(documentType == null) return;
+    }
+
+    File? file = await showModalBottomSheet<File>(
+      context: Config.navigatorKey.currentContext!,
+      builder: (BuildContext bc) {
+        return PickerFile(
+          filePicker: widget.filePicker,
+          galleryPicker: widget.galleryPicker,
+          preferredCameraDevice: widget.preferredCameraDevice,
+        );
+      },
+    );
+    if(file == null) return;
+
+    Map<String, String>? parameters = widget.uploadParameters;
+    if(documentType != null) {
+      parameters = {
+        "property": json.encode({"documentType": documentType}),
+      };
+    }
+
+    EasyLoading.show(status: "Please Wait".tr());
+    _mediaRepository.upload(file, "file", parameters).then((value) {
+      setState(() {
+        widget.medias.add(value.data);
+      });
+    }).whenComplete(() {
+      EasyLoading.dismiss();
+    });
+  }
+
+  List<Map<String, dynamic>> _getAttachmentRequirementData() {
+    if(widget.requirementsConfig == null || widget.requirementsConfig!.isEmpty) return [];
+
+    try {
+      Map<String, dynamic> config = json.decode(widget.requirementsConfig!);
+      dynamic requirements = config["attachmentRequirements"];
+      if(requirements is! List) return [];
+
+      return requirements.whereType<Map>()
+          .map((requirement) => Map<String, dynamic>.from(requirement))
+          .where((requirement) => (requirement["document"]?.toString() ?? "").trim().isNotEmpty)
+          .toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  List<String> _getAttachmentRequirements() {
+    return _getAttachmentRequirementData().map((requirement) {
+        String document = requirement["document"]?.toString() ?? "";
+        return requirement["mandatory"] == true ? "$document *" : document;
+      }).toList();
   }
 }

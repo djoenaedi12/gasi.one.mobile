@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/data/models/work_from_home_model.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/data/repositories/work_from_home_repository_impl.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/domain/attendance_employee_filter.dart';
+import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home.dart';
+import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home_draft.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home_location_filter.dart';
 
 import 'work_from_home_model_test.dart';
@@ -200,8 +201,31 @@ void main() {
     expect(call.values, containsPair('version', 4));
     expect(call.values, containsPair('description', 'Focus work'));
     expect(call.values, containsPair('attachment', 'legacy.pdf'));
-    expect(call.values, containsPair('workflow', {'id': 21}));
+    expect(call.values['workflow'], request.workflowReference);
   });
+
+  test(
+    'editing a draft retains the workflow entity for either save action',
+    () async {
+      final record = workFromHomeJson(status: 'DRAFTED');
+      client.response = record;
+      final request = (await repository.find(11) as Success<WorkFromHome>).data;
+
+      for (final action in [WorkflowAction.draft, WorkflowAction.submit]) {
+        final result = await repository.update(
+          11,
+          WorkFromHomeDraft.fromRequest(request),
+          action: action,
+        );
+        expect(result, isA<Success<WorkFromHome>>());
+        final call = client.calls.last;
+        expect(call.method, 'PUT');
+        expect(call.path, endsWith('/api/v1/attendance/wfh/11'));
+        expect(call.values['workflow'], record['workflow']);
+        expect((call.values['workflow'] as Map)['version'], 0);
+      }
+    },
+  );
 
   test('submission list encodes search, status and period filters', () async {
     client.response = {
@@ -362,7 +386,7 @@ void main() {
           mode: RequestMode.approval,
           filters: {
             'approvalStatusFilter': [status],
-            AttendanceEmployeeFilter.selectionKey: employees,
+            RequestEmployeeFilter.selectionKey: employees,
           },
         ),
       );
@@ -372,9 +396,7 @@ void main() {
       expect(request.queryParameters['executor'], '7');
       expect(request.queryParameters.containsKey('employee'), isFalse);
       expect(
-        request.queryParameters.containsKey(
-          AttendanceEmployeeFilter.selectionKey,
-        ),
+        request.queryParameters.containsKey(RequestEmployeeFilter.selectionKey),
         isFalse,
       );
       expect(

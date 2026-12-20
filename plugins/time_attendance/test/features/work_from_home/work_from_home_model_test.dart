@@ -1,7 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/data/models/work_from_home_model.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/domain/attendance_approval_stages.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home_draft.dart';
 
 Map<String, dynamic> workFromHomeJson({
@@ -31,8 +32,12 @@ Map<String, dynamic> workFromHomeJson({
   'medias': [
     {
       'id': 91,
+      'version': 4,
       'name': 'evidence.pdf',
       'content_type': 'application/pdf',
+      'extensions': 'pdf',
+      'model_type': 'WorkFromHome',
+      'model_type_id': 11,
       'size': 123,
       'property': '{"latitude":"-6.29","longitude":106.78,"address":"Jakarta"}',
       'creation_time': '2026-06-18 16:18:00',
@@ -41,12 +46,21 @@ Map<String, dynamic> workFromHomeJson({
   'custom_values': [
     {
       'id': 61,
-      'custom_field': {'id': 5, 'name': 'Work category'},
+      'version': 1,
+      'custom_field': {
+        'id': 5,
+        'name': 'Work category',
+        'type': 'WorkFromHome',
+        'custom_field_type': 'STRING',
+        'version': 7,
+      },
       'value': 'Remote',
     },
   ],
   'workflow': {
     'id': 21,
+    'version': 0,
+    'code': 'WF-21',
     if (requiredRemarks != null) 'route': {'required_remarks': requiredRemarks},
     'apply_date': '2026-12-07 09:00:00',
     'workflow_details': [
@@ -57,7 +71,9 @@ Map<String, dynamic> workFromHomeJson({
     ],
     'workflow_executors': [
       {
-        'node': {'id': 51, 'name': 'Manager', 'editable': true},
+        'id': 52,
+        'version': 1,
+        'node': {'id': 51, 'name': 'Manager', 'editable': false, 'version': 2},
         'executor': {'id': 8, 'name': 'Manager', 'version': 5},
       },
     ],
@@ -78,6 +94,7 @@ void main() {
         WorkflowAction.sendBack,
         WorkflowAction.reject,
         WorkflowAction.revoke,
+        WorkflowAction.revokeApproval,
       ]) {
         expect(request.requiresRemark(action), isTrue);
       }
@@ -116,6 +133,7 @@ void main() {
     expect(request.attachments.last.metadata, isNull);
     expect(request.customValues, {5: 'Remote'});
     expect(request.customValueIds, {5: 61});
+    expect(request.customValueVersions, {5: 1});
     expect(request.customFieldLabels, {5: 'Work category'});
     expect(request.executors.single.employee?.name, 'Manager');
     expect(request.pendingApprovers.single.name, 'Manager');
@@ -161,9 +179,11 @@ void main() {
       ..['assignee'] = {'id': 9, 'name': 'Colleague', 'version': 0};
     (json['medias'] as List).add({
       'id': 92,
+      'version': 0,
       'name': 'camera.jpg',
       'content_type': 'image/jpeg',
       'size': 456,
+      'property': '{"documentType":"Evidence","reference":"ABC"}',
     });
     final request = WorkFromHomeModel.decode(json);
     final draft = WorkFromHomeDraft.fromRequest(request);
@@ -171,7 +191,15 @@ void main() {
 
     expect(payload['workflow_status'], 'SUBMITTED');
     expect(payload['version'], 4);
-    expect(payload['workflow'], {'id': 21});
+    expect(payload['workflow'], json['workflow']);
+    expect(
+      WorkFromHomeModel.encode(draft, WorkflowAction.draft)['workflow'],
+      json['workflow'],
+    );
+    expect(
+      WorkFromHomeModel.encodeCancellation(request)['workflow'],
+      json['workflow'],
+    );
     expect(payload['date_from'], '2026-12-07');
     expect(payload['employee'], {
       'id': 7,
@@ -186,13 +214,23 @@ void main() {
       'version': 6,
     });
     expect(payload['attachment'], 'legacy.pdf');
-    expect(payload['medias'], [containsPair('id', 91), containsPair('id', 92)]);
-    expect(
-      (payload['custom_values'] as List).single,
-      containsPair('customized_type', 'WorkFromHome'),
-    );
+    expect(payload['medias'], json['medias']);
+    expect(request.attachments[1].documentType, 'Evidence');
+    expect(jsonDecode((payload['medias'] as List)[1]['property'] as String), {
+      'documentType': 'Evidence',
+      'reference': 'ABC',
+    });
+    expect((payload['custom_values'] as List).single, {
+      'id': 61,
+      'version': 1,
+      'custom_field': (json['custom_values'] as List).single['custom_field'],
+      'customized_type': 'WorkFromHome',
+      'value': 'Remote',
+    });
     expect((payload['workflow_executors'] as List).single, {
-      'node': {'id': 51},
+      'id': 52,
+      'version': 1,
+      'node': {'id': 51, 'version': 2},
       'executor': {'id': 8, 'name': 'Manager', 'version': 5},
     });
   });
@@ -221,7 +259,7 @@ void main() {
           <WorkflowApprovalNode>[],
           [WorkflowApprovalNode(id: 41, name: 'Applicant')],
         ]) {
-          final stages = attendanceApprovalStages(request, route);
+          final stages = workflowApprovalStages(request, route);
           expect(stages.single.activity?.status?.wireValue, status);
         }
       }

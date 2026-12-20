@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_plugin_business_context/gasione_plugin_business_context.dart';
@@ -71,7 +72,16 @@ final class _Api extends ApiClient {
   final Completer<void>? licenseGate;
   final licenseRequested = Completer<void>();
   Object? userError;
+  Map<String, Object?> userData = _user;
   final parameterErrors = <String, ApiException>{};
+  final parameterValues = <String, String?>{
+    'SESSION_MOBILE_DEVICE': 'SINGLE',
+    'TIMEZONE': '+08:00',
+    'SHOW_DISABLED_MENU': '0',
+    'SWITCH_ACCOUNT': '1',
+  };
+  bool manager = true;
+  ApiException? managerError;
   final requests = <String>[];
   final putSessionVersions = <int?>[];
 
@@ -85,11 +95,13 @@ final class _Api extends ApiClient {
     RequestRetryPolicy retryPolicy = RequestRetryPolicy.readOnly,
   }) async {
     requests.add('GET $path ${queryParameters ?? const {}}');
-    if (path.endsWith('/api/v1/user/get')) {
+    if (path.endsWith('/oauth/user')) {
+      expect(queryParameters ?? const {}, isEmpty);
+      expect(authenticated, isTrue);
       await userGate?.future;
       final error = userError;
       if (error != null) throw error;
-      return {'success': true, 'data': _user};
+      return {'success': true, 'data': userData};
     }
     if (path.endsWith('/api/v1/user')) {
       return {
@@ -105,7 +117,8 @@ final class _Api extends ApiClient {
       return {'success': true, 'data': _license};
     }
     if (path.endsWith('/api/v1/employee/isManager')) {
-      return {'success': true, 'data': true};
+      if (managerError case final error?) throw error;
+      return {'success': true, 'data': manager};
     }
     if (path.endsWith('/api/v1/parameter/get')) {
       final name = queryParameters?['name'];
@@ -114,13 +127,7 @@ final class _Api extends ApiClient {
       if (name == 'SESSION_MOBILE_DEVICE' && sessionMobileDeviceMissing) {
         return {'success': false, 'message': 'Data not found'};
       }
-      final value = switch (name) {
-        'SESSION_MOBILE_DEVICE' => 'SINGLE',
-        'TIMEZONE' => '+08:00',
-        'SHOW_DISABLED_MENU' => '0',
-        'SWITCH_ACCOUNT' => '1',
-        _ => null,
-      };
+      final value = parameterValues[name];
       return {
         'success': true,
         'data': value == null ? null : {'value': value},
@@ -164,6 +171,8 @@ final class _Push implements PushTokenProvider {
   Stream<String> get tokenRefreshes => controller.stream;
 }
 
+late SecurePreferences _preferences;
+
 Future<BusinessContextService> _plugin({
   required _Api api,
   required _Push push,
@@ -171,13 +180,14 @@ Future<BusinessContextService> _plugin({
   void Function(String)? onPushRegistered,
   String Function()? baseUrl,
 }) async {
+  FlutterSecureStorage.setMockInitialValues({});
   SharedPreferences.setMockInitialValues(installed);
-  final preferences = await SharedPreferences.getInstance();
+  _preferences = await SecurePreferences.open();
   final plugin = BusinessContextService(
     api: api,
     runtime: _runtime,
     notifications: push,
-    preferences: preferences,
+    preferences: _preferences,
     baseUrl: baseUrl ?? () => 'https://tenant.test/epc',
     language: () => 'en',
     onPushRegistered: onPushRegistered,
@@ -236,8 +246,29 @@ void main() {
       );
       expect(registered, ['push-1']);
       expect(api.putSessionVersions, [api.sessionStore.version]);
-      final preferences = await SharedPreferences.getInstance();
+      final preferences = _preferences;
       expect(preferences.getString('fcmToken'), 'push-1');
+    },
+  );
+
+  test(
+    'a mismatched current user cannot publish or bind the session',
+    () async {
+      final api = _Api()..userData = {..._user, 'username': 'another-user'};
+      final plugin = await _plugin(api: api, push: _Push());
+
+      await expectLater(
+        plugin.load(username: 'employee', validateDevice: true),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.type,
+            'type',
+            ApiExceptionType.invalidResponse,
+          ),
+        ),
+      );
+      expect(plugin.activeContext, isNull);
+      expect(api.requests, ['GET https://tenant.test/epc/oauth/user {}']);
     },
   );
 
@@ -270,22 +301,174 @@ void main() {
     expect(refreshed.switchAccountEnabled, isTrue);
   });
 
+  test('a cancelled parameter request aborts context loading', () async {
+    final api = _Api();
+    final plugin = await _plugin(api: api, push: _Push());
+    const error = ApiException(ApiExceptionType.cancelled);
+    api.parameterErrors['TIMEZONE'] = error;
+    await expectLater(
+      plugin.load(username: 'employee', validateDevice: false),
+      throwsA(same(error)),
+    );
+    expect(plugin.activeContext, isNull);
+  });
+
+  test('company parameters are cached, retried on cache miss, and refreshed on login', () async {
+    final api = _Api();
+    final plugin = await _plugin(
+      api: api,
+      push: _Push(),
+      installed: const {'code': 'ACME'},
+    );
+    final initial = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+    );
+    expect(initial.serverTimezone, '+08:00');
+    expect(initial.showDisabledMenu, isFalse);
+    expect(initial.switchAccountEnabled, isTrue);
+
+    api.parameterValues.addAll({
+      'TIMEZONE': '+09:00',
+      'SHOW_DISABLED_MENU': '1',
+      'SWITCH_ACCOUNT': '0',
+    });
+    api.manager = false;
+    api.requests.clear();
+    final restored = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+    );
+    expect(restored.serverTimezone, '+08:00');
+    expect(restored.showDisabledMenu, isFalse);
+    expect(restored.switchAccountEnabled, isTrue);
+    expect(restored.isManager, isFalse);
+    expect(
+      api.requests.where(
+        (request) => request.contains('/api/v1/parameter/get'),
+      ),
+      isEmpty,
+    );
+    expect(
+      api.requests.where(
+        (request) => request.contains('/api/v1/employee/isManager'),
+      ),
+      hasLength(1),
+    );
+
+    final preferences = _preferences;
+    final missingKey = preferences.getKeys().singleWhere(
+      (key) => key.endsWith(':SHOW_DISABLED_MENU'),
+    );
+    await preferences.remove(missingKey);
+    api.requests.clear();
+    final recovered = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+    );
+    expect(recovered.showDisabledMenu, isTrue);
+    expect(recovered.serverTimezone, '+08:00');
+    expect(
+      api.requests.where(
+        (request) => request.contains('/api/v1/parameter/get'),
+      ),
+      [
+        'GET https://tenant.test/epc/api/v1/parameter/get {name: SHOW_DISABLED_MENU}',
+      ],
+    );
+
+    api.requests.clear();
+    final loggedIn = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+      refreshCompanyParameters: true,
+    );
+    expect(loggedIn.serverTimezone, '+09:00');
+    expect(loggedIn.showDisabledMenu, isTrue);
+    expect(loggedIn.switchAccountEnabled, isFalse);
+    expect(
+      api.requests.where(
+        (request) => request.contains('/api/v1/parameter/get'),
+      ),
+      hasLength(3),
+    );
+
+    api.parameterErrors['TIMEZONE'] = const ApiException(
+      ApiExceptionType.timeout,
+    );
+    api.managerError = const ApiException(ApiExceptionType.network);
+    final fallback = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+      refreshCompanyParameters: true,
+    );
+    expect(fallback.serverTimezone, '+09:00');
+    expect(fallback.isManager, isFalse);
+    api.managerError = null;
+    api.manager = true;
+    final next = await plugin.load(username: 'employee', validateDevice: false);
+    expect(next.serverTimezone, '+09:00');
+    expect(next.isManager, isTrue);
+  });
+
+  test('parameter cache is isolated between companies', () async {
+    final api = _Api();
+    var baseUrl = 'https://tenant.test/epc';
+    final plugin = await _plugin(
+      api: api,
+      push: _Push(),
+      installed: const {'code': 'ACME'},
+      baseUrl: () => baseUrl,
+    );
+    await plugin.load(username: 'employee', validateDevice: false);
+    final preferences = _preferences;
+    await preferences.setString('code', 'OTHER');
+    baseUrl = 'https://other.test/epc';
+    api.parameterValues['TIMEZONE'] = '+09:00';
+    final other = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+    );
+    expect(other.serverTimezone, '+09:00');
+
+    await preferences.setString('code', 'ACME');
+    baseUrl = 'https://tenant.test/epc';
+    api.requests.clear();
+    final original = await plugin.load(
+      username: 'employee',
+      validateDevice: false,
+    );
+    expect(original.serverTimezone, '+08:00');
+    expect(
+      api.requests.where(
+        (request) => request.contains('/api/v1/parameter/get'),
+      ),
+      isEmpty,
+    );
+  });
+
   test(
-    'a cancelled or unauthorized parameter request aborts context loading',
+    'optional parameter failure uses defaults if the session remains active',
     () async {
       final api = _Api();
+      api.parameterErrors['TIMEZONE'] = const ApiException(
+        ApiExceptionType.badResponse,
+        statusCode: 401,
+      );
+      api.managerError = const ApiException(ApiExceptionType.timeout);
       final plugin = await _plugin(api: api, push: _Push());
-      for (final error in const [
-        ApiException(ApiExceptionType.cancelled),
-        ApiException(ApiExceptionType.badResponse, statusCode: 401),
-      ]) {
-        api.parameterErrors['TIMEZONE'] = error;
-        await expectLater(
-          plugin.load(username: 'employee', validateDevice: false),
-          throwsA(same(error)),
-        );
-        expect(plugin.activeContext, isNull);
-      }
+      final context = await plugin.load(
+        username: 'employee',
+        validateDevice: false,
+      );
+      expect(context.serverTimezone, '+07:00');
+      expect(context.isManager, isFalse);
+      expect(plugin.activeContext, isNotNull);
+      final preferences = _preferences;
+      expect(
+        preferences.getKeys().where((key) => key.endsWith(':TIMEZONE')),
+        isEmpty,
+      );
     },
   );
 
@@ -322,7 +505,7 @@ void main() {
       baseUrl: () => baseUrl,
     );
     await plugin.load(username: 'employee', validateDevice: false);
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = _preferences;
 
     await preferences.setString('code', 'OTHER');
     baseUrl = 'https://other.test/epc';
@@ -339,7 +522,7 @@ void main() {
       installed: const {'code': 'ACME'},
     );
     final pending = plugin.load(username: 'employee', validateDevice: false);
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = _preferences;
     await preferences.setString('code', 'OTHER');
     gate.complete();
 
@@ -468,8 +651,7 @@ void main() {
       await plugin.load(username: 'employee', validateDevice: false);
       plugin.clear();
 
-      final preferences = await SharedPreferences.getInstance();
-      await preferences.reload();
+      final preferences = await SecurePreferences.open();
       expect(preferences.getString('license'), 'licensed');
       expect(preferences.getString('expiry_date'), '2030-01-01');
       expect(preferences.getString('modules'), 'attendance;leave;');
@@ -508,14 +690,14 @@ void main() {
       ),
     );
     await api.licenseRequested.future;
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = _preferences;
     await preferences.setString('code', 'OTHER');
     gate.complete();
 
     await assertion;
-    await preferences.reload();
-    expect(preferences.containsKey('license'), isFalse);
-    expect(preferences.containsKey('company_code'), isFalse);
+    final reopened = await SecurePreferences.open();
+    expect(reopened.containsKey('license'), isFalse);
+    expect(reopened.containsKey('company_code'), isFalse);
   });
 
   test(
@@ -557,7 +739,7 @@ void main() {
     gate.complete();
     await Future<void>.delayed(Duration.zero);
 
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = _preferences;
     expect(preferences.getString('fcmToken'), isNull);
     expect(registered, isEmpty);
   });

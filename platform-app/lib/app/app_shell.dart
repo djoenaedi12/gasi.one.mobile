@@ -132,7 +132,10 @@ class _AppShellState extends State<AppShell> {
     );
     final requests = FeatureModule(
       id: 'requests',
-      pickers: requestPickers(ApiRequestReferenceRepository(requestApi)),
+      pickers: [
+        attachmentPicker(),
+        ...referencePickers(ApiRequestReferenceRepository(requestApi)),
+      ],
       localizationsDelegates: const [RequestLocalizations.delegate],
       supportedLocales: AppLocalizations.supportedLocales,
     );
@@ -173,8 +176,10 @@ class _AppShellState extends State<AppShell> {
 
   void _configureSessionExpiry(SessionCoordinator session) {
     session.api.setSessionExpiredHandler(() async {
+      final restoring = session.state.phase == SessionPhase.restoring;
       await session.clearSession();
-      if (!mounted) return;
+      // StartupGate uses restore's result to open the login page.
+      if (!mounted || restoring) return;
       unawaited(
         dependencies.navigatorKey.currentState?.pushNamedAndRemoveUntil<void>(
           AuthRoutes.login,

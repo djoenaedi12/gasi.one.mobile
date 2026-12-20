@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:epeoplecare/config.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione/app/app_dependencies.dart';
 import 'package:gasione/app/session/session_coordinator.dart';
@@ -26,6 +27,7 @@ final class _Api extends ApiClient {
   bool failBusinessRefresh = false;
   bool malformedLegacyUser = false;
   int businessUserFailures = 0;
+  ApiException? businessUserError;
   Completer<void>? businessUserStarted;
   Completer<void>? businessUserGate;
 
@@ -71,15 +73,22 @@ final class _Api extends ApiClient {
     if (path.endsWith('/get-appearance-setting')) {
       return {'success': true, 'data': null};
     }
-    if (path.endsWith('/api/v1/user/get')) {
+    if (path.endsWith('/oauth/user')) {
+      expect(queryParameters ?? const {}, isEmpty);
+      expect(authenticated, isTrue);
+      final username = switch (await sessionStore.readAccessToken()) {
+        'employee-access' || 'token' => 'employee',
+        'second-access' => 'second',
+        _ => throw StateError('Unexpected current-user session'),
+      };
       final started = businessUserStarted;
       if (started != null && !started.isCompleted) started.complete();
       await businessUserGate?.future;
+      if (businessUserError case final error?) throw error;
       if (failBusinessRefresh || businessUserFailures > 0) {
         if (businessUserFailures > 0) businessUserFailures--;
         throw const ApiException(ApiExceptionType.timeout);
       }
-      final username = queryParameters?['username'] as String? ?? 'employee';
       return {
         'success': true,
         'data': {
@@ -235,14 +244,15 @@ final class _Harness {
 
   final SessionCoordinator coordinator;
   final AppDependencies dependencies;
-  final SharedPreferences preferences;
+  final SecurePreferences preferences;
   final _Api api;
   final List<String> errors;
   final Directory logoDirectory;
 
   static Future<_Harness> create(Map<String, Object> initial) async {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues(initial);
-    final preferences = await SharedPreferences.getInstance();
+    final preferences = await SecurePreferences.open();
     final logoDirectory = Directory.systemTemp.createTempSync(
       'session-coordinator-',
     );
@@ -310,10 +320,47 @@ Future<void> _waitForLegacyHandoff(SessionCoordinator coordinator) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  for (final statusCode in [401, 403]) {
+    test('startup HTTP $statusCode requires a fresh login', () async {
+      final harness = await _Harness.create(_activeSession());
+      harness.api.businessUserError = ApiException(
+        ApiExceptionType.badResponse,
+        statusCode: statusCode,
+      );
+
+      expect(await harness.coordinator.restore(), AuthStatus.loginRequired);
+      expect(harness.coordinator.state.phase, SessionPhase.loginRequired);
+      expect(
+        harness.coordinator.state.legacyBridge,
+        LegacyBridgePhase.detached,
+      );
+      expect(harness.coordinator.businessContext.activeContext, isNull);
+      expect(harness.coordinator.auth.hasActiveSession, isFalse);
+      expect(harness.preferences.getString('isLogin'), '0');
+      expect(harness.preferences.getString('access_token'), isNull);
+      expect(harness.preferences.getString('refresh_token'), isNull);
+      expect(harness.preferences.getString('code'), 'ACME');
+      expect(harness.preferences.getStringList('accounts'), ['ACME;employee']);
+      expect(await harness.coordinator.restore(), AuthStatus.loginRequired);
+
+      harness.api.businessUserError = null;
+      final result = await harness.coordinator.signIn(
+        username: 'employee',
+        password: 'secret',
+      );
+      expect(result, isA<Success<AuthSignInOutcome>>());
+      expect(harness.coordinator.isBusinessReady, isTrue);
+      await _waitForLegacyHandoff(harness.coordinator);
+    });
+  }
+
   test('login commits only after business context is installed', () async {
+    final timezoneKey =
+        'business_context.parameter:ACME:${Uri.encodeComponent('https://tenant.test')}:TIMEZONE';
     final harness = await _Harness.create({
       ..._selectedCompany,
       'auth.skipped.ACME;employee': true,
+      timezoneKey: '+09:00',
     });
 
     expect(await harness.coordinator.restore(), AuthStatus.loginRequired);
@@ -343,6 +390,11 @@ void main() {
       'employee-access',
     );
     expect(harness.preferences.getString('auth.group.active'), 'ACME;employee');
+    expect(
+      harness.coordinator.businessContext.current?.serverTimezone,
+      '+07:00',
+    );
+    expect(harness.preferences.getString(timezoneKey), '+07:00');
   });
 
   test('legacy handoff failure leaves the primary session usable', () async {
@@ -516,6 +568,7 @@ void main() {
   test(
     'failed legacy recovery keeps the primary session authenticated',
     () async {
+      FlutterSecureStorage.setMockInitialValues({});
       SharedPreferences.setMockInitialValues({
         'isClient': '1',
         'code': 'ACME',
@@ -528,7 +581,7 @@ void main() {
         'access_token': 'token',
         'refresh_token': 'refresh',
       });
-      final preferences = await SharedPreferences.getInstance();
+      final preferences = await SecurePreferences.open();
       late _Api api;
       final dependencies = AppDependencies(
         runtime: _runtime,

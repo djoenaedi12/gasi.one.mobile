@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
 import '../../network/api_client.dart';
+import '../../network/api_error_mapper.dart';
 import '../../network/api_exception.dart';
 import '../../network/request_retry_policy.dart';
 import '../../result/result_guard.dart';
@@ -58,7 +59,7 @@ final class RequestApi {
     final response = await operation(_url(active, path), headers());
     _checkSession(active);
     if (response['success'] != true) {
-      throw const ApiException(ApiExceptionType.badResponse);
+      throw ApiErrorMapper.fromResponseBody(response);
     }
     return response['data'];
   }
@@ -130,6 +131,50 @@ EmployeeIdentity requestEmployee(Map<String, dynamic> value) =>
       name: requestString(value, 'name'),
       number: value['code'] as String?,
     );
+
+WorkflowNode requestWorkflowNode(Map<String, dynamic> row) => WorkflowNode(
+  id: requestInt(row, 'id'),
+  name: row['name'] as String? ?? '',
+  editable: row['editable'] == true,
+  ownerType: row['node_owner_type'] as String?,
+  ownerIds: [
+    for (final owner in requestObjects(row['node_owners'] ?? []))
+      requestInt(owner, 'owner_id'),
+  ],
+  version: (row['version'] as num?)?.toInt(),
+);
+
+CustomFieldDefinition requestCustomField(
+  Map<String, dynamic> row, {
+  bool partial = false,
+}) => CustomFieldDefinition(
+  id: requestInt(row, 'id'),
+  name: partial ? row['name'] as String? ?? '' : requestString(row, 'name'),
+  type: partial
+      ? row['custom_field_type'] as String? ?? ''
+      : requestString(row, 'custom_field_type'),
+  required: row['required'] == true,
+  editable: row['editable'] == true,
+  description: row['description'] as String?,
+  defaultValue: row['default_value'] as String?,
+  minLength: row['min_length'] as int?,
+  maxLength: row['max_length'] as int?,
+  options: [
+    for (final option in requestObjects(row['custom_field_enumerations'] ?? []))
+      CustomFieldOption(
+        requestInt(option, 'enumeration').toString(),
+        requestString(option, 'name'),
+      ),
+    if (row['possible_values'] is String)
+      for (final value
+          in (row['possible_values'] as String)
+              .split(RegExp(r'\r?\n'))
+              .where((s) => s.isNotEmpty))
+        CustomFieldOption(value, value),
+  ],
+  referenceData: Map.unmodifiable(row),
+);
+
 PageResult<T> requestPage<T>(
   Object? value,
   T Function(Map<String, dynamic>) decode,

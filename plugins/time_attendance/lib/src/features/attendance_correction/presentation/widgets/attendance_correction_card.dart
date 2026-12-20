@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
+import '../../../../shared/attendance/presentation/attendance_time_formatters.dart';
 import '../../../../shared/requests/presentation/attendance_request_card.dart';
 import '../../domain/entities/attendance_correction.dart';
 import '../../domain/entities/attendance_correction_type.dart';
@@ -14,12 +15,12 @@ class AttendanceCorrectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    final checkIn = formatCorrectionTime(
+    final checkIn = formatAttendanceTime(
       request.checkIn,
       request.attendanceDate,
       strings,
     );
-    final checkOut = formatCorrectionTime(
+    final checkOut = formatAttendanceTime(
       request.checkOut,
       request.attendanceDate,
       strings,

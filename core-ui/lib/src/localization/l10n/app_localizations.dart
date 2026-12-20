@@ -194,6 +194,12 @@ abstract class AppLocalizations {
   /// **'{field} is required.'**
   String validationRequired(String field);
 
+  /// No description provided for @validationMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be at least {minLength} characters.'**
+  String validationMinLength(String field, int minLength);
+
   /// No description provided for @validationMaxLength.
   ///
   /// In en, this message translates to:
@@ -583,6 +589,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© {year} GASI:One'**
   String appCopyright(int year);
+
+  /// No description provided for @chooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get chooseFile;
+
+  /// No description provided for @addAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add attachment'**
+  String get addAttachment;
+
+  /// No description provided for @removeAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove attachment'**
+  String get removeAttachment;
+
+  /// No description provided for @attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment;
+
+  /// No description provided for @attachmentRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment requirements'**
+  String get attachmentRequirements;
+
+  /// No description provided for @attachmentDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Document type'**
+  String get attachmentDocumentType;
+
+  /// No description provided for @noAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'No attachments'**
+  String get noAttachments;
+
+  /// No description provided for @attachmentZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get attachmentZoomIn;
+
+  /// No description provided for @attachmentZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get attachmentZoomOut;
+
+  /// No description provided for @rotateAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate image'**
+  String get rotateAttachment;
+
+  /// No description provided for @shareAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Share attachment'**
+  String get shareAttachment;
+
+  /// No description provided for @shareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareFile;
+
+  /// No description provided for @downloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadFile;
+
+  /// No description provided for @attachmentPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not preview the image.'**
+  String get attachmentPreviewFailed;
+
+  /// No description provided for @attachmentShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the attachment.'**
+  String get attachmentShareFailed;
+
+  /// No description provided for @attachmentSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose attachment source'**
+  String get attachmentSource;
+
+  /// No description provided for @attachmentCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get attachmentCamera;
+
+  /// No description provided for @attachmentPhotoLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library'**
+  String get attachmentPhotoLibrary;
+
+  /// No description provided for @attachmentFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get attachmentFiles;
+
+  /// No description provided for @attachmentSourceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open or read from this attachment source.'**
+  String get attachmentSourceFailed;
+
+  /// No description provided for @attachmentUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload the attachment.'**
+  String get attachmentUploadFailed;
+
+  /// No description provided for @downloadAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Download attachment'**
+  String get downloadAttachment;
+
+  /// No description provided for @attachmentDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the attachment'**
+  String get attachmentDownloadFailed;
+
+  /// No description provided for @invalidValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid value'**
+  String get invalidValue;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @requiredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredValue;
+
+  /// No description provided for @missingRequiredAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Required attachments: {documents}'**
+  String missingRequiredAttachments(String documents);
+
+  /// No description provided for @viewAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{View} =1{View} other{View ({count})}}'**
+  String viewAttachment(int count);
+
+  /// No description provided for @applySelection.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Apply} other{Apply ({count})}}'**
+  String applySelection(int count);
 }
 
 class _AppLocalizationsDelegate

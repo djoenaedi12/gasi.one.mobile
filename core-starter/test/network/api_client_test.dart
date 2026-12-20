@@ -10,6 +10,52 @@ import 'package:gasione_core_starter/gasione_core_starter.dart';
 import '../helpers/memory_token_storage.dart';
 
 void main() {
+  test('403 diagnostics capture response metadata without exposing the bearer token', () async {
+    final tokens = MemoryTokenStorage()
+      ..accessToken = 'fixture-access-token'
+      ..refreshToken = 'fixture-refresh-token';
+    final dio = Dio(BaseOptions(baseUrl: 'https://tenant.test'));
+    dio.httpClientAdapter = _CallbackAdapter((options) async {
+      return ResponseBody.fromString(
+        jsonEncode({'code': 'ACCESS_DENIED', 'error': 'insufficient_scope'}),
+        403,
+        headers: {
+          Headers.contentTypeHeader: ['application/json; charset=utf-8'],
+          'x-request-id': ['request-123'],
+          'www-authenticate': ['Bearer error="insufficient_scope"'],
+        },
+      );
+    });
+    var refreshCalls = 0;
+    final client = ApiClient(
+      dio: dio,
+      tokenStorage: tokens,
+      refreshTokens: (_) async {
+        refreshCalls++;
+        return (accessToken: 'new-token', refreshToken: 'new-refresh');
+      },
+      enableRetry: false,
+    );
+    addTearDown(client.close);
+
+    await expectLater(
+      client.getJson('/oauth/user'),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.statusCode, 'status', 403)
+            .having((error) => error.code, 'API code', 'ACCESS_DENIED')
+            .having((error) => error.responseInfo, 'response diagnostics', (
+              bearerAttached: true,
+              contentType: 'application/json',
+              requestId: 'request-123',
+              oauthError: 'insufficient_scope',
+            )),
+      ),
+    );
+    expect(refreshCalls, 0);
+    expect(tokens.accessToken, 'fixture-access-token');
+  });
+
   test(
     'PUT forwards query parameters, metadata headers, and bearer token',
     () async {
@@ -276,8 +322,8 @@ void main() {
     var calls = 0;
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
     dio.httpClientAdapter = _CallbackAdapter((options) async {
-      expect(options.path, '/api/v1/user/get');
-      expect(options.queryParameters, {'username': 'employee'});
+      expect(options.path, '/oauth/user');
+      expect(options.queryParameters, isEmpty);
       if (++calls < 3) {
         throw const HttpException('Peer disconnected from the HTTP stream');
       }
@@ -286,13 +332,7 @@ void main() {
     final client = ApiClient(dio: dio, tokenStorage: MemoryTokenStorage());
     addTearDown(client.close);
 
-    expect(
-      await client.getJson(
-        '/api/v1/user/get',
-        queryParameters: {'username': 'employee'},
-      ),
-      {'success': true},
-    );
+    expect(await client.getJson('/oauth/user'), {'success': true});
     expect(calls, 3);
   });
 
@@ -309,7 +349,7 @@ void main() {
       addTearDown(client.close);
 
       await expectLater(
-        client.getJson('/api/v1/user/get'),
+        client.getJson('/oauth/user'),
         throwsA(
           isA<ApiException>().having(
             (error) => error.type,

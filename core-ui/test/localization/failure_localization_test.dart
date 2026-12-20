@@ -75,6 +75,11 @@ void main() {
       );
       expect(failure.fieldError('date'), 'Pick a date');
       expect(
+        const HttpFailure(message: 'Your request collide with another request')
+            .localizedMessage(strings),
+        'Your request collide with another request',
+      );
+      expect(
         const ConflictFailure(message: 'Already submitted')
             .localizedMessage(strings),
         'Already submitted',

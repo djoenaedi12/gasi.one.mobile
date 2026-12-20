@@ -510,6 +510,7 @@ class _LoanChangeApplicationPageState extends State<LoanChangeApplicationPage> {
                                   extraAmount: _extraAmountController.text != "" ? double.parse(_extraAmountController.text) : null,
                                   period: _periodController.text != "" ? int.parse(_periodController.text) : null,
                                   effectiveDate: _effectiveDateController.text != "" ? DateProvider.convertStr2Date(_effectiveDateController.text, "yyyy-MM-dd") : null,
+                                  loanChangeReason: _valLoanChangeReason,
                                 ),
                               ),
                             );

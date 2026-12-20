@@ -10,7 +10,8 @@ import 'package:epeoplecare/view/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
+import 'package:gasione_core_ui/gasione_core_ui.dart';
 import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
 import 'package:gasione_plugin_business_context/gasione_plugin_business_context.dart';
 import 'package:http/http.dart' as http;
@@ -67,7 +68,7 @@ BusinessContext _snapshot() => BusinessContext(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late SharedPreferences preferences;
+  late SecurePreferences preferences;
   late AuthSession auth;
   late LegacyEpcModule module;
   var restarts = 0;
@@ -90,7 +91,7 @@ void main() {
       'refresh_token': 'refresh',
     });
     FlutterSecureStorage.setMockInitialValues({});
-    preferences = await SharedPreferences.getInstance();
+    preferences = await SecurePreferences.open();
     auth = AuthSession(
       directory: const AuthDirectoryConfiguration(
         baseUrl: 'https://directory.test',
@@ -145,6 +146,52 @@ void main() {
     expect(preferences.getString('access_token'), isNull);
     expect(preferences.getString('isLogin'), '0');
   });
+
+  testWidgets(
+    'legacy account switch and verification open shared auth dialogs',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: const [
+            AuthLocalizations.delegate,
+            AppLocalizations.delegate,
+          ],
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Column(
+                children: [
+                  TextButton(
+                    onPressed: () => Config.openAccounts!(context),
+                    child: const Text('Switch account'),
+                  ),
+                  TextButton(
+                    onPressed: () => Config.openVerificationSettings!(context),
+                    child: const Text('Verification settings'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Switch account'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthAccountsDialog), findsOneWidget);
+      expect(find.byType(AppDialog), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthAccountsDialog), findsNothing);
+
+      await tester.tap(find.text('Verification settings'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthVerificationSettingsDialog), findsOneWidget);
+      expect(find.byType(AppDialog), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthVerificationSettingsDialog), findsNothing);
+    },
+  );
 
   test('legacy 401 requests bridge recovery without clearing auth', () async {
     ApiProvider().responseHandler(http.Response('{}', 401));

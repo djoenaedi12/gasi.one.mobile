@@ -38,9 +38,15 @@ class HomePage extends StatefulWidget {
   State<StatefulWidget> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Future<String?>? imageName;
   AttendanceTransaction? attendanceTransaction;
+  AttendanceTransaction? _previousAttendanceTransaction;
+  DateTime? _attendanceDate;
+  int _attendanceLoadGeneration = 0;
+  final PageController _attendancePageController = PageController(keepPage: false);
+  int _attendanceSlide = 0;
+  bool _previousAttendanceLoading = false;
   final AttendanceTransactionRepository _attendanceTransactionRepository = Repository().getAttendanceTransactionRepository();
   final NotificationRepository _notificationRepository = Repository().getNotificationRepository();
   final SystemAnnouncementRepository _systemAnnouncementRepository = Repository().getSystemAnnouncementRepository();
@@ -57,6 +63,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _getLastAttendance();
     _getAnnouncement();
     _setImage();
@@ -64,6 +71,21 @@ class _HomePageState extends State<HomePage> {
     _initMenuModule();
     AlertProvider.showUpdateAvailableDialog();
     _getSystemAnnouncement();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _attendancePageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _attendanceDate != DateProvider.getCurrentDateMidnight()) {
+      _getLastAttendance();
+    }
   }
 
   _getSystemAnnouncement() {
@@ -81,14 +103,40 @@ class _HomePageState extends State<HomePage> {
     imageName = getImageFilePath();
   }
 
-  _getLastAttendance() {
-    if (Config.user!.employee == null) return;
-
-    _attendanceTransactionRepository.getLastByEmployee(Config.user!.employee!, DateProvider.getCurrentDateMidnight()).then((value) {
+  Future<void> _getLastAttendance() async {
+    final employee = Config.user?.employee;
+    if (!mounted || employee == null) return;
+    final date = DateProvider.getCurrentDateMidnight();
+    final generation = ++_attendanceLoadGeneration;
+    if (_previousAttendanceTransaction != null) {
+      setState(() {
+        _previousAttendanceLoading = true;
+      });
+    }
+    try {
+      final value = await _attendanceTransactionRepository.getLastByEmployee(employee, date);
+      if (!mounted || generation != _attendanceLoadGeneration) return;
       setState(() {
         attendanceTransaction = value;
+        _attendanceDate = date;
       });
-    });
+
+      if (Config.license?.modules.contains("attendance") != true) return;
+      final previous = await _attendanceTransactionRepository.getPrevByEmployee(employee, date);
+      if (!mounted || generation != _attendanceLoadGeneration) return;
+      setState(() {
+        _previousAttendanceTransaction = previous;
+        _previousAttendanceLoading = false;
+        if (previous == null) _attendanceSlide = 0;
+      });
+    } catch (_) {
+      if (!mounted || generation != _attendanceLoadGeneration) return;
+      setState(() {
+        _previousAttendanceTransaction = null;
+        _previousAttendanceLoading = false;
+        _attendanceSlide = 0;
+      });
+    }
   }
 
   _checkHasNotificationUnread() {
@@ -118,22 +166,30 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  _checkInOut() {
+  void _checkInOut({AttendanceTransaction? previousTransaction}) {
+    final transaction = previousTransaction ?? attendanceTransaction;
+    final today = DateProvider.getCurrentDateMidnight();
+    final transactionDate = DateTime.tryParse(transaction?.attendanceDate ?? "");
+    final isCurrentDate = previousTransaction == null &&
+        !(transaction?.attendanceStatus == AttendanceStatus.CHECK_IN &&
+            transactionDate != null && transactionDate.isBefore(today));
+    final date = isCurrentDate ? today : transactionDate;
+    if (date == null) return;
     showModalBottomSheet(
       isScrollControlled: true,
       context: context,
       builder: (BuildContext bc) {
         return  SingleChildScrollView(
           child: AttendanceCheckInOut(
-            attendanceTransaction: attendanceTransaction,
-            attendanceDate: attendanceTransaction != null && attendanceTransaction!.attendanceStatus == AttendanceStatus.CHECK_IN
-              ? DateProvider.convertStr2Date(attendanceTransaction!.attendanceDate, "yyyy-MM-dd")
-              : DateTime.now(),
-            isCurrentDate: true,
+            attendanceTransaction: transaction,
+            attendanceDate: date,
+            isCurrentDate: isCurrentDate,
           )
         );
       },
-    ).then((value) => _getLastAttendance());
+    ).then((value) {
+      if (mounted) _getLastAttendance();
+    });
   }
 
   _getAnnouncement() {
@@ -176,7 +232,7 @@ class _HomePageState extends State<HomePage> {
                   menu.url,
                   arguments: ScreenArgument(title, icon, attendanceTransaction),
                 ).then((val) {
-                  if(menu.url == "/module/attendance") {
+                  if(mounted && (menu.url == "/module/attendance" || menu.url == "/time-attendance/attendance")) {
                     _getLastAttendance();
                   }
                 });
@@ -655,12 +711,64 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildAttendance() {
+    final previous = _previousAttendanceTransaction;
+    if (previous == null) return _buildAttendanceCard();
+
+    return Column(
+      children: [
+        SizedBox(
+          height: 35 + MediaQuery.textScalerOf(context).scale(105),
+          child: PageView(
+            controller: _attendancePageController,
+            onPageChanged: (index) => setState(() => _attendanceSlide = index),
+            children: [
+              _buildAttendanceCard(showDate: true),
+              _buildAttendanceCard(previousTransaction: previous, showDate: true),
+            ],
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var index = 0; index < 2; index++)
+              Container(
+                width: _attendanceSlide == index ? 16.0 : 8.0,
+                height: 8.0,
+                margin: const EdgeInsets.symmetric(horizontal: 2.0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(50.0),
+                  color: _attendanceSlide == index ? Config.DEFAULT_COLOR : Colors.grey[300],
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8.0),
+      ],
+    );
+  }
+
+  Widget _buildAttendanceCard({
+    AttendanceTransaction? previousTransaction,
+    bool showDate = false,
+  }) {
     var mediaQuery = MediaQuery.of(context);
+    final transaction = previousTransaction ?? attendanceTransaction;
+    final date = previousTransaction == null
+        ? DateProvider.convertDate2Str(_attendanceDate ?? DateProvider.getCurrentDateMidnight(), "dd MMM yyyy")
+        : DateProvider.convertDateStrFormat(previousTransaction.attendanceDate, "yyyy-MM-dd", "dd MMM yyyy");
+    final content = buildAttendanceInOut(
+      isCheckOut: transaction?.attendanceStatus == AttendanceStatus.CHECK_IN,
+      dateLabel: showDate ? date : null,
+      onTap: previousTransaction != null && _previousAttendanceLoading
+          ? null
+          : () => _checkInOut(previousTransaction: previousTransaction),
+    );
     return Container(
-      margin: const EdgeInsets.only(
+      margin: EdgeInsets.only(
         left: 20.0,
         right: 20.0,
-        bottom: 10.0,
+        top: showDate ? 5.0 : 0.0,
+        bottom: showDate ? 6.0 : 10.0,
       ),
       padding: const EdgeInsets.all(10.0),
       width: mediaQuery.size.width,
@@ -681,14 +789,14 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      child: buildAttendanceInOut(
-        isCheckOut: attendanceTransaction != null && attendanceTransaction!.attendanceStatus == AttendanceStatus.CHECK_IN,
-      ),
+      child: showDate ? SingleChildScrollView(child: content) : content,
     );
   }
 
   Widget buildAttendanceInOut({
     bool isCheckOut = false,
+    String? dateLabel,
+    VoidCallback? onTap,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -700,6 +808,10 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (dateLabel != null) ...[
+                  Text(dateLabel, style: const TextStyle(color: Colors.grey)),
+                  const SizedBox(height: 4),
+                ],
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -718,22 +830,24 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 30),
-                Visibility(
-                  visible: isCheckOut,
-                  child: Text(
-                    "Have a good day".tr(),
-                    style: const TextStyle(
-                      color: Colors.grey,
+                if (dateLabel == null) ...[
+                  const SizedBox(height: 30),
+                  Visibility(
+                    visible: isCheckOut,
+                    child: Text(
+                      "Have a good day".tr(),
+                      style: const TextStyle(
+                        color: Colors.grey,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
         ),
         GestureDetector(
-          onTap: Config.license != null && Config.license!.modules.contains("attendance") ? _checkInOut : null,
+          onTap: Config.license != null && Config.license!.modules.contains("attendance") ? onTap : null,
           child: (isCheckOut ?
             Icon(
               Icons.logout_outlined,

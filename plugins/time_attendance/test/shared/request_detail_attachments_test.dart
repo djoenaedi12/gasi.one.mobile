@@ -66,4 +66,54 @@ void main() {
       }
     },
   );
+
+  testWidgets('details display attached files with the read-only label style', (
+    tester,
+  ) async {
+    Future<Result<List<int>>> download(RequestAttachment attachment) async =>
+        const FailureResult(NetworkFailure());
+    final fields = [
+      WorkFromHomeDetailFields(
+        request: WorkFromHomeModel.decode(workFromHomeJson()),
+        download: download,
+      ),
+      FlexHourDetailFields(
+        request: FlexHourModel.decode(flexHourJson()),
+        download: download,
+      ),
+      AttendanceCorrectionDetailFields(
+        request: AttendanceCorrectionModel.decode(correctionJson()),
+        download: download,
+      ),
+    ];
+    for (final details in fields) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          localizationsDelegates: const [
+            ...GlobalMaterialLocalizations.delegates,
+            AppLocalizations.delegate,
+            RequestLocalizations.delegate,
+            TimeAttendanceLocalizations.delegate,
+          ],
+          supportedLocales: TimeAttendanceLocalizations.supportedLocales,
+          home: Scaffold(body: SingleChildScrollView(child: details)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = tester.widget<AppText>(
+        find.widgetWithText(AppText, 'Attachments'),
+      );
+      expect(label.variant, AppTextVariant.bodySmall);
+      expect(label.tone, AppTextTone.muted);
+      expect(find.text('evidence.pdf'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('evidence.pdf')).dy -
+            tester.getBottomLeft(find.text('Attachments')).dy,
+        closeTo(AppSpacing.xs, 1),
+      );
+      expect(find.byType(ExpansionTile), findsNothing);
+      expect(find.byIcon(Icons.attach_file), findsNothing);
+    }
+  });
 }

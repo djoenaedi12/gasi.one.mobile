@@ -1,11 +1,11 @@
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 import '../../domain/account_group.dart';
 import '../../domain/account_key.dart';
 
 final class AccountGroupStore {
   AccountGroupStore(this.preferences);
-  final SharedPreferences preferences;
+  final SecurePreferences preferences;
   AccountGroup? read() {
     final members = preferences.getStringList('auth.group.members');
     if (members == null || members.isEmpty) return null;

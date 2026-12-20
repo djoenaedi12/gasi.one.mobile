@@ -8,6 +8,7 @@ import 'package:skeletonizer/skeletonizer.dart' show Bone;
 import '../../design_system/components/buttons/app_button.dart';
 import '../../design_system/components/dialogs/app_dialog.dart';
 import '../../design_system/components/feedback/app_skeleton.dart';
+import '../../design_system/components/surfaces/app_initial_avatar.dart';
 import '../../design_system/components/typography/app_text.dart';
 import '../../design_system/foundations/app_spacing.dart';
 import '../../design_system/patterns/app_error_view.dart';
@@ -15,7 +16,6 @@ import '../../localization/failure_localization.dart';
 import '../../localization/l10n/app_localizations.dart';
 import '../application/request_list_cubit.dart';
 import '../localization/request_localizations.dart';
-import 'request_components.dart';
 
 Future<void> showRequestWorkflowOwnersDialog(
   BuildContext context, {
@@ -94,7 +94,7 @@ class _OwnersDialog extends StatelessWidget {
           if (index < items.length) {
             final employee = items[index];
             return ListTile(
-              leading: RequestEmployeeAvatar(name: employee.name),
+              leading: AppInitialAvatar(name: employee.name),
               title: AppText(employee.name),
               subtitle: employee.number == null
                   ? null

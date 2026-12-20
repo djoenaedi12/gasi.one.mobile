@@ -40,4 +40,23 @@ void main() {
       ),
     );
   });
+
+  test('reports the business error before trying to parse failed data', () {
+    expect(
+      () => ApiResponse<int>.fromJson({
+        'success': false,
+        'message_detail': ['Your request collide with another request'],
+        'data': null,
+      }, (data) => data as int),
+      throwsA(
+        isA<ApiException>()
+            .having((error) => error.type, 'type', ApiExceptionType.badResponse)
+            .having(
+              (error) => error.message,
+              'message',
+              'Your request collide with another request',
+            ),
+      ),
+    );
+  });
 }

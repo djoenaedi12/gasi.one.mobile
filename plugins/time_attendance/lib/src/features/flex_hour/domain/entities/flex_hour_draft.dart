@@ -14,18 +14,20 @@ final class FlexHourDraft extends AttendanceRequestDraft {
     required super.attachments,
     required super.customValues,
     required super.customValueIds,
+    super.customFieldDefinitions,
+    super.customValueVersions,
     required super.executors,
     super.assignee,
     super.legacyAttachment,
     super.requestId,
     super.requestNumber,
     super.workflowId,
+    super.workflowReference,
     super.version,
     super.remark,
   });
 
-  FlexHourDraft.fromCommon(super.draft, {required this.shift})
-    : super.from();
+  FlexHourDraft.fromCommon(super.draft, {required this.shift}) : super.from();
 
   factory FlexHourDraft.fromRequest(FlexHour request) =>
       FlexHourDraft.fromCommon(

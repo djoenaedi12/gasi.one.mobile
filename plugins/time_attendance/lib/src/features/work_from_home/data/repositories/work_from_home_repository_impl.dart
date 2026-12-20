@@ -1,6 +1,5 @@
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 
-import '../../../../shared/requests/data/attendance_request_api_repository.dart';
 import '../../../../shared/requests/data/attendance_request_model.dart';
 import '../../domain/entities/work_from_home.dart';
 import '../../domain/entities/work_from_home_draft.dart';
@@ -9,7 +8,7 @@ import '../../domain/repositories/work_from_home_repository.dart';
 import '../models/work_from_home_model.dart';
 
 final class WorkFromHomeRepositoryImpl
-    extends AttendanceRequestApiRepository<WorkFromHome, WorkFromHomeDraft>
+    extends ApiWorkflowRequestRepository<WorkFromHome, WorkFromHomeDraft>
     implements WorkFromHomeRepository {
   WorkFromHomeRepositoryImpl(RequestApi api)
     : super(

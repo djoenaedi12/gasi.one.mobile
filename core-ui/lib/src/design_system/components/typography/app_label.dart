@@ -42,16 +42,16 @@ class AppLabel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        label,
+        Flexible(child: label),
         if (tooltip case final String message) ...[
           const SizedBox(width: AppSpacing.xs),
           Tooltip(
             message: message,
             triggerMode: TooltipTriggerMode.tap,
             child: Icon(
-              Icons.info_outline_rounded,
+              Icons.help_outline,
               size: 18,
-              color: colors.mutedForeground,
+              color: AppColors.tooltipIcon,
             ),
           ),
         ],

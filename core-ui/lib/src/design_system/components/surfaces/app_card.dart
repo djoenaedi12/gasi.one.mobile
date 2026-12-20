@@ -45,3 +45,28 @@ class AppCard extends StatelessWidget {
     );
   }
 }
+
+/// The same card surface for a lazily built sliver inside a scroll view.
+class AppSliverCard extends StatelessWidget {
+  const AppSliverCard({
+    required this.sliver,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    super.key,
+  });
+
+  final Widget sliver;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return DecoratedSliver(
+      decoration: BoxDecoration(
+        color: colors.card,
+        border: Border.all(color: colors.border),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      sliver: SliverPadding(padding: padding, sliver: sliver),
+    );
+  }
+}

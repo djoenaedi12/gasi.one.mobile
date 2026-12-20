@@ -1,6 +1,5 @@
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 
-import '../../../../shared/requests/data/attendance_request_api_repository.dart';
 import '../../domain/entities/flex_hour.dart';
 import '../../domain/entities/flex_hour_draft.dart';
 import '../../domain/entities/flex_hour_shift_filter.dart';
@@ -8,7 +7,7 @@ import '../../domain/repositories/flex_hour_repository.dart';
 import '../models/flex_hour_model.dart';
 
 final class FlexHourRepositoryImpl
-    extends AttendanceRequestApiRepository<FlexHour, FlexHourDraft>
+    extends ApiWorkflowRequestRepository<FlexHour, FlexHourDraft>
     implements FlexHourRepository {
   FlexHourRepositoryImpl(RequestApi api)
     : super(

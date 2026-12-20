@@ -217,7 +217,7 @@ void main() {
           cardBuilder: (_, item, _) => Text('Request $item'),
           skeletonBuilder: (_, _) => const SizedBox(height: 64),
           sortOptionsBuilder: (_, _) => const [
-            RequestSortOption(label: 'Newest first', sort: ['updateTime,DESC']),
+            AppSortOption(label: 'Newest first', sort: ['updateTime,DESC']),
           ],
         ),
       ),
@@ -581,7 +581,7 @@ void main() {
           cardBuilder: (_, item, _) => ListTile(title: Text('Request $item')),
           skeletonBuilder: (_, _) => const SizedBox(height: 64),
           sortOptionsBuilder: (_, _) => const [
-            RequestSortOption(label: 'Newest first', sort: ['id,DESC']),
+            AppSortOption(label: 'Newest first', sort: ['id,DESC']),
           ],
         ),
       ),
@@ -843,14 +843,8 @@ void main() {
             cardBuilder: (_, item, _) => Text('Request $item'),
             skeletonBuilder: (_, _) => const SizedBox(height: 64),
             sortOptionsBuilder: (_, _) => const [
-              RequestSortOption(
-                label: 'Newest first',
-                sort: ['updateTime,DESC'],
-              ),
-              RequestSortOption(
-                label: 'Oldest first',
-                sort: ['updateTime,ASC'],
-              ),
+              AppSortOption(label: 'Newest first', sort: ['updateTime,DESC']),
+              AppSortOption(label: 'Oldest first', sort: ['updateTime,ASC']),
             ],
             primaryActionBuilder: (_, mode) => mode == RequestMode.submission
                 ? const RequestWorkspaceAction(
@@ -1019,6 +1013,18 @@ void main() {
           ),
         ),
       );
+      expect(
+        find.ancestor(
+          of: find.widgetWithText(AppButton, 'Submit'),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Material &&
+                widget.shape is Border &&
+                (widget.shape as Border).top.width == 1,
+          ),
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(find.byType(TextFormField), 'keep this');
       await tester.tap(find.text('Submit'));
       await tester.tap(find.text('Submit'));
@@ -1037,53 +1043,9 @@ void main() {
     },
   );
   testWidgets(
-    'custom fields validate impossible dates and preserve enumeration wire value',
-    (tester) async {
-      final key = GlobalKey<FormState>();
-      final values = <int, String?>{};
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: Form(
-              key: key,
-              child: RequestCustomFieldsSection(
-                fields: const [
-                  CustomFieldDefinition(
-                    id: 1,
-                    name: 'Date',
-                    type: 'DATE',
-                    required: true,
-                    editable: true,
-                  ),
-                  CustomFieldDefinition(
-                    id: 2,
-                    name: 'Choice',
-                    type: 'ENUMERATION',
-                    required: true,
-                    editable: true,
-                    defaultValue: '3',
-                    options: [CustomFieldOption('3', 'First')],
-                  ),
-                ],
-                values: values,
-                onChanged: (id, value) => values[id] = value,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.enterText(find.byType(TextFormField), '2026-02-31');
-      expect(key.currentState!.validate(), false);
-      await tester.enterText(find.byType(TextFormField), '2026-02-28');
-      expect(key.currentState!.validate(), true);
-      key.currentState!.save();
-      expect(values, {1: '2026-02-28', 2: '3'});
-    },
-  );
-
-  testWidgets(
     'form preserves business guidance and quietly handles cancellation',
     (tester) async {
+      const message = 'Your request collide with another request';
       var cancel = false;
       await tester.pumpWidget(
         _app(
@@ -1093,22 +1055,29 @@ void main() {
             onSave: (_) async => FailureResult(
               cancel
                   ? const CancelledFailure()
-                  : const ValidationFailure(
-                      message: 'Attendance date is required',
-                    ),
+                  : const HttpFailure(message: message),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('Submit'));
-      await tester.pumpAndSettle();
-      expect(find.text('Attendance date is required'), findsOneWidget);
-      await tester.tap(find.widgetWithText(AppButton, 'OK'));
-      await tester.pumpAndSettle();
+      for (final action in ['Save draft', 'Submit']) {
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppResultContent),
+            matching: find.byType(AppDialogDivider),
+          ),
+          findsNothing,
+        );
+        await tester.tap(find.widgetWithText(AppButton, 'OK'));
+        await tester.pumpAndSettle();
+      }
       cancel = true;
       await tester.tap(find.text('Submit'));
       await tester.pumpAndSettle();
-      expect(find.text('Attendance date is required'), findsNothing);
+      expect(find.text(message), findsNothing);
       expect(find.text('The request was cancelled.'), findsNothing);
       expect(
         tester

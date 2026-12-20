@@ -101,6 +101,282 @@ abstract class TimeAttendanceLocalizations {
     Locale('id'),
   ];
 
+  /// No description provided for @attendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendance;
+
+  /// No description provided for @me.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get me;
+
+  /// No description provided for @myTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'My Team'**
+  String get myTeam;
+
+  /// No description provided for @attendanceTeamMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Team members'**
+  String get attendanceTeamMembers;
+
+  /// No description provided for @attendanceMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} members'**
+  String attendanceMembersCount(int count);
+
+  /// No description provided for @attendancePresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get attendancePresent;
+
+  /// No description provided for @attendanceEarlyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Out'**
+  String get attendanceEarlyOut;
+
+  /// No description provided for @attendanceNeedFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Need follow-up'**
+  String get attendanceNeedFollowUp;
+
+  /// No description provided for @attendanceViewAllMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'View all members'**
+  String get attendanceViewAllMembers;
+
+  /// No description provided for @attendanceSearchEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Search employee name'**
+  String get attendanceSearchEmployee;
+
+  /// No description provided for @attendanceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get attendanceAll;
+
+  /// No description provided for @attendanceNoTeamMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No team members'**
+  String get attendanceNoTeamMembers;
+
+  /// No description provided for @attendanceNoFollowUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No follow-up needed'**
+  String get attendanceNoFollowUp;
+
+  /// No description provided for @attendanceNoMatchingMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching employees'**
+  String get attendanceNoMatchingMembers;
+
+  /// No description provided for @attendanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get attendanceToday;
+
+  /// No description provided for @attendanceCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked in'**
+  String get attendanceCheckedIn;
+
+  /// No description provided for @attendanceNotCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in'**
+  String get attendanceNotCheckedIn;
+
+  /// No description provided for @attendanceCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out'**
+  String get attendanceCheckedOut;
+
+  /// No description provided for @attendanceLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance log'**
+  String get attendanceLog;
+
+  /// No description provided for @attendanceRecentLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent log'**
+  String get attendanceRecentLog;
+
+  /// No description provided for @attendanceListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get attendanceListView;
+
+  /// No description provided for @attendanceCalendarView.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar view'**
+  String get attendanceCalendarView;
+
+  /// No description provided for @attendanceViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get attendanceViewAll;
+
+  /// No description provided for @attendanceRequestCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Request correction'**
+  String get attendanceRequestCorrection;
+
+  /// No description provided for @attendanceWorkingDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{elapsed} of {total} working days'**
+  String attendanceWorkingDays(String elapsed, String total);
+
+  /// No description provided for @attendanceLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get attendanceLate;
+
+  /// No description provided for @attendancePresentNoRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Present / No record'**
+  String get attendancePresentNoRecord;
+
+  /// No description provided for @attendanceLateEarlyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Late / Early Out'**
+  String get attendanceLateEarlyOut;
+
+  /// No description provided for @attendanceIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete'**
+  String get attendanceIncomplete;
+
+  /// No description provided for @attendanceOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get attendanceOnTime;
+
+  /// No description provided for @attendanceMissedCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed check-in'**
+  String get attendanceMissedCheckIn;
+
+  /// No description provided for @attendanceMissedCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed check-out'**
+  String get attendanceMissedCheckOut;
+
+  /// No description provided for @attendanceRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get attendanceRecorded;
+
+  /// No description provided for @attendanceInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get attendanceInProgress;
+
+  /// No description provided for @attendanceNoRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'No record'**
+  String get attendanceNoRecord;
+
+  /// No description provided for @attendanceSelectPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select period'**
+  String get attendanceSelectPeriod;
+
+  /// No description provided for @attendancePreviousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get attendancePreviousYear;
+
+  /// No description provided for @attendanceNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get attendanceNextYear;
+
+  /// No description provided for @attendancePreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get attendancePreviousMonth;
+
+  /// No description provided for @attendanceNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get attendanceNextMonth;
+
+  /// No description provided for @attendanceInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'In: {checkIn}  Out: {checkOut}'**
+  String attendanceInOut(String checkIn, String checkOut);
+
+  /// No description provided for @attendancePublicHoliday.
+  ///
+  /// In en, this message translates to:
+  /// **'Public holiday'**
+  String get attendancePublicHoliday;
+
+  /// No description provided for @attendanceCollectiveLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Collective leave'**
+  String get attendanceCollectiveLeave;
+
+  /// No description provided for @attendanceDayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get attendanceDayOff;
+
+  /// No description provided for @attendanceNoShift.
+  ///
+  /// In en, this message translates to:
+  /// **'No shift scheduled'**
+  String get attendanceNoShift;
+
+  /// No description provided for @attendanceScheduleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift unavailable'**
+  String get attendanceScheduleUnavailable;
+
   /// No description provided for @workFromHome.
   ///
   /// In en, this message translates to:
@@ -232,18 +508,6 @@ abstract class TimeAttendanceLocalizations {
   /// In en, this message translates to:
   /// **'Choose shift'**
   String get chooseShift;
-
-  /// No description provided for @submissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Submissions'**
-  String get submissions;
-
-  /// No description provided for @approvals.
-  ///
-  /// In en, this message translates to:
-  /// **'Approvals'**
-  String get approvals;
 
   /// No description provided for @newRequest.
   ///
@@ -383,23 +647,11 @@ abstract class TimeAttendanceLocalizations {
   /// **'Period'**
   String get period;
 
-  /// No description provided for @allTime.
-  ///
-  /// In en, this message translates to:
-  /// **'All time'**
-  String get allTime;
-
   /// No description provided for @thisMonth.
   ///
   /// In en, this message translates to:
   /// **'This month'**
   String get thisMonth;
-
-  /// No description provided for @last30Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 30 days'**
-  String get last30Days;
 
   /// No description provided for @thisYear.
   ///
@@ -418,18 +670,6 @@ abstract class TimeAttendanceLocalizations {
   /// In en, this message translates to:
   /// **'Search remote-work requests'**
   String get searchRequests;
-
-  /// No description provided for @newestFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Newest first'**
-  String get newestFirst;
-
-  /// No description provided for @oldestFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Oldest first'**
-  String get oldestFirst;
 
   /// No description provided for @earliestWorkDate.
   ///
@@ -473,18 +713,6 @@ abstract class TimeAttendanceLocalizations {
   /// **'Edit Work From Remote'**
   String get editWorkFromHome;
 
-  /// No description provided for @pullBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Pull back'**
-  String get pullBack;
-
-  /// No description provided for @revoke.
-  ///
-  /// In en, this message translates to:
-  /// **'Request revocation'**
-  String get revoke;
-
   /// No description provided for @approve.
   ///
   /// In en, this message translates to:
@@ -497,131 +725,11 @@ abstract class TimeAttendanceLocalizations {
   /// **'Reject'**
   String get reject;
 
-  /// No description provided for @sendBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Send back'**
-  String get sendBack;
-
-  /// No description provided for @actionDialogBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get actionDialogBack;
-
-  /// No description provided for @actionDialogKeepIt.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep it'**
-  String get actionDialogKeepIt;
-
-  /// No description provided for @cancelRequestConfirmationMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This ends the request and can’t be undone. You’ll need to submit a new one.'**
-  String get cancelRequestConfirmationMessage;
-
-  /// No description provided for @rejectRequestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reject this request?'**
-  String get rejectRequestTitle;
-
-  /// No description provided for @rejectRequestMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell the applicant why. This is recorded on the request and can be read by HR.'**
-  String get rejectRequestMessage;
-
-  /// No description provided for @rejectRequestHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason for rejection'**
-  String get rejectRequestHint;
-
-  /// No description provided for @sendBackRequestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Send back for revision?'**
-  String get sendBackRequestTitle;
-
-  /// No description provided for @sendBackRequestMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'The request goes back to the applicant to fix and resubmit. It leaves your queue until then.'**
-  String get sendBackRequestMessage;
-
-  /// No description provided for @sendBackRequestHint.
-  ///
-  /// In en, this message translates to:
-  /// **'What needs to change?'**
-  String get sendBackRequestHint;
-
-  /// No description provided for @pullBackRequestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pull this request back?'**
-  String get pullBackRequestTitle;
-
-  /// No description provided for @pullBackRequestMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'It comes back to you so you can edit and submit again. Approvers stop seeing it.'**
-  String get pullBackRequestMessage;
-
-  /// No description provided for @revokeApprovalTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke this approval?'**
-  String get revokeApprovalTitle;
-
-  /// No description provided for @revokeApprovalMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Your approval is withdrawn and the request is closed as Cancelled. The applicant is told why, and the reason stays on the request for HR.'**
-  String get revokeApprovalMessage;
-
-  /// No description provided for @revokeApprovalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Why is it being revoked?'**
-  String get revokeApprovalHint;
-
-  /// No description provided for @confirmRevoke.
-  ///
-  /// In en, this message translates to:
-  /// **'Revoke'**
-  String get confirmRevoke;
-
   /// No description provided for @workflowHistory.
   ///
   /// In en, this message translates to:
   /// **'Workflow history'**
   String get workflowHistory;
-
-  /// No description provided for @requestDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Request details'**
-  String get requestDetails;
-
-  /// No description provided for @actionSucceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'Request updated successfully'**
-  String get actionSucceeded;
-
-  /// No description provided for @noSendBackTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'This request cannot be sent back to the applicant.'**
-  String get noSendBackTarget;
-
-  /// No description provided for @loadFormFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not prepare the request form'**
-  String get loadFormFailed;
 
   /// No description provided for @loadHistoryFailed.
   ///
@@ -629,35 +737,11 @@ abstract class TimeAttendanceLocalizations {
   /// **'Could not load workflow history'**
   String get loadHistoryFailed;
 
-  /// No description provided for @loadCustomFieldsFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load custom field labels'**
-  String get loadCustomFieldsFailed;
-
   /// No description provided for @attachments.
   ///
   /// In en, this message translates to:
   /// **'Attachments'**
   String get attachments;
-
-  /// No description provided for @requestedFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Requested for'**
-  String get requestedFor;
-
-  /// No description provided for @self.
-  ///
-  /// In en, this message translates to:
-  /// **'Self'**
-  String get self;
-
-  /// No description provided for @chooseAssignee.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose employee'**
-  String get chooseAssignee;
 
   /// No description provided for @dates.
   ///
@@ -700,36 +784,6 @@ abstract class TimeAttendanceLocalizations {
   /// In en, this message translates to:
   /// **'Floor or specific address, if needed'**
   String get locationDetailHint;
-
-  /// No description provided for @reasonAndAttachment.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason and attachment'**
-  String get reasonAndAttachment;
-
-  /// No description provided for @reason.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason'**
-  String get reason;
-
-  /// No description provided for @reasonHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a reason for this request'**
-  String get reasonHint;
-
-  /// No description provided for @additionalInformation.
-  ///
-  /// In en, this message translates to:
-  /// **'Additional information'**
-  String get additionalInformation;
-
-  /// No description provided for @approvalFlowAfterSubmit.
-  ///
-  /// In en, this message translates to:
-  /// **'The approval flow will appear after you submit.'**
-  String get approvalFlowAfterSubmit;
 }
 
 class _TimeAttendanceLocalizationsDelegate

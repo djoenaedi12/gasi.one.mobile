@@ -12,6 +12,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.icons = const {},
     this.label,
     this.requiredIndicator = false,
     this.helperText,
@@ -23,6 +24,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
 
   final T value;
   final Map<T, String> options;
+  final Map<T, IconData> icons;
   final ValueChanged<T>? onChanged;
   final String? label;
   final bool requiredIndicator;
@@ -57,6 +59,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 _Segment<T>(
                   value: option.key,
                   label: option.value,
+                  icon: icons[option.key],
                   selected: option.key == value,
                   enabled: canChange,
                   onChanged: onChanged,
@@ -92,6 +95,7 @@ class _Segment<T> extends StatelessWidget {
   const _Segment({
     required this.value,
     required this.label,
+    required this.icon,
     required this.selected,
     required this.enabled,
     required this.onChanged,
@@ -99,6 +103,7 @@ class _Segment<T> extends StatelessWidget {
 
   final T value;
   final String label;
+  final IconData? icon;
   final bool selected;
   final bool enabled;
   final ValueChanged<T>? onChanged;
@@ -107,7 +112,11 @@ class _Segment<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    return Semantics(
+    final foreground = selected
+        ? colors.primaryForeground
+        : colors.mutedForeground;
+    final segment = Semantics(
+      label: icon == null ? null : label,
       button: true,
       selected: selected,
       enabled: enabled,
@@ -118,24 +127,26 @@ class _Segment<T> extends StatelessWidget {
         child: InkWell(
           onTap: enabled && !selected ? () => onChanged!(value) : null,
           child: SizedBox(
-            width: 44,
+            width: icon == null ? 44 : 36,
             height: 34,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(
-                child: Text(
-                  label,
-                  style: AppTypography.of(context).labelMedium?.copyWith(
-                    color: selected
-                        ? colors.primaryForeground
-                        : colors.mutedForeground,
+            child: icon != null
+                ? Center(child: Icon(icon, size: 20, color: foreground))
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: AppTypography.of(context).labelMedium
+                            ?.copyWith(color: foreground),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
     );
+    return icon == null
+        ? segment
+        : Tooltip(message: label, excludeFromSemantics: true, child: segment);
   }
 }

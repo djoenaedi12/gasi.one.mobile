@@ -28,7 +28,6 @@ import 'package:epeoplecare/module/workflow/model/workflow_status.dart';
 import 'package:epeoplecare/module/workflow/repository/node_repository.dart';
 import 'package:epeoplecare/provider/alert_provider.dart';
 import 'package:epeoplecare/provider/date_provider.dart';
-import 'package:epeoplecare/repository/parameter_repository.dart';
 import 'package:epeoplecare/repository/repository.dart';
 import 'package:epeoplecare/validation/validation.dart';
 import 'package:epeoplecare/module/workflow/view/approval_history_page.dart';
@@ -69,9 +68,7 @@ class _LoanApplicationPageState extends State<LoanApplicationPage> {
   final NodeRepository _nodeRepository = Repository().getNodeRepository();
   bool _isExpand = true;
   bool loanInstallmentVisibility = true;
-  bool firstInstallmentVisibility = true;
   final LoanRequestInstallmentRepository _loanRequestInstallmentRepository = Repository().getLoanRequestInstallmentRepository();
-  final ParameterRepository _paramaterRepository = Repository().getParameterRepository();
   List<Media> _medias = [];
   final _assignmentController = TextEditingController();
   final _assigneeController = TextEditingController();
@@ -110,16 +107,6 @@ class _LoanApplicationPageState extends State<LoanApplicationPage> {
     _loanRequestInstallmentRepository.isVisible().then((value) {
       setState(() {
         loanInstallmentVisibility = value;
-      });
-    });
-
-    _paramaterRepository.getFirstInstallmentVisibility().then((value) {
-      if (value == null) return;
-
-      setState(() {
-        if (value.value == "0") {
-          firstInstallmentVisibility = false;
-        }
       });
     });
   }
@@ -482,13 +469,13 @@ class _LoanApplicationPageState extends State<LoanApplicationPage> {
                         firstDate: DateTime(1990),
                         lastDate: DateTime(2050),
                         controller: _firstInstallmentDateController,
-                        validator: firstInstallmentVisibility ? Validation.validateField : null,
+                        validator: loanInstallmentVisibility ? Validation.validateField : null,
                         onChanged: (value) {
                           if (value == null) return;
 
                           _firstInstallmentDateController.text = DateProvider.convertDate2Str(value, "yyyy-MM-dd");
                         },
-                        enabled: firstInstallmentVisibility
+                        enabled: loanInstallmentVisibility
                       ),
                     ),
                     Padding(

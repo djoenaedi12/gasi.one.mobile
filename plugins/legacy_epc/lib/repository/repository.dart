@@ -8,6 +8,8 @@ import 'package:epeoplecare/module/attendance/repository/flex_hour_repository.da
 import 'package:epeoplecare/module/attendance/repository/work_from_home_repository.dart';
 import 'package:epeoplecare/module/benefit/repository/benefit_balance_history_repository.dart';
 import 'package:epeoplecare/module/benefit/repository/benefit_balance_repository.dart';
+import 'package:epeoplecare/module/benefit/repository/benefit_enrollment_repository.dart';
+import 'package:epeoplecare/module/benefit/repository/benefit_period_repository.dart';
 import 'package:epeoplecare/module/benefit/repository/benefit_repository.dart';
 import 'package:epeoplecare/module/benefit/repository/benefit_transaction_repository.dart';
 import 'package:epeoplecare/module/businesstrip/repository/allowance_mapping_repository.dart';
@@ -295,6 +297,14 @@ class Repository {
 
   getBenefitBalanceHistoryRepository() {
     return BenefitBalanceHistoryRepository(_baseUrl, _accessToken, _refreshToken, _language);
+  }
+
+  getBenefitPeriodRepository() {
+    return BenefitPeriodRepository(_baseUrl, _accessToken, _refreshToken, _language);
+  }
+
+  getBenefitEnrollmentRepository() {
+    return BenefitEnrollmentRepository(_baseUrl, _accessToken, _refreshToken, _language);
   }
 
   // ================================== BTrip =========================================

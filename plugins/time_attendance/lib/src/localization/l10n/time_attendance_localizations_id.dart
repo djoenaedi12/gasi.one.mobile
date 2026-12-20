@@ -10,6 +10,150 @@ class TimeAttendanceLocalizationsId extends TimeAttendanceLocalizations {
   TimeAttendanceLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get attendance => 'Kehadiran';
+
+  @override
+  String get me => 'Saya';
+
+  @override
+  String get myTeam => 'Tim Saya';
+
+  @override
+  String get attendanceTeamMembers => 'Anggota tim';
+
+  @override
+  String attendanceMembersCount(int count) {
+    return '$count anggota';
+  }
+
+  @override
+  String get attendancePresent => 'Hadir';
+
+  @override
+  String get attendanceEarlyOut => 'Pulang awal';
+
+  @override
+  String get attendanceNeedFollowUp => 'Perlu ditindaklanjuti';
+
+  @override
+  String get attendanceViewAllMembers => 'Lihat semua anggota';
+
+  @override
+  String get attendanceSearchEmployee => 'Cari nama karyawan';
+
+  @override
+  String get attendanceAll => 'Semua';
+
+  @override
+  String get attendanceNoTeamMembers => 'Tidak ada anggota tim';
+
+  @override
+  String get attendanceNoFollowUp => 'Tidak ada tindak lanjut';
+
+  @override
+  String get attendanceNoMatchingMembers => 'Tidak ada karyawan yang sesuai';
+
+  @override
+  String get attendanceToday => 'Hari ini';
+
+  @override
+  String get attendanceCheckedIn => 'Sudah check-in';
+
+  @override
+  String get attendanceNotCheckedIn => 'Belum check-in';
+
+  @override
+  String get attendanceCheckedOut => 'Sudah check-out';
+
+  @override
+  String get attendanceLog => 'Riwayat kehadiran';
+
+  @override
+  String get attendanceRecentLog => 'Riwayat terbaru';
+
+  @override
+  String get attendanceListView => 'Tampilan daftar';
+
+  @override
+  String get attendanceCalendarView => 'Tampilan kalender';
+
+  @override
+  String get attendanceViewAll => 'Lihat semua';
+
+  @override
+  String get attendanceRequestCorrection => 'Ajukan koreksi';
+
+  @override
+  String attendanceWorkingDays(String elapsed, String total) {
+    return '$elapsed dari $total hari kerja';
+  }
+
+  @override
+  String get attendanceLate => 'Terlambat';
+
+  @override
+  String get attendancePresentNoRecord => 'Hadir / Tanpa catatan';
+
+  @override
+  String get attendanceLateEarlyOut => 'Terlambat / Pulang awal';
+
+  @override
+  String get attendanceIncomplete => 'Tidak lengkap';
+
+  @override
+  String get attendanceOnTime => 'Tepat waktu';
+
+  @override
+  String get attendanceMissedCheckIn => 'Tidak check-in';
+
+  @override
+  String get attendanceMissedCheckOut => 'Tidak check-out';
+
+  @override
+  String get attendanceRecorded => 'Tercatat';
+
+  @override
+  String get attendanceInProgress => 'Berlangsung';
+
+  @override
+  String get attendanceNoRecord => 'Belum ada catatan';
+
+  @override
+  String get attendanceSelectPeriod => 'Pilih periode';
+
+  @override
+  String get attendancePreviousYear => 'Tahun sebelumnya';
+
+  @override
+  String get attendanceNextYear => 'Tahun berikutnya';
+
+  @override
+  String get attendancePreviousMonth => 'Bulan sebelumnya';
+
+  @override
+  String get attendanceNextMonth => 'Bulan berikutnya';
+
+  @override
+  String attendanceInOut(String checkIn, String checkOut) {
+    return 'Masuk: $checkIn  Keluar: $checkOut';
+  }
+
+  @override
+  String get attendancePublicHoliday => 'Hari libur';
+
+  @override
+  String get attendanceCollectiveLeave => 'Cuti bersama';
+
+  @override
+  String get attendanceDayOff => 'Hari libur';
+
+  @override
+  String get attendanceNoShift => 'Belum ada jadwal shift';
+
+  @override
+  String get attendanceScheduleUnavailable => 'Jadwal shift tidak tersedia';
+
+  @override
   String get workFromHome => 'Kerja Jarak Jauh';
 
   @override
@@ -75,12 +219,6 @@ class TimeAttendanceLocalizationsId extends TimeAttendanceLocalizations {
 
   @override
   String get chooseShift => 'Pilih shift';
-
-  @override
-  String get submissions => 'Pengajuan';
-
-  @override
-  String get approvals => 'Persetujuan';
 
   @override
   String get newRequest => 'Pengajuan baru';
@@ -159,13 +297,7 @@ class TimeAttendanceLocalizationsId extends TimeAttendanceLocalizations {
   String get period => 'Periode';
 
   @override
-  String get allTime => 'Semua waktu';
-
-  @override
   String get thisMonth => 'Bulan ini';
-
-  @override
-  String get last30Days => '30 hari terakhir';
 
   @override
   String get thisYear => 'Tahun ini';
@@ -175,12 +307,6 @@ class TimeAttendanceLocalizationsId extends TimeAttendanceLocalizations {
 
   @override
   String get searchRequests => 'Cari pengajuan kerja jarak jauh';
-
-  @override
-  String get newestFirst => 'Terbaru';
-
-  @override
-  String get oldestFirst => 'Terlama';
 
   @override
   String get earliestWorkDate => 'Tanggal kerja terawal';
@@ -204,104 +330,19 @@ class TimeAttendanceLocalizationsId extends TimeAttendanceLocalizations {
   String get editWorkFromHome => 'Ubah Pengajuan Kerja Jarak Jauh';
 
   @override
-  String get pullBack => 'Tarik kembali';
-
-  @override
-  String get revoke => 'Ajukan pencabutan';
-
-  @override
   String get approve => 'Setujui';
 
   @override
   String get reject => 'Tolak';
 
   @override
-  String get sendBack => 'Kembalikan';
-
-  @override
-  String get actionDialogBack => 'Kembali';
-
-  @override
-  String get actionDialogKeepIt => 'Pertahankan';
-
-  @override
-  String get cancelRequestConfirmationMessage =>
-      'Pembatalan ini bersifat permanen. Anda perlu membuat pengajuan baru.';
-
-  @override
-  String get rejectRequestTitle => 'Tolak pengajuan ini?';
-
-  @override
-  String get rejectRequestMessage =>
-      'Beri tahu pemohon alasannya. Alasan dicatat di pengajuan dan dapat dibaca oleh HR.';
-
-  @override
-  String get rejectRequestHint => 'Alasan penolakan';
-
-  @override
-  String get sendBackRequestTitle => 'Kembalikan untuk diperbaiki?';
-
-  @override
-  String get sendBackRequestMessage =>
-      'Pengajuan dikembalikan ke pemohon untuk diperbaiki dan diajukan ulang. Pengajuan hilang dari antrean Anda sampai diajukan kembali.';
-
-  @override
-  String get sendBackRequestHint => 'Apa yang perlu diperbaiki?';
-
-  @override
-  String get pullBackRequestTitle => 'Tarik pengajuan ini?';
-
-  @override
-  String get pullBackRequestMessage =>
-      'Pengajuan kembali ke Anda agar bisa diedit dan diajukan ulang. Pemberi persetujuan tidak bisa melihatnya setelah ditarik.';
-
-  @override
-  String get revokeApprovalTitle => 'Cabut persetujuan ini?';
-
-  @override
-  String get revokeApprovalMessage =>
-      'Persetujuan Anda dicabut dan pengajuan ditutup dengan status Dibatalkan. Alasannya disampaikan kepada pemohon dan dicatat di pengajuan untuk HR.';
-
-  @override
-  String get revokeApprovalHint => 'Apa alasan pencabutannya?';
-
-  @override
-  String get confirmRevoke => 'Cabut';
-
-  @override
   String get workflowHistory => 'Riwayat workflow';
-
-  @override
-  String get requestDetails => 'Detail pengajuan';
-
-  @override
-  String get actionSucceeded => 'Pengajuan berhasil diperbarui';
-
-  @override
-  String get noSendBackTarget =>
-      'Pengajuan ini tidak dapat dikembalikan ke pemohon.';
-
-  @override
-  String get loadFormFailed => 'Form pengajuan tidak dapat disiapkan';
 
   @override
   String get loadHistoryFailed => 'Riwayat workflow tidak dapat dimuat';
 
   @override
-  String get loadCustomFieldsFailed =>
-      'Label kolom tambahan tidak dapat dimuat';
-
-  @override
   String get attachments => 'Lampiran';
-
-  @override
-  String get requestedFor => 'Pengajuan untuk';
-
-  @override
-  String get self => 'Diri sendiri';
-
-  @override
-  String get chooseAssignee => 'Pilih karyawan';
 
   @override
   String get dates => 'Periode';
@@ -323,20 +364,4 @@ class TimeAttendanceLocalizationsId extends TimeAttendanceLocalizations {
 
   @override
   String get locationDetailHint => 'Lantai atau alamat lengkap jika diperlukan';
-
-  @override
-  String get reasonAndAttachment => 'Alasan dan lampiran';
-
-  @override
-  String get reason => 'Alasan';
-
-  @override
-  String get reasonHint => 'Tulis alasan pengajuan';
-
-  @override
-  String get additionalInformation => 'Informasi tambahan';
-
-  @override
-  String get approvalFlowAfterSubmit =>
-      'Alur persetujuan akan tampil setelah pengajuan dikirim.';
 }

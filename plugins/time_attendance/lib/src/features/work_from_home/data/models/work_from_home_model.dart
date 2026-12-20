@@ -1,4 +1,6 @@
 import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart'
+    show WorkflowRequestModel;
 
 import '../../../../shared/requests/data/attendance_request_model.dart';
 import '../../domain/entities/work_from_home.dart';
@@ -15,7 +17,7 @@ abstract final class WorkFromHomeModel {
         duration: (json['duration'] as num?)?.toDouble() ?? 0,
         workingLocation: json['working_location'] == null
             ? null
-            : AttendanceRequestModel.reference(
+            : WorkflowRequestModel.reference(
                 Map<String, dynamic>.from(json['working_location'] as Map),
               ),
         location: json['location_str'] as String? ?? '',
@@ -24,7 +26,7 @@ abstract final class WorkFromHomeModel {
   static Map<String, Object?> encode(
     WorkFromHomeDraft draft,
     WorkflowAction action,
-  ) => _encodeDraft(draft, AttendanceRequestModel.statusFor(action));
+  ) => _encodeDraft(draft, WorkflowRequestModel.statusFor(action));
 
   static Map<String, Object?> encodeCancellation(WorkFromHome request) =>
       _encodeDraft(

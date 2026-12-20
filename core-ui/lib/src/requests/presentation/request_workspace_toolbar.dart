@@ -7,6 +7,7 @@ import '../../design_system/components/inputs/app_text_form_field.dart';
 import '../../design_system/foundations/app_colors.dart';
 import '../../design_system/foundations/app_spacing.dart';
 import '../../design_system/foundations/app_typography.dart';
+import '../../localization/l10n/app_localizations.dart';
 import '../localization/request_localizations.dart';
 import 'request_filters.dart';
 import 'request_workspace_widgets.dart';
@@ -93,7 +94,7 @@ class RequestWorkspaceToolbar extends StatelessWidget {
                 ? null
                 : AppIconButton.ghost(
                     icon: Icons.close,
-                    tooltip: strings.clearSearch,
+                    tooltip: AppLocalizations.of(context).clearSearch,
                     onPressed: busy ? null : onClearSearch,
                     size: 40,
                     iconSize: 18,

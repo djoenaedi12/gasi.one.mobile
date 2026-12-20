@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:gasione_core_starter/gasione_core_starter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../configuration/auth_directory_configuration.dart';
 import '../features/accounts/application/account_session_manager.dart';
@@ -34,7 +33,7 @@ final class AuthSession implements AuthProvider {
     ApiClient Function(TokenStorage, TokenRefresher)? createApi,
     required AuthDirectoryConfiguration directory,
     required AppRuntime runtime,
-    required SharedPreferences preferences,
+    required SecurePreferences preferences,
     required String Function() language,
     Future<String> Function()? logoDirectory,
   }) {
@@ -98,7 +97,7 @@ final class AuthSession implements AuthProvider {
   }
 
   // Installed storage and repositories. These instances live for one app shell.
-  late final SharedPreferences _preferences;
+  late final SecurePreferences _preferences;
   late final AccountHistoryStore _history;
   bool get hasLocalVerification => _verification.method != null;
   bool get shouldOfferVerification {

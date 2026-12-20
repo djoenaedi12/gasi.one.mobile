@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
+import '../../../../shared/attendance/presentation/attendance_time_formatters.dart';
 import '../../../../shared/attendance/domain/attendance_record_repository.dart';
 import '../../../../shared/attendance/presentation/attendance_record_cubit.dart';
-import 'attendance_correction_formatters.dart';
 
 class AttendanceCorrectionRecord extends StatefulWidget {
   const AttendanceCorrectionRecord({
@@ -77,8 +77,8 @@ class _AttendanceCorrectionRecordState
                 ),
                 AttendanceRecordReady(:final record) => _fields(
                   strings,
-                  formatCorrectionTime(record.checkIn, widget.date, strings),
-                  formatCorrectionTime(record.checkOut, widget.date, strings),
+                  formatAttendanceTime(record.checkIn, widget.date, strings),
+                  formatAttendanceTime(record.checkOut, widget.date, strings),
                 ),
                 AttendanceRecordFailed() => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,7 +104,7 @@ class _AttendanceCorrectionRecordState
     TimeAttendanceLocalizations strings,
     String checkIn,
     String checkOut,
-  ) => RequestSummaryFields(
+  ) => AppSummaryFields(
     fields: [
       (label: strings.checkIn, value: checkIn),
       (label: strings.checkOut, value: checkOut),

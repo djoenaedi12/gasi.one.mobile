@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 
 import '../../../company/domain/entities/company_history_entry.dart';
 import '../../../login/domain/saved_account.dart';
@@ -9,7 +9,7 @@ import '../../domain/account_key.dart';
 /// Metadata only. The installed account index remains compatible with EPC.
 final class AccountHistoryStore {
   AccountHistoryStore(this.preferences);
-  final SharedPreferences preferences;
+  final SecurePreferences preferences;
   static const _historyKey = 'auth.companyHistory.v1';
 
   List<SavedAccount> accounts(String company) => [

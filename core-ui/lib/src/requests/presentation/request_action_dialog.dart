@@ -36,6 +36,7 @@ Future<void> showRequestResult(
           : MaterialLocalizations.of(dialogContext).okButtonLabel,
       onPrimaryAction: () => Navigator.of(dialogContext).pop(),
       compact: isSuccess,
+      showDivider: false,
     ),
   );
 }
@@ -176,7 +177,7 @@ class _RequestActionDialogState extends State<_RequestActionDialog> {
                   validator: (value) =>
                       widget.remarkRequired &&
                           (value == null || value.trim().isEmpty)
-                      ? strings.requiredField
+                      ? AppLocalizations.of(context).requiredValue
                       : null,
                   keyboardType: TextInputType.multiline,
                   textCapitalization: TextCapitalization.sentences,

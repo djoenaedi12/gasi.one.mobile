@@ -1,51 +1,52 @@
 import 'package:epeoplecare/model/session.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
+import 'package:epeoplecare/provider/preferences_provider.dart';
 
 class SessionProvider {
 
-  Future<SharedPreferences> prefInstance = SharedPreferences.getInstance();
+  Future<SecurePreferences> prefInstance = PreferencesProvider.instance;
 
   Future<String> getUsername() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("username") ?? "";
   }
 
   Future<bool> setUsername(String username) async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.setString("username", username);
   }
 
   Future<String> getAccessToken() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("access_token") ?? "";
   }
 
   Future<bool> setAccessToken(String accessToken) async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.setString("access_token", accessToken);
   }
 
   Future<String> getRefreshToken() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("refresh_token") ?? "";
   }
 
   Future<bool> setRefreshToken(String refreshToken) async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.setString("refresh_token", refreshToken);
   }
 
   Future<bool> setSession(Session? session, String prefix) async {
     if(session != null) {
-      final SharedPreferences pref = await prefInstance;
-      session.toJson().forEach((key, value) async { 
+      final SecurePreferences pref = await prefInstance;
+      for (final MapEntry(:key, :value) in session.toJson().entries) {
         await pref.setString(prefix + key, value ?? "");
-      });
+      }
       await pref.setString("${prefix}isLogin", "1");
     }
 
     if(prefix != "") {
-      final SharedPreferences pref = await prefInstance;
+      final SecurePreferences pref = await prefInstance;
       List<String>? accounts = pref.getStringList("accounts");
       accounts ??= [];
       if(!accounts.contains(prefix)) {
@@ -58,13 +59,13 @@ class SessionProvider {
   }
 
   Future<bool> isLogin() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     String isLogin = pref.getString("isLogin") ?? "";
     return isLogin == "1" ? true : false;
   }
 
   Future<Session?> getSession(String prefix) async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
 
     if(!pref.containsKey("${prefix}access_token")) return null;
     
@@ -80,17 +81,17 @@ class SessionProvider {
   }
 
   Future<bool> destroySession(String prefix) async {
-    final SharedPreferences pref = await prefInstance;
-    pref.remove("${prefix}access_token");
-    pref.remove("${prefix}refresh_token");
-    pref.remove("${prefix}token_type");
-    pref.remove("${prefix}scope");
-    pref.remove("${prefix}jti");
-    pref.remove("${prefix}username");
-    pref.remove("${prefix}isLogin");
+    final SecurePreferences pref = await prefInstance;
+    await pref.remove("${prefix}access_token");
+    await pref.remove("${prefix}refresh_token");
+    await pref.remove("${prefix}token_type");
+    await pref.remove("${prefix}scope");
+    await pref.remove("${prefix}jti");
+    await pref.remove("${prefix}username");
+    await pref.remove("${prefix}isLogin");
 
     if(prefix != "") {
-      final SharedPreferences pref = await prefInstance;
+      final SecurePreferences pref = await prefInstance;
       List<String>? accounts = pref.getStringList("accounts");
       accounts ??= [];
       List<String>? accountsTmp = [];
@@ -105,7 +106,7 @@ class SessionProvider {
   }
 
   Future<String> getDeviceToken() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("device_token") ?? "";
   }
 }

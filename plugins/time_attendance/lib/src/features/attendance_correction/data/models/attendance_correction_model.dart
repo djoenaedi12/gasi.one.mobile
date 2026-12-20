@@ -1,4 +1,6 @@
 import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart'
+    show WorkflowRequestModel;
 
 import '../../../../shared/requests/data/attendance_request_model.dart';
 import '../../domain/entities/attendance_correction.dart';
@@ -17,7 +19,7 @@ abstract final class AttendanceCorrectionModel {
   static Map<String, Object?> encode(
     AttendanceCorrectionDraft draft,
     WorkflowAction action,
-  ) => _encodeDraft(draft, AttendanceRequestModel.statusFor(action));
+  ) => _encodeDraft(draft, WorkflowRequestModel.statusFor(action));
 
   static Map<String, Object?> encodeCancellation(
     AttendanceCorrection request,

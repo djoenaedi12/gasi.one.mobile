@@ -92,6 +92,31 @@ void main() {
     expect(find.textContaining('private'), findsNothing);
   });
 
+  testWidgets('startup shows forbidden guidance for an HTTP 403', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        StartupGate<String>(
+          initialize: () async => throw const ApiException(
+            ApiExceptionType.badResponse,
+            statusCode: 403,
+            message: 'private server response',
+          ),
+          builder: Text.new,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    final strings = AppLocalizations.of(
+      tester.element(find.byType(AppSplashPage)),
+    );
+    expect(find.text(strings.forbiddenError), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.textContaining('private server response'), findsNothing);
+  });
+
   testWidgets('rebuilding startup does not run preparation twice', (
     tester,
   ) async {

@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../accounts/data/storage/account_history_store.dart';
 import '../models/company_data.dart';
@@ -15,7 +14,7 @@ class CompanyLocalDataSource {
     Future<String> Function()? logoDirectory,
   }) : _logoDirectory = logoDirectory ?? _defaultLogoDirectory;
 
-  final SharedPreferences _preferences;
+  final SecurePreferences _preferences;
   final Future<String> Function() _logoDirectory;
 
   // COMPAT[INSTALLED-DATA]: these are the installed preference keys, shared with
@@ -139,8 +138,8 @@ class CompanyLocalDataSource {
       ensureActive();
       await _write('isClient', '1');
     } catch (error, stack) {
-      // SharedPreferences also has an in-memory cache: reset the flag if its
-      // final native write failed. A disposed operation cannot affect a new one.
+      // Reset the commit flag after a failed write. A disposed operation
+      // cannot affect a new one.
       ensureActive();
       await _write('isClient', '0');
       Error.throwWithStackTrace(error, stack);

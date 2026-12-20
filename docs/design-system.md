@@ -30,6 +30,9 @@ memakai `AppInputStyle`. Nilai token ada di [foundations](../core-ui/lib/src/des
 | Konfirmasi, hasil tindakan, atau modal | `AppConfirmDialog`, `AppResultContent`, `AppResultPage`, `AppResultDialog`, atau `AppResultSheet` |
 | Startup, akses perangkat, update wajib | `AppSplashPage`, `AppDeviceAccessDeniedPage`, dan `AppUpdateRequiredPage` |
 | Pemilihan data referensi | `AppPickerFormField` dan picker bertipe dari `PickerScope` |
+| Pilihan single/multiple dan sort | `showAppChoiceDialog`, `showAppSortDialog`, `AppSortOption` |
+| Section form dan nilai detail | `AppFormSection`, `AppDetailValue`, `AppSummaryFields`, `AppSummaryFieldRow` |
+| Lampiran dan custom field | `AttachmentsField`, `AttachmentsView`, `showAttachmentDialog`, `CustomFieldsSection` |
 
 Shell memasang `AppLoading.init()`. Saat membuka overlay dari aksi pengguna,
 tutup di `finally` supaya layar bisa dipakai lagi setelah operasi gagal.

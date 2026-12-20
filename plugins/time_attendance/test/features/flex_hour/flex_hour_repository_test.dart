@@ -5,7 +5,6 @@ import 'package:gasione_plugin_time_attendance/src/features/flex_hour/data/repos
 import 'package:gasione_plugin_time_attendance/src/features/flex_hour/domain/entities/flex_hour.dart';
 import 'package:gasione_plugin_time_attendance/src/features/flex_hour/domain/entities/flex_hour_draft.dart';
 import 'package:gasione_plugin_time_attendance/src/features/flex_hour/domain/entities/flex_hour_shift_filter.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/domain/attendance_employee_filter.dart';
 
 import '../../support/attendance_test_api.dart';
 import 'flex_hour_fixture.dart';
@@ -76,7 +75,7 @@ void main() {
         mode: RequestMode.approval,
         filters: {
           'approvalStatusFilter': ['PENDING'],
-          AttendanceEmployeeFilter.selectionKey: const [
+          RequestEmployeeFilter.selectionKey: const [
             RequestReference(id: 9, label: 'Employee 9'),
             RequestReference(id: 10, label: 'Employee 10'),
           ],
@@ -193,9 +192,12 @@ void main() {
       expect(client.calls.last.path, endsWith('$flexHourEndpoint/11'));
       expect(client.calls.last.values['workflow_status'], 'DRAFTED');
       expect(client.calls.last.values['version'], 4);
+      expect(client.calls.last.values['workflow'], flexHourJson()['workflow']);
+      expect(client.calls.last.values['medias'], flexHourJson()['medias']);
 
       expect(await repository.cancel(request), isA<Success<void>>());
       expect(client.calls.last.values['workflow_status'], 'CANCELLED');
+      expect(client.calls.last.values['workflow'], flexHourJson()['workflow']);
     },
   );
 
@@ -247,6 +249,7 @@ void main() {
         endsWith('$flexHourEndpoint/send-back/21'),
       );
 
+      response = flexHourJson();
       await repository.execute(
         const WorkflowCommand(
           action: WorkflowAction.reject,
@@ -256,6 +259,7 @@ void main() {
       );
       expect(client.calls.last.path, endsWith('$flexHourEndpoint/approval'));
       expect(client.calls.last.values['workflow_status'], 'REJECTED');
+      expect(client.calls.last.values['workflow'], flexHourJson()['workflow']);
     },
   );
 

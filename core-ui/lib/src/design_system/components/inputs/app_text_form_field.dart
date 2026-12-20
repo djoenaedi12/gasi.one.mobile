@@ -9,7 +9,8 @@ import 'app_input_style.dart';
 
 class AppTextFormField extends StatelessWidget {
   const AppTextFormField({
-    required this.controller,
+    this.controller,
+    this.initialValue,
     required this.label,
     this.hint,
     this.helperText,
@@ -32,6 +33,7 @@ class AppTextFormField extends StatelessWidget {
     this.errorText,
     this.autovalidateMode = AutovalidateMode.disabled,
     this.onChanged,
+    this.onSaved,
     this.onFieldSubmitted,
     this.prefixIcon,
     this.suffixIcon,
@@ -41,9 +43,10 @@ class AppTextFormField extends StatelessWidget {
     this.maxLines = 1,
     this.maxLength,
     super.key,
-  });
+  }) : assert(controller == null || initialValue == null);
 
-  final TextEditingController controller;
+  final TextEditingController? controller;
+  final String? initialValue;
   final String label;
   final String? hint;
   final String? helperText;
@@ -66,6 +69,7 @@ class AppTextFormField extends StatelessWidget {
   final String? errorText;
   final AutovalidateMode autovalidateMode;
   final ValueChanged<String>? onChanged;
+  final FormFieldSetter<String>? onSaved;
   final ValueChanged<String>? onFieldSubmitted;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
@@ -77,8 +81,10 @@ class AppTextFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final decoration = AppInputStyle.decoration(context);
     final field = TextFormField(
       controller: controller,
+      initialValue: initialValue,
       style: AppInputStyle.textStyle(context, enabled: enabled),
       cursorColor: context.appColors.ring,
       cursorErrorColor: context.appColors.destructiveText,
@@ -101,10 +107,36 @@ class AppTextFormField extends StatelessWidget {
       ),
       autovalidateMode: autovalidateMode,
       onChanged: onChanged,
+      onSaved: onSaved,
       onFieldSubmitted: onFieldSubmitted,
       minLines: obscureText ? 1 : minLines,
       maxLines: obscureText ? 1 : maxLines,
       maxLength: maxLength,
+      // Keep the native length limit without combining its intrinsic error
+      // with the custom validation error widget for an overlong saved value.
+      buildCounter: maxLength == null
+          ? null
+          : (
+              context, {
+              required currentLength,
+              required maxLength,
+              required isFocused,
+            }) {
+              final hasLimit = maxLength != null && maxLength > 0;
+              final remaining = hasLimit ? maxLength - currentLength : null;
+              return Text(
+                hasLimit ? '$currentLength/$maxLength' : '$currentLength',
+                style: remaining != null && remaining < 0
+                    ? decoration.errorStyle
+                    : decoration.counterStyle,
+                semanticsLabel: remaining == null
+                    ? null
+                    : MaterialLocalizations.of(context)
+                          .remainingTextFieldCharacterCount(
+                            remaining.clamp(0, maxLength!),
+                          ),
+              );
+            },
       decoration: InputDecoration(
         label: labelAbove || !labelVisible
             ? null
@@ -119,7 +151,7 @@ class AppTextFormField extends StatelessWidget {
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         prefixText: prefixText,
-      ).applyDefaults(AppInputStyle.decoration(context)),
+      ).applyDefaults(decoration),
     );
 
     if (!labelVisible) {

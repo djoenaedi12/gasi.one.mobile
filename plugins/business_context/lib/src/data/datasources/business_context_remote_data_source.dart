@@ -16,14 +16,11 @@ final class BusinessContextRemoteDataSource {
   final String Function() language;
   final String device;
 
-  Future<Map<String, dynamic>> findUser(String username) async {
+  Future<Map<String, dynamic>> currentUser() async {
     try {
-      return await _object(
-        '/api/v1/user/get',
-        queryParameters: {'username': username},
-      );
+      return await _object('/oauth/user');
     } on ApiException catch (error) {
-      _logFailure('GET /api/v1/user/get', error);
+      _logFailure('GET /oauth/user', error);
       rethrow;
     }
   }
@@ -98,11 +95,28 @@ final class BusinessContextRemoteDataSource {
     final status = error.statusCode;
     final transport = error.transportError;
     final cause = transport?.cause;
+    final response = error.responseInfo;
+    final code = error.code;
+    final diagnosticCode =
+        code != null && RegExp(r'^[a-zA-Z][a-zA-Z0-9_]{0,63}$').hasMatch(code)
+        ? code
+        : null;
     debugPrint(
-      '[business_context] $operation failed type=${error.type.name}'
-      '${status == null ? '' : ' http=$status'}'
-      '${transport == null ? '' : ' transport=${transport.type}'}'
-      '${cause == null ? '' : ' cause=$cause'}',
+      [
+        '[business_context] $operation failed',
+        'type=${error.type.name}',
+        if (status != null) 'http=$status',
+        if (transport != null) 'transport=${transport.type}',
+        if (cause != null) 'cause=$cause',
+        if (response != null) ...[
+          'bearer=${response.bearerAttached ? 'present' : 'missing'}',
+          if (response.contentType != null)
+            'responseType=${response.contentType}',
+          if (response.requestId != null) 'requestId=${response.requestId}',
+          if (response.oauthError != null) 'oauthError=${response.oauthError}',
+        ],
+        if (diagnosticCode != null) 'code=$diagnosticCode',
+      ].join(' '),
     );
   }
 
@@ -123,11 +137,8 @@ final class BusinessContextRemoteDataSource {
     return data;
   }
 
-  Future<Map<String, dynamic>> _object(
-    String path, {
-    Map<String, Object?>? queryParameters,
-  }) async =>
-      (await _nullableObject(path, queryParameters: queryParameters)) ??
+  Future<Map<String, dynamic>> _object(String path) async =>
+      (await _nullableObject(path)) ??
       (throw const ApiException(ApiExceptionType.invalidResponse));
 
   Future<Map<String, dynamic>?> _nullableObject(

@@ -3,8 +3,8 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
+import '../../../../shared/attendance/presentation/attendance_time_formatters.dart';
 import '../../../../shared/attendance/domain/attendance_record_repository.dart';
-import '../../../../shared/requests/presentation/attendance_request_form_page.dart';
 import '../../domain/entities/attendance_correction.dart';
 import '../../domain/entities/attendance_correction_draft.dart';
 import '../../domain/entities/attendance_correction_type.dart';
@@ -34,7 +34,7 @@ class AttendanceCorrectionFormPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    return AttendanceRequestFormPage<
+    return RequestFormPage<
       AttendanceCorrection,
       AttendanceCorrectionDraft,
       AttendanceCorrectionFormValues,
@@ -55,6 +55,16 @@ class AttendanceCorrectionFormPage extends StatelessWidget {
           : strings.editAttendanceCorrection,
       requestName: strings.attendanceCorrection,
       fieldsBuilder: _attendanceFields,
+      skeletonSections: [
+        (
+          title: strings.attendanceDetails,
+          fieldCount:
+              (request?.type ?? AttendanceCorrectionType.both) ==
+                  AttendanceCorrectionType.both
+              ? 4
+              : 3,
+        ),
+      ],
     );
   }
 
@@ -78,7 +88,7 @@ class AttendanceCorrectionFormPage extends StatelessWidget {
         checkIn != null &&
         checkOut != null &&
         !checkOut.isAfter(checkIn);
-    return RequestFormSection(
+    return AppFormSection(
       title: strings.attendanceDetails,
       children: [
         AppDateFormField(
@@ -125,7 +135,7 @@ class AttendanceCorrectionFormPage extends StatelessWidget {
             hint: strings.chooseDateRange,
             value: checkIn,
             icon: Icons.schedule_outlined,
-            labelOf: (value) => formatCorrectionTime(
+            labelOf: (value) => formatAttendanceTime(
               value,
               attendanceDate,
               strings,
@@ -158,7 +168,7 @@ class AttendanceCorrectionFormPage extends StatelessWidget {
             hint: strings.chooseDateRange,
             value: checkOut,
             icon: Icons.schedule_outlined,
-            labelOf: (value) => formatCorrectionTime(
+            labelOf: (value) => formatAttendanceTime(
               value,
               attendanceDate,
               strings,
@@ -195,7 +205,7 @@ class AttendanceCorrectionFormPage extends StatelessWidget {
     AttendanceCorrectionType selected,
     TimeAttendanceLocalizations strings,
   ) async {
-    final result = await showRequestChoiceDialog(
+    final result = await showAppChoiceDialog(
       context,
       title: strings.correctionType,
       selected: {selected},

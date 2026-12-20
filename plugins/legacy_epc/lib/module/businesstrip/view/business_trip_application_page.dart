@@ -240,6 +240,7 @@ class _BusinessTripApplicationPageState extends State<BusinessTripApplicationPag
 
       if(widget.businessTripRequest != null) {
         _businessTripRequestRepository.update(id: widget.businessTripRequest!.id!, entity: businessTripRequest).then((value) {
+          EasyLoading.dismiss();
           Navigator.push(
             context,
             MaterialPageRoute(

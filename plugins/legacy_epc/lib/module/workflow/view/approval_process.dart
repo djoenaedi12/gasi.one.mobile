@@ -213,11 +213,13 @@ class _ApprovalProcessState extends State<ApprovalProcess> {
                 text: "Process".tr(),
                 onPressed: () async {
                   if(form.currentState!.validate()) {
-                    WorkflowDetail? workflowDetail = await _workflowDetailRepository.findById(id: _workflowDetail);
                     Map<String, dynamic> result = HashMap();
                     result.putIfAbsent("workflowStatus", () => _status);
                     result.putIfAbsent("remark", () => _remarkController.text);
-                    result.putIfAbsent("workflowDetail", () => workflowDetail);
+                    if(_workflowDetail != null) {
+                      WorkflowDetail? workflowDetail = await _workflowDetailRepository.findById(id: _workflowDetail);
+                      result.putIfAbsent("workflowDetail", () => workflowDetail);
+                    }
                     Navigator.of(context).pop(result);
                   }
                 }

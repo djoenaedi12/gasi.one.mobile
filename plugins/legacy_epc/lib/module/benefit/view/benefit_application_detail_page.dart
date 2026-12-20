@@ -1,11 +1,15 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:epeoplecare/config.dart';
+import 'package:epeoplecare/model/custom_value.dart';
 import 'package:epeoplecare/model/dropdown.dart';
 import 'package:epeoplecare/model/employee/employee.dart';
 import 'package:epeoplecare/model/employee/employee_dependent.dart';
 import 'package:epeoplecare/module/benefit/model/benefit.dart';
+import 'package:epeoplecare/module/benefit/model/benefit_transaction.dart';
 import 'package:epeoplecare/module/benefit/repository/benefit_repository.dart';
 import 'package:epeoplecare/module/benefit/repository/benefit_transaction_repository.dart';
 import 'package:epeoplecare/module/customfield/model/custom_field.dart';
@@ -20,16 +24,18 @@ import 'package:epeoplecare/provider/number_provider.dart';
 import 'package:epeoplecare/repository/repository.dart';
 import 'package:epeoplecare/validation/validation.dart';
 import 'package:epeoplecare/view/shared/input_form.dart';
+import 'package:epeoplecare/view/shared/multiple_attachment_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 
 class BenefitApplicationDetailPage extends StatefulWidget {
 
   final BenefitTransactionDetail? benefitTransactionDetail;
+  final BenefitTransaction? benefitTransaction;
   final EmployeeDependent? employeeDependent;
   final List<BenefitTransactionDetail> benefitTransactionDetails;
   final Employee? employee;
-  const BenefitApplicationDetailPage({Key? key, this.benefitTransactionDetail, this.employeeDependent, this.benefitTransactionDetails = const [], this.employee}): super(key: key);
+  const BenefitApplicationDetailPage({Key? key, this.benefitTransactionDetail, this.benefitTransaction, this.employeeDependent, this.benefitTransactionDetails = const [], this.employee}): super(key: key);
 
   @override
   State<StatefulWidget> createState() => _BenefitApplicationDetailPageState();
@@ -50,6 +56,8 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
   final BenefitTransactionRepository _benefitRequestRepository = Repository().getBenefitTransactionRepository();
   final _balanceController = TextEditingController();
   bool calcApprovedAmount = false;
+  final List<Media> _medias = [];
+  List<Map<String, dynamic>> _attachmentRequirements = [];
 
   @override
   void initState() {
@@ -57,6 +65,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
     _balanceController.text = "0.00";
     _approvedAmountController.text = "0.00";
     if(widget.benefitTransactionDetail != null) {
+      _medias.addAll(widget.benefitTransactionDetail!.medias);
       _incidentDateController.text = DateProvider.convertDateStrFormat(widget.benefitTransactionDetail!.incidentDate, "yyyy-MM-dd", "yyyy-MM-dd");
       _requestedAmountController.text = widget.benefitTransactionDetail!.requestedAmount.toString();
       _approvedAmountController.text = NumberProvider.decimalFormatDouble(widget.benefitTransactionDetail!.approvedAmount);
@@ -90,6 +99,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
           if (widget.benefitTransactionDetail != null &&
               widget.benefitTransactionDetail!.benefit!.id == value[i].id) {
             _valBenefit = dropdown.value;
+            _setAttachmentRequirements();
           }
 
           benefits.add(dropdown);
@@ -97,6 +107,54 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
       });
       getBalance();
     });
+  }
+
+  void _setAttachmentRequirements() {
+    _attachmentRequirements = [];
+    if(_valBenefit?.config == null || _valBenefit!.config!.isEmpty) return;
+
+    try {
+      Map<String, dynamic> config = json.decode(_valBenefit!.config!);
+      dynamic requirements = config["attachmentRequirements"];
+      if(requirements is! List) return;
+
+      _attachmentRequirements = requirements.whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .where((item) => (item["document"]?.toString() ?? "").isNotEmpty)
+          .toList();
+    } catch (e) {
+      _attachmentRequirements = [];
+    }
+  }
+
+  String? _getMediaDocumentType(Media media) {
+    if(media.property == null || media.property!.isEmpty) return null;
+
+    try {
+      Map<String, dynamic> property = json.decode(media.property!);
+      return property["documentType"] ?? property["attachmentDocument"];
+    } catch (e) {
+      return null;
+    }
+  }
+
+  bool _validateAttachmentRequirements() {
+    List<String> uploadedDocumentTypes = _medias.map(_getMediaDocumentType)
+        .whereType<String>()
+        .map((item) => item.trim().toLowerCase())
+        .toList();
+    List<String> missingDocuments = _attachmentRequirements
+        .where((item) => item["mandatory"] == true)
+        .map((item) => item["document"].toString())
+        .where((document) => !uploadedDocumentTypes.contains(document.trim().toLowerCase()))
+        .toList();
+
+    if(missingDocuments.isEmpty) return true;
+
+    AlertProvider.showAlertDialog(
+      message: "${missingDocuments.join(", ")}: ${"This field is required".tr()}",
+    );
+    return false;
   }
 
   _calculateApprovedAmount() async {
@@ -109,7 +167,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
       }
 
       EasyLoading.show(status: "Please Wait".tr()).then((value) async {
-        double approvedAmount = await _benefitRequestRepository.getApprovedAmount(_valBenefit!, double.parse(_requestedAmountController.text), widget.employeeDependent, widget.employee, prevBenefit, prevAmount, widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.benefitTransaction : null);
+        double approvedAmount = await _benefitRequestRepository.getApprovedAmount(_valBenefit!, double.parse(_requestedAmountController.text), widget.employeeDependent, widget.employee, prevBenefit, prevAmount, widget.benefitTransaction);
         _approvedAmountController.text = NumberProvider.decimalFormatDouble(approvedAmount);
         EasyLoading.dismiss();
       });
@@ -118,7 +176,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
 
   getBalance() {
     if (_valBenefit != null && _valBenefit!.nonBalance == false) {
-      _benefitRequestRepository.getBalance(_valBenefit!, DateProvider.getCurrentDate(), widget.employee!, widget.benefitTransactionDetail?.benefitTransaction).then((value) async {
+      _benefitRequestRepository.getBalance(_valBenefit!, DateProvider.getCurrentDate(), widget.employee!, widget.benefitTransaction).then((value) async {
         _balanceController.text = NumberProvider.decimalFormatDouble(value);
       });
     }
@@ -225,6 +283,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
                     onChanged: (val) {
                       setState(() {
                         _valBenefit = val as Benefit?;
+                        _setAttachmentRequirements();
                         _calculateApprovedAmount();
                         getBalance();
                       });
@@ -299,12 +358,17 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
                   editMode: widget.benefitTransactionDetail != null ? true : false,
                 ),
               ),
+              MultipleAttachmentPage(
+                medias: _medias,
+                editable: true,
+                requirementsConfig: _valBenefit?.config,
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
                 child: InputForm().renderButton(
                   text: (widget.benefitTransactionDetail != null ? "Update" : "Add").tr(),
                   onPressed: () async {
-                    if (form.currentState!.validate()) {
+                    if (form.currentState!.validate() && _validateAttachmentRequirements()) {
                       if(calcApprovedAmount) {
                           calcApprovedAmount = false;
                           await _calculateApprovedAmount();                          
@@ -326,7 +390,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
                             widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.updateTime : null,
                             widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.version : null,
                             _customValues,
-                            widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.medias : null,
+                            _medias,
                             widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.benefitTransaction : null,
                             _valBenefit,
                             DateProvider.convertDateStrFormat(_incidentDateController.text, "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss"),
@@ -346,7 +410,7 @@ class _BenefitApplicationDetailPageState extends State<BenefitApplicationDetailP
                           widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.updateTime : null,
                           widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.version : null,
                           _customValues,
-                          widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.medias : null,
+                          _medias,
                           widget.benefitTransactionDetail != null ? widget.benefitTransactionDetail!.benefitTransaction : null,
                           _valBenefit,
                           DateProvider.convertDateStrFormat(_incidentDateController.text, "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss"),

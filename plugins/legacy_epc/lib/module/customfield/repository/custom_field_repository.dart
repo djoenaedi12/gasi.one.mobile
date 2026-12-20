@@ -15,6 +15,7 @@ class CustomFieldRepository extends BaseRepository<CustomField> {
     Map<String, dynamic> parameters = HashMap();
     List<Sort> sorts = [];
     parameters['type'] = type;
+    parameters['visible'] = true;
     sorts.add(Sort("position", SortDirection.ASC));
     return list(parameters: parameters, sorts: sorts);
   }

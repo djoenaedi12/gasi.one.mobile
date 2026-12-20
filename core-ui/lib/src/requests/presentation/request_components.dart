@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:intl/intl.dart';
 
 import '../../design_system/components/buttons/app_button.dart';
 import '../../design_system/components/feedback/app_loading.dart';
-import '../../design_system/components/surfaces/app_initial_avatar.dart';
+import '../../design_system/components/surfaces/app_badge.dart';
+import '../../design_system/components/surfaces/app_form_section.dart';
+import '../../design_system/components/typography/app_text.dart';
 import '../../design_system/foundations/app_colors.dart';
 import '../../design_system/foundations/app_semantic_colors.dart';
 import '../../design_system/foundations/app_spacing.dart';
-import '../../design_system/foundations/app_typography.dart';
 import '../../localization/l10n/app_localizations.dart';
 import '../localization/request_localizations.dart';
 import 'request_action_dialog.dart';
@@ -18,6 +20,7 @@ AppBar buildRequestAppBar(
   required String title,
   Widget? leading,
   List<Widget>? actions,
+  bool showDivider = false,
 }) => AppBar(
   backgroundColor: context.appColors.card,
   foregroundColor: context.appColors.foreground,
@@ -27,20 +30,16 @@ AppBar buildRequestAppBar(
   title: Text(title),
   leading: leading,
   actions: actions,
-);
-
-Future<T?> showRequestModal<T>(
-  BuildContext context, {
-  required WidgetBuilder builder,
-}) => showModalBottomSheet<T>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  builder: (context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: SingleChildScrollView(child: builder(context)),
-  ),
+  bottom: showDivider
+      ? PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            thickness: 1,
+            color: context.appColors.border,
+          ),
+        )
+      : null,
 );
 
 class RequestStatusBadge extends StatelessWidget {
@@ -69,32 +68,12 @@ class RequestStatusBadge extends StatelessWidget {
       ),
       _ => (semanticColors.warningContainer, semanticColors.onWarningContainer),
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-        child: Text(
-          label ?? RequestLocalizations.of(context).status(status.wireValue),
-          style: AppTypography.of(context).labelMedium
-              ?.copyWith(color: foreground),
-        ),
-      ),
+    return AppBadge(
+      label: label ?? RequestLocalizations.of(context).status(status.wireValue),
+      backgroundColor: background,
+      foregroundColor: foreground,
     );
   }
-}
-
-class RequestEmployeeAvatar extends StatelessWidget {
-  const RequestEmployeeAvatar({super.key, required this.name, this.size = 40});
-
-  final String name;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) =>
-      AppInitialAvatar(name: name, size: size);
 }
 
 class RequestEmployeeHeader extends StatelessWidget {
@@ -130,31 +109,54 @@ class RequestMetadataView extends StatelessWidget {
   );
 }
 
-class RequestApprovalProgress extends StatelessWidget {
-  const RequestApprovalProgress({super.key, required this.history});
+class RequestApprovalHistory extends StatelessWidget {
+  const RequestApprovalHistory({super.key, required this.history});
   final List<WorkflowHistoryEntry> history;
+
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (final entry in history)
-        ListTile(
-          leading: const Icon(Icons.check_circle_outline),
-          title: Text(
-            RequestLocalizations.of(context)
-                .status(entry.status?.wireValue ?? 'PENDING'),
+  Widget build(BuildContext context) {
+    final strings = RequestLocalizations.of(context);
+    final entries = workflowActualHistory(history);
+    final dateFormat = DateFormat(
+      'd MMM y HH:mm',
+      strings.locale.toLanguageTag(),
+    );
+    return AppFormSection(
+      title: strings.approvalHistory,
+      collapsible: true,
+      children: [
+        if (entries.isEmpty)
+          AppText(strings.noApprovalHistory, tone: AppTextTone.muted),
+        for (final entry in entries)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xxs,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.sm,
+                children: [
+                  Expanded(
+                    child: AppText(
+                      entry.executor?.name ?? entry.nodeName ?? '—',
+                      variant: AppTextVariant.label,
+                    ),
+                  ),
+                  RequestStatusBadge(status: entry.status!),
+                ],
+              ),
+              AppText(
+                dateFormat.format(entry.executedAt!.toLocal()),
+                variant: AppTextVariant.bodySmall,
+                tone: AppTextTone.muted,
+              ),
+              if (entry.remark case final remark? when remark.trim().isNotEmpty)
+                AppText(remark, tone: AppTextTone.muted),
+            ],
           ),
-          subtitle: Text(
-            [
-              if (entry.executor != null) entry.executor!.name,
-              if (entry.executedAt case final executedAt?)
-                MaterialLocalizations.of(context)
-                    .formatMediumDate(executedAt.toLocal()),
-              if (entry.remark?.isNotEmpty == true) entry.remark!,
-            ].join('\n'),
-          ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class RequestDetailScaffold extends StatelessWidget {
@@ -164,14 +166,14 @@ class RequestDetailScaffold extends StatelessWidget {
     required this.sections,
     this.metadata,
     this.employee,
-    this.history = const [],
+    this.history,
     this.actions = const [],
   });
   final String title;
   final RequestMetadata? metadata;
   final EmployeeIdentity? employee;
   final List<Widget> sections;
-  final List<WorkflowHistoryEntry> history;
+  final List<WorkflowHistoryEntry>? history;
   final List<Widget> actions;
   @override
   Widget build(BuildContext context) {
@@ -179,10 +181,10 @@ class RequestDetailScaffold extends StatelessWidget {
       if (employee != null) RequestEmployeeHeader(employee: employee!),
       if (metadata != null) RequestMetadataView(metadata: metadata!),
       ...sections,
-      if (history.isNotEmpty) RequestApprovalProgress(history: history),
+      if (history case final entries?) RequestApprovalHistory(history: entries),
     ];
     return Scaffold(
-      appBar: buildRequestAppBar(context, title: title),
+      appBar: buildRequestAppBar(context, title: title, showDivider: true),
       body: ListView.separated(
         padding: const EdgeInsets.symmetric(
           vertical: AppSpacing.sm,
@@ -305,7 +307,11 @@ class _RequestFormScaffoldState extends State<RequestFormScaffold> {
       canPop: !_busy && !widget.hasUnsavedChanges,
       onPopInvokedWithResult: _handlePop,
       child: Scaffold(
-        appBar: buildRequestAppBar(context, title: widget.title),
+        appBar: buildRequestAppBar(
+          context,
+          title: widget.title,
+          showDivider: true,
+        ),
         body: Form(
           key: _form,
           child: ListView(
@@ -338,6 +344,7 @@ class _RequestActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.appColors.card,
+    shape: Border(top: BorderSide(color: context.appColors.border)),
     child: SafeArea(
       top: false,
       minimum: const EdgeInsets.symmetric(

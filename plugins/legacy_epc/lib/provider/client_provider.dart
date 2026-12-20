@@ -1,36 +1,37 @@
+import 'package:gasione_core_starter/gasione_core_starter.dart';
+import 'package:epeoplecare/provider/preferences_provider.dart';
 import 'package:epeoplecare/model/base_model.dart';
 import 'package:epeoplecare/model/client.dart';
 import 'package:epeoplecare/provider/encoder_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ClientProvider {
-  Future<SharedPreferences> prefInstance = SharedPreferences.getInstance();
+  Future<SecurePreferences> prefInstance = PreferencesProvider.instance;
 
   Future<String> getUrl() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("url") ?? "";
   }
 
   Future<String> getClientId() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("client_id") ?? "";
   }
 
   Future<String> getClientSecret() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     return pref.getString("client_secret") ?? "";
   }
 
   Future<bool> isClient() async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
     String isLogin = pref.getString("isClient") ?? "";
     return isLogin == "1" ? true : false;
   }
 
   Future<bool> setClient(Client? client, String prefix) async {
     if(client != null) {
-      final SharedPreferences pref = await prefInstance;
-      client.toJson().forEach((key, value) async { 
+      final SecurePreferences pref = await prefInstance;
+      for (final MapEntry(:key, :value) in client.toJson().entries) {
         if(key == "id" || key == "version") {
           await pref.setInt(prefix + key, value ?? 0);
         } else if(key == "custom_values" || key == "medias") {
@@ -39,7 +40,7 @@ class ClientProvider {
           await pref.setString(prefix + key, value ?? "");
         }
         
-      });
+      }
       await pref.setString("${prefix}isClient", "1");
     }
 
@@ -47,7 +48,7 @@ class ClientProvider {
   }
 
   Future<Client?> getClient(String prefix) async {
-    final SharedPreferences pref = await prefInstance;
+    final SecurePreferences pref = await prefInstance;
 
     if(!pref.containsKey("${prefix}code")) return null;
     
@@ -70,20 +71,20 @@ class ClientProvider {
   }
 
   Future<bool> destroyClient() async {
-    final SharedPreferences pref = await prefInstance;
-    pref.remove("id");
-    pref.remove("creator");
-    pref.remove("creation_time");
-    pref.remove("updater");
-    pref.remove("update_time");
-    pref.remove("version");
-    pref.remove("code");
-    pref.remove("name");
-    pref.remove("url");
-    pref.remove("image");
-    pref.remove("client_id");
-    pref.remove("client_secret");
-    pref.remove("isClient");
+    final SecurePreferences pref = await prefInstance;
+    await pref.remove("id");
+    await pref.remove("creator");
+    await pref.remove("creation_time");
+    await pref.remove("updater");
+    await pref.remove("update_time");
+    await pref.remove("version");
+    await pref.remove("code");
+    await pref.remove("name");
+    await pref.remove("url");
+    await pref.remove("image");
+    await pref.remove("client_id");
+    await pref.remove("client_secret");
+    await pref.remove("isClient");
     return true;
   }
 

@@ -16,9 +16,16 @@ final class BusinessContextRepositoryImpl implements BusinessContextRepository {
   final InstalledBusinessContextStorage _storage;
 
   @override
-  Future<BusinessUser> findUser(String username) async {
+  Future<BusinessUser> currentUser({required String expectedUsername}) async {
     try {
-      return BusinessContextMapper.user(await _remote.findUser(username));
+      final user = BusinessContextMapper.user(await _remote.currentUser());
+      if (user.username != expectedUsername) {
+        throw const ApiException(
+          ApiExceptionType.invalidResponse,
+          message: 'Current user does not match the active session.',
+        );
+      }
+      return user;
     } on FormatException {
       throw const ApiException(ApiExceptionType.invalidResponse);
     }
@@ -81,40 +88,100 @@ final class BusinessContextRepositoryImpl implements BusinessContextRepository {
   @override
   Future<String?> findParameter(String name) => _remote.parameter(name);
 
-  Future<String?> _findOptionalParameter(String name) async {
+  Future<String> _companyParameter(
+    CompanyIdentity company,
+    String name, {
+    required String defaultValue,
+    required bool refresh,
+    required void Function() ensureCurrent,
+  }) async {
+    final cached = _storage.readCompanyParameter(company, name);
+    if (!refresh && cached != null) return cached;
+
+    final String value;
     try {
-      return await findParameter(name);
+      final remote = await findParameter(name);
+      value = remote != null && remote.trim().isNotEmpty
+          ? remote
+          : defaultValue;
     } on ApiException catch (error) {
-      if (error.type == ApiExceptionType.cancelled || error.statusCode == 401) {
-        rethrow;
-      }
+      if (error.type == ApiExceptionType.cancelled) rethrow;
+      ensureCurrent();
       if (kDebugMode) {
-        debugPrint('[business_context] parameter=$name using_default');
+        debugPrint(
+          '[business_context] parameter=$name using_${cached == null ? 'default' : 'cache'}',
+        );
       }
-      return null;
+      return cached ?? defaultValue;
     }
+
+    try {
+      await _storage.saveCompanyParameter(
+        company,
+        name,
+        value,
+        ensureCurrent: ensureCurrent,
+      );
+    } catch (_) {
+      ensureCurrent();
+      if (kDebugMode) {
+        debugPrint('[business_context] parameter=$name persistence=failed');
+      }
+    }
+    return value;
   }
 
   @override
   Future<bool> isManager() => _remote.isManager();
 
+  Future<bool> _loadManagerStatus(void Function() ensureCurrent) async {
+    try {
+      return await isManager();
+    } on ApiException catch (error) {
+      if (error.type == ApiExceptionType.cancelled) rethrow;
+      ensureCurrent();
+      if (kDebugMode) debugPrint('[business_context] isManager using_default');
+      return false;
+    }
+  }
+
   @override
   Future<BusinessContext> buildContext(
     BusinessUser user, {
+    required CompanyIdentity company,
+    required bool refreshCompanyParameters,
     required void Function() ensureCurrent,
   }) async {
     final values = await Future.wait<Object?>([
       loadLicense(ensureCurrent: ensureCurrent),
-      _findOptionalParameter('TIMEZONE'),
-      _findOptionalParameter('SHOW_DISABLED_MENU'),
-      _findOptionalParameter('SWITCH_ACCOUNT'),
-      isManager(),
+      _companyParameter(
+        company,
+        'TIMEZONE',
+        defaultValue: '+07:00',
+        refresh: refreshCompanyParameters,
+        ensureCurrent: ensureCurrent,
+      ),
+      _companyParameter(
+        company,
+        'SHOW_DISABLED_MENU',
+        defaultValue: '1',
+        refresh: refreshCompanyParameters,
+        ensureCurrent: ensureCurrent,
+      ),
+      _companyParameter(
+        company,
+        'SWITCH_ACCOUNT',
+        defaultValue: '0',
+        refresh: refreshCompanyParameters,
+        ensureCurrent: ensureCurrent,
+      ),
+      _loadManagerStatus(ensureCurrent),
     ]);
     return BusinessContext(
       user: user,
       license: values[0] as BusinessLicense?,
-      serverTimezone: values[1] as String? ?? '+07:00',
-      showDisabledMenu: values[2] == null || values[2] != '0',
+      serverTimezone: values[1] as String,
+      showDisabledMenu: values[2] != '0',
       switchAccountEnabled: values[3] == '1',
       isManager: values[4] as bool,
     );

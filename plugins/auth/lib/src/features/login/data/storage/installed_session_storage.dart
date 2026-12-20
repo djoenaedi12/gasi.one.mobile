@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:gasione_core_starter/gasione_core_starter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../accounts/data/storage/account_group_store.dart';
 import '../../../accounts/domain/account_key.dart';
@@ -26,7 +25,7 @@ final class InstalledSessionStorage implements TokenStorage {
     'device_token',
   ];
 
-  final SharedPreferences _preferences;
+  final SecurePreferences _preferences;
   final Future<String> Function()? _logoDirectory;
 
   @override

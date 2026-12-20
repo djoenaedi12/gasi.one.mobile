@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../firebase_options.dart';
 import 'config/auth_directory.dart';
@@ -31,7 +30,7 @@ class AppDependencies {
 
   final AppRuntime runtime;
   final NotificationService notifications;
-  final SharedPreferences preferences;
+  final SecurePreferences preferences;
   Map<String, Object?> requestHeaders() => {
     'Device': '${Platform.operatingSystem}/${Platform.operatingSystemVersion}',
     'DeviceId': runtime.deviceId,
@@ -54,13 +53,12 @@ class AppDependencies {
     // 1. Prepare native/UI prerequisites before reading application state.
     await _preparePlatform();
 
-    // 2. Open the existing storage backend; retain installed keys and device ID.
-    final preferences = await SharedPreferences.getInstance();
-    final storage = CachedPreferencesStorage(preferences);
+    // 2. Migrate installed preferences before restoring any application state.
+    final preferences = await SecurePreferences.open();
 
     // 3. Read app/device information and evaluate device security.
     // The host checks this result before creating auth/context services.
-    final runtime = await AppRuntimeService(storage).load();
+    final runtime = await AppRuntimeService(preferences).load();
 
     // 4. Read presentation settings without restoring a user session yet.
     final initialLocale = _readSavedLocale(preferences);
@@ -89,8 +87,9 @@ class AppDependencies {
     );
   }
 
-  static Locale? _readSavedLocale(SharedPreferences preferences) {
-    final language = preferences.getString('language');
+  static Locale? _readSavedLocale(SecurePreferences preferences) {
+    final language =
+        preferences.getString('language') ?? preferences.getString('locale');
     return const ['en', 'id'].contains(language) ? Locale(language!) : null;
   }
 

@@ -7,7 +7,6 @@ import 'package:gasione_plugin_time_attendance/src/features/attendance_correctio
 import 'package:gasione_plugin_time_attendance/src/features/attendance_correction/domain/entities/attendance_correction_type.dart';
 import 'package:gasione_plugin_time_attendance/src/features/attendance_correction/domain/entities/attendance_correction_type_filter.dart';
 import 'package:gasione_plugin_time_attendance/src/features/attendance_correction/presentation/cubits/attendance_correction_form_cubit.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/domain/attendance_employee_filter.dart';
 
 import '../../support/attendance_test_api.dart';
 import 'attendance_correction_fixture.dart';
@@ -50,6 +49,8 @@ void main() {
     expect(payload['check_in'], '2026-12-07 22:00:00');
     expect(payload['check_out'], '2026-12-08 06:00:00');
     expect(payload['version'], 4);
+    expect(payload['workflow'], correctionJson()['workflow']);
+    expect(payload['medias'], correctionJson()['medias']);
     expect(payload['employee'], {
       'id': 7,
       'name': 'Employee',
@@ -64,6 +65,7 @@ void main() {
     expect(payload, isNot(contains('date_to')));
     await repository.cancel(request);
     expect(client.calls.last.values['workflow_status'], 'CANCELLED');
+    expect(client.calls.last.values['workflow'], correctionJson()['workflow']);
     expect(client.calls.last.values['check_out'], '2026-12-08 06:00:00');
   });
 
@@ -87,7 +89,7 @@ void main() {
         mode: RequestMode.approval,
         filters: const {
           'approvalStatusFilter': ['PENDING'],
-          AttendanceEmployeeFilter.selectionKey: [
+          RequestEmployeeFilter.selectionKey: [
             RequestReference(id: 8, label: 'Manager'),
             RequestReference(id: 9, label: 'Employee 9'),
           ],
@@ -202,6 +204,7 @@ void main() {
         (await repository.applicantSendBackTarget(21) as Success<int?>).data,
         31,
       );
+      response = correctionJson();
       await repository.execute(
         const WorkflowCommand(
           action: WorkflowAction.reject,
@@ -211,6 +214,10 @@ void main() {
       );
       expect(client.calls.last.path, endsWith('$correctionEndpoint/approval'));
       expect(client.calls.last.values['remark'], 'Correction needed');
+      expect(
+        client.calls.last.values['workflow'],
+        correctionJson()['workflow'],
+      );
     },
   );
 

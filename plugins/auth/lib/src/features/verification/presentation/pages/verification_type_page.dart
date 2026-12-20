@@ -14,6 +14,7 @@ class VerificationTypePage extends StatefulWidget {
     required this.verification,
     required this.username,
     this.changePin = false,
+    this.asDialog = false,
     this.requireCurrentVerification = true,
     this.onSaved,
   });
@@ -21,6 +22,7 @@ class VerificationTypePage extends StatefulWidget {
   final LocalVerificationRepository verification;
   final String username;
   final bool changePin;
+  final bool asDialog;
   final bool requireCurrentVerification;
   final Future<void> Function(BuildContext)? onSaved;
   @override
@@ -116,97 +118,114 @@ class _VerificationTypePageState extends State<VerificationTypePage> {
   Widget build(BuildContext context) {
     final strings = AuthLocalizations.of(context);
     final colors = context.appColors;
+    final content = SingleChildScrollView(
+      padding: EdgeInsets.all(widget.asDialog ? AppSpacing.md : AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          _VerificationMethodOption(
+            title: strings.pin,
+            description: strings.pinDescription,
+            selected: widget.verification.method == LocalVerificationMethod.pin,
+            outlined: !widget.asDialog,
+            onTap: _busy ? null : () => _select(LocalVerificationMethod.pin),
+          ),
+          if (_biometric == true)
+            _VerificationMethodOption(
+              title: strings.useBiometric,
+              description: strings.biometricDescription,
+              outlined: !widget.asDialog,
+              selected:
+                  widget.verification.method ==
+                  LocalVerificationMethod.biometric,
+              onTap: _busy
+                  ? null
+                  : () => _select(LocalVerificationMethod.biometric),
+            ),
+          if (_biometric == false)
+            AppText(strings.noBiometricSensor, tone: AppTextTone.muted),
+          if (_failed)
+            AppText(strings.verificationSetupFailed, tone: AppTextTone.error),
+          if (_busy)
+            Center(child: CircularProgressIndicator(color: colors.primary)),
+        ],
+      ),
+    );
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppTopBar(title: strings.verificationType),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              _VerificationMethodCard(
-                title: strings.pin,
-                description: strings.pinDescription,
-                selected:
-                    widget.verification.method == LocalVerificationMethod.pin,
-                onTap: _busy
-                    ? null
-                    : () => _select(LocalVerificationMethod.pin),
+      child: widget.asDialog
+          ? AppDialog(
+              header: AppDialogHeader(
+                title: strings.verificationType,
+                onClose: () {
+                  if (!_busy) Navigator.of(context).pop();
+                },
               ),
-              if (_biometric == true)
-                _VerificationMethodCard(
-                  title: strings.useBiometric,
-                  description: strings.biometricDescription,
-                  selected:
-                      widget.verification.method ==
-                      LocalVerificationMethod.biometric,
-                  onTap: _busy
-                      ? null
-                      : () => _select(LocalVerificationMethod.biometric),
-                ),
-              if (_biometric == false)
-                AppText(strings.noBiometricSensor, tone: AppTextTone.muted),
-              if (_failed)
-                AppText(
-                  strings.verificationSetupFailed,
-                  tone: AppTextTone.error,
-                ),
-              if (_busy)
-                Center(child: CircularProgressIndicator(color: colors.primary)),
-            ],
-          ),
-        ),
-      ),
+              body: content,
+            )
+          : Scaffold(
+              backgroundColor: colors.background,
+              appBar: AppTopBar(title: strings.verificationType),
+              body: content,
+            ),
     );
   }
 }
 
-class _VerificationMethodCard extends StatelessWidget {
-  const _VerificationMethodCard({
+class _VerificationMethodOption extends StatelessWidget {
+  const _VerificationMethodOption({
     required this.title,
     required this.description,
     required this.selected,
+    required this.outlined,
     required this.onTap,
   });
 
   final String title;
   final String description;
   final bool selected;
+  final bool outlined;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final content = Row(
+      spacing: AppSpacing.md,
+      children: [
+        Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_off,
+          color: selected ? colors.primary : colors.mutedForeground,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(title, variant: AppTextVariant.title),
+              AppText(
+                description,
+                variant: AppTextVariant.bodySmall,
+                tone: AppTextTone.muted,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     return Semantics(
       selected: selected,
-      child: AppCard(
-        onTap: onTap,
-        child: Row(
-          spacing: AppSpacing.md,
-          children: [
-            Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? colors.primary : colors.mutedForeground,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(title, variant: AppTextVariant.title),
-                  AppText(
-                    description,
-                    variant: AppTextVariant.bodySmall,
-                    tone: AppTextTone.muted,
-                  ),
-                ],
+      child: outlined
+          ? AppCard(onTap: onTap, child: content)
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: content,
               ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }

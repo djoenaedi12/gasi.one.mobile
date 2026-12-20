@@ -4,8 +4,8 @@ import 'package:gasione_core_ui/gasione_core_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
+import '../../../../shared/attendance/presentation/attendance_time_formatters.dart';
 import '../../../../shared/attendance/domain/attendance_record_repository.dart';
-import '../../../../shared/requests/presentation/attendance_request_workspace_page.dart';
 import '../../../../shared/requests/presentation/attendance_request_card.dart';
 import '../../domain/entities/attendance_correction.dart';
 import '../../domain/entities/attendance_correction_draft.dart';
@@ -44,7 +44,7 @@ class AttendanceCorrectionPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    return AttendanceRequestWorkspacePage<
+    return RequestWorkspacePage<
       AttendanceCorrection,
       AttendanceCorrectionDraft
     >(
@@ -69,6 +69,9 @@ class AttendanceCorrectionPage extends StatelessWidget {
             request: request,
             download: download,
           ),
+      detailSkeletonSections: [
+        (title: strings.attendanceDetails, fieldCount: 4),
+      ],
       summaryFields: (_, request) => [
         (
           label: strings.attendanceDate,
@@ -82,7 +85,7 @@ class AttendanceCorrectionPage extends StatelessWidget {
         if (request.type.includesCheckIn)
           (
             label: strings.checkIn,
-            value: formatCorrectionTime(
+            value: formatAttendanceTime(
               request.checkIn,
               request.attendanceDate,
               strings,
@@ -91,7 +94,7 @@ class AttendanceCorrectionPage extends StatelessWidget {
         if (request.type.includesCheckOut)
           (
             label: strings.checkOut,
-            value: formatCorrectionTime(
+            value: formatAttendanceTime(
               request.checkOut,
               request.attendanceDate,
               strings,

@@ -5,6 +5,15 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_core_starter/src/network/api_exception.dart';
 
 abstract final class ApiErrorMapper {
+  /// An API envelope can reject a business operation with a successful HTTP status.
+  static ApiException fromResponseBody(Map<String, dynamic> body) =>
+      ApiException(
+        ApiExceptionType.badResponse,
+        message: _message(body),
+        code: _code(body),
+        errors: _errors(body),
+      );
+
   static ApiException fromDio(DioException error) {
     final type = switch (error.type) {
       DioExceptionType.cancel => ApiExceptionType.cancelled,
@@ -31,11 +40,72 @@ abstract final class ApiErrorMapper {
       statusCode: response?.statusCode,
       code: _code(response?.data),
       errors: _errors(response?.data),
+      responseInfo: _responseInfo(error),
       transportError: (
         type: error.type.name,
         cause: cause?.runtimeType,
         osErrorCode: cause is SocketException ? cause.osError?.errorCode : null,
       ),
+    );
+  }
+
+  static ({
+    bool bearerAttached,
+    String? contentType,
+    String? requestId,
+    String? oauthError,
+  })?
+  _responseInfo(DioException error) {
+    final response = error.response;
+    if (response == null) return null;
+
+    final bearerAttached = error.requestOptions.headers.entries.any((entry) {
+      final value = entry.value;
+      return entry.key.toLowerCase() == 'authorization' &&
+          value is String &&
+          value.startsWith('Bearer ') &&
+          value.substring('Bearer '.length).trim().isNotEmpty;
+    });
+    final contentType = response.headers
+        .value(Headers.contentTypeHeader)
+        ?.split(';')
+        .first
+        .trim();
+    final requestId =
+        response.headers['x-request-id']?.firstOrNull ??
+        response.headers['x-correlation-id']?.firstOrNull;
+    final challenge = response.headers['www-authenticate']?.join(',') ?? '';
+    final challengeError = RegExp(
+      r'\berror\s*=\s*"?([a-z_]+)',
+      caseSensitive: false,
+    ).firstMatch(challenge)?.group(1)?.toLowerCase();
+    final body = response.data;
+    final bodyError = body is Map ? body['error'] : null;
+    const oauthErrors = {
+      'invalid_request',
+      'invalid_token',
+      'insufficient_scope',
+      'access_denied',
+      'invalid_grant',
+      'unauthorized_client',
+    };
+    return (
+      bearerAttached: bearerAttached,
+      contentType:
+          contentType != null &&
+              RegExp(r'^[a-zA-Z0-9.+-]{1,48}/[a-zA-Z0-9.+-]{1,80}$')
+                  .hasMatch(contentType)
+          ? contentType
+          : null,
+      requestId:
+          requestId != null &&
+              RegExp(r'^[a-zA-Z0-9._:-]{1,100}$').hasMatch(requestId)
+          ? requestId
+          : null,
+      oauthError: [
+        challengeError,
+        bodyError,
+      ].whereType<String>().where(oauthErrors.contains).firstOrNull,
     );
   }
 
@@ -106,6 +176,17 @@ abstract final class ApiErrorMapper {
           return message;
         }
       }
+    }
+
+    final details = data['message_detail'];
+    final detailMessages = switch (details) {
+      String message => [message],
+      List<Object?> messages => messages.whereType<String>(),
+      _ => const <String>[],
+    };
+    for (final detail in detailMessages) {
+      final message = _safeText(detail);
+      if (message != null) return message;
     }
 
     final errors = data['errors'];

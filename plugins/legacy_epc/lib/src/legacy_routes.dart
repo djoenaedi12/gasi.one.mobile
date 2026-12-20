@@ -6,6 +6,7 @@ import 'package:epeoplecare/module/attendance/view/correction/attendance_correct
 import 'package:epeoplecare/module/attendance/view/flex_hour/flex_hour_page.dart';
 import 'package:epeoplecare/module/attendance/view/wfh/work_from_home_page.dart';
 import 'package:epeoplecare/module/benefit/view/benefit_page.dart';
+import 'package:epeoplecare/module/benefit/view/enrollment/benefit_enrollment_page.dart';
 import 'package:epeoplecare/module/businesstrip/view/business_trip_page.dart';
 import 'package:epeoplecare/module/cashadvance/view/ca_page.dart';
 import 'package:epeoplecare/module/cashadvance/view/settlement/ca_settlement_page.dart';
@@ -72,6 +73,10 @@ Route<dynamic>? buildLegacyRoute(
     ),
     '/module/letter' => LetterPage(title: screen.title, icon: screen.icon),
     '/module/benefit' => BenefitPage(title: screen.title, icon: screen.icon),
+    '/module/benefit/enrollment' => BenefitEnrollmentPage(
+      title: screen.title,
+      icon: screen.icon,
+    ),
     '/module/cashadvance' => CAPage(title: screen.title, icon: screen.icon),
     '/module/cashadvance/settlement' => CASettlementPage(
       title: screen.title,

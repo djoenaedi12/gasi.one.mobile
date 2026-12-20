@@ -3,12 +3,26 @@
 Halaman EPC yang belum dimigrasikan, beserta seluruh penyesuaian yang dibutuhkannya.
 Host hanya mengimpor `lib/legacy_epc.dart`.
 
-Baseline sinkronisasi legacy menggunakan source `mobile/epc.client.mobile` versi **4.15.0**.
-Indikasi commit sumber `6bb3a810c8` (14 Agustus 2026, Upgrade GPC Mobile Target SDK 36).
-Timestamp file cocok dengan waktu commit dan `targetSdk` bernilai 36; hash belum
-dapat diverifikasi langsung karena folder source tidak memiliki metadata Git.
-Snapshot sumber masih menyimpan sesi dan PIN di `SharedPreferences`, sebelum
-perubahan secure storage pada legacy upstream yang lebih baru.
+## Baseline sinkronisasi upstream
+
+| Tahap | Versi EPC | Commit upstream | Tanggal commit |
+| --- | --- | --- | --- |
+| Snapshot awal (`epc.client.mobile`) | 4.15.0+134 | `6bb3a810c8` | 14 Agustus 2026 |
+| Sinkronisasi terakhir (`epc.client.mobile-main`) | 4.17.0+146 | `e28225630b1f2d686bcde2c972e58d96860ed89d` | 10 Desember 2026 |
+
+Commit terakhir berjudul `feat: Flexy Benefit (#81)`. Sinkronisasi mencakup fitur
+bisnis, shared component, i18n, platform, auth, business context, dan Secure Storage.
+Integrasi auth dan storage mengikuti arsitektur GASI One. Versi `pdfx` yang
+digunakan tetap 2.11.0 sesuai keputusan integrasi.
+
+Status per 19 Desember 2026, penyesuaian yang disepakati telah selesai. Pengujian
+migrasi dan integrasi storage lulus 92 test, dengan analyzer bersih. Pengujian
+upgrade pada real device dan native build masih belum dilakukan.
+
+Untuk sinkronisasi berikutnya, gunakan commit upstream terakhir di atas sebagai
+acuan perbandingan agar perubahan baru dapat ditinjau bersama penyesuaian lokal.
+
+## Integrasi GASI One
 
 - `src/legacy_epc_module.dart`: menerima layanan auth/runtime/notifikasi dari host,
   memasang callback settings/PIN/account, membuka Home, menjalankan update check,
@@ -33,7 +47,9 @@ atau registrasi push. Home, Settings, dan route fitur lain tetap memakai UI lama
 
 Bridge context, transport auth tambahan, dan adapter token tanpa pemanggil sudah
 dihapus. Repair URL installed tetap ditangani AuthSession sebelum handoff.
-Preferences, credential, dan data user tetap memakai key existing.
+Preferences, credential, dan data user memakai key aplikasi existing melalui
+SecurePreferences dari core-starter. Host menyelesaikan migrasi saat startup
+dan memasang instance yang sama untuk provider legacy.
 
 Jalankan tes dari direktori ini dengan `flutter test`. Script root
 `bash tool/verify.sh` juga menjalankannya. Test mencakup binding auth/PIN, handoff

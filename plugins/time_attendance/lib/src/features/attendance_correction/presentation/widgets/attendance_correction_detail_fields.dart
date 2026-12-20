@@ -4,7 +4,7 @@ import 'package:gasione_core_ui/gasione_core_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
-import '../../../../shared/requests/presentation/attendance_request_detail_fields.dart';
+import '../../../../shared/attendance/presentation/attendance_time_formatters.dart';
 import '../../domain/entities/attendance_correction.dart';
 import 'attendance_correction_formatters.dart';
 
@@ -21,26 +21,26 @@ class AttendanceCorrectionDetailFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    return AttendanceRequestDetailFields(
+    return RequestDetailFields(
       request: request,
       download: download,
       sections: [
-        RequestFormSection(
+        AppFormSection(
           title: strings.attendanceDetails,
           children: [
-            RequestDetailValue(
+            AppDetailValue(
               strings.attendanceDate,
               DateFormat.yMMMd(strings.localeName)
                   .format(request.attendanceDate),
             ),
-            RequestDetailValue(
+            AppDetailValue(
               strings.correctionType,
               formatCorrectionType(request.type, strings),
             ),
             if (request.type.includesCheckIn)
-              RequestDetailValue(
+              AppDetailValue(
                 strings.checkIn,
-                formatCorrectionTime(
+                formatAttendanceTime(
                   request.checkIn,
                   request.attendanceDate,
                   strings,
@@ -48,9 +48,9 @@ class AttendanceCorrectionDetailFields extends StatelessWidget {
                 ),
               ),
             if (request.type.includesCheckOut)
-              RequestDetailValue(
+              AppDetailValue(
                 strings.checkOut,
-                formatCorrectionTime(
+                formatAttendanceTime(
                   request.checkOut,
                   request.attendanceDate,
                   strings,

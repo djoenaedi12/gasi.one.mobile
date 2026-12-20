@@ -126,7 +126,10 @@ final class SessionCoordinator implements AuthProvider {
     return rawStatus;
   }
 
-  Future<void> _loadBusinessContext({required bool validateDevice}) async {
+  Future<void> _loadBusinessContext({
+    required bool validateDevice,
+    bool refreshCompanyParameters = false,
+  }) async {
     final revision = ++_contextRevision;
     final sessionVersion = api.sessionStore.version;
     _updateState(legacyBridge: LegacyBridgePhase.installing);
@@ -136,6 +139,7 @@ final class SessionCoordinator implements AuthProvider {
       final snapshot = await businessContext.load(
         username: auth.username,
         validateDevice: validateDevice,
+        refreshCompanyParameters: refreshCompanyParameters,
       );
       await auth.rememberDisplayName(
         snapshot.user.username,
@@ -203,7 +207,28 @@ final class SessionCoordinator implements AuthProvider {
       return AuthStatus.loginRequired;
     }
     if (kDebugMode) debugPrint('[license] session=startup_restore');
-    await _loadBusinessContext(validateDevice: false);
+    final sessionVersion = api.sessionStore.version;
+    try {
+      await _loadBusinessContext(validateDevice: false);
+    } on ApiException catch (error) {
+      if (_disposed) rethrow;
+      // A failed token refresh may already have invalidated the session.
+      if (state.phase == SessionPhase.loginRequired) {
+        return AuthStatus.loginRequired;
+      }
+      if (!api.sessionStore.isCurrent(sessionVersion) ||
+          (error.statusCode != 401 && error.statusCode != 403)) {
+        rethrow;
+      }
+
+      // A restored session rejected by the server needs fresh credentials.
+      final cleared = await clearSession();
+      if (cleared is FailureResult<void>) {
+        api.sessionStore.invalidate();
+        _onError('startup_session_clear', cleared.failure, StackTrace.current);
+      }
+      return AuthStatus.loginRequired;
+    }
     await auth.ensureActiveAccountGroup();
     final status = auth.hasLocalVerification
         ? AuthStatus.verificationRequired
@@ -221,7 +246,10 @@ final class SessionCoordinator implements AuthProvider {
       }
       clearContext();
       if (kDebugMode) debugPrint('[license] session=login');
-      await _loadBusinessContext(validateDevice: true);
+      await _loadBusinessContext(
+        validateDevice: true,
+        refreshCompanyParameters: true,
+      );
       final status = auth.shouldOfferVerification
           ? AuthStatus.verificationSetupRequired
           : AuthStatus.authenticated;

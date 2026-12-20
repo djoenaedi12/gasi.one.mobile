@@ -14,6 +14,19 @@ final class ApiRequestReferenceRepository
     int size = 20,
     Map<String, Object?> filters = const {},
   }) => requestResult(() async {
+    if (kind == RequestReferenceKind.employee &&
+        const ['id', 'attribute', 'attributeDept'].any(
+          (key) =>
+              filters[key] is Iterable && (filters[key] as Iterable).isEmpty,
+        )) {
+      return PageResult<RequestReference>(
+        content: const [],
+        page: page,
+        size: size,
+        totalElements: 0,
+        totalPages: 0,
+      );
+    }
     final endpoint = switch (kind) {
       RequestReferenceKind.employee => '/api/v1/employee',
       RequestReferenceKind.subordinate => '/api/v1/employee/subordinate',

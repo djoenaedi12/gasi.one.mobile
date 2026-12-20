@@ -42,6 +42,25 @@ class RequestApprovalTimeline extends StatelessWidget {
   );
 }
 
+/// Timeline-shaped placeholder for use inside the shared loading skeleton.
+class RequestApprovalTimelineSkeleton extends StatelessWidget {
+  const RequestApprovalTimelineSkeleton({super.key, this.stepCount = 2});
+
+  final int stepCount;
+
+  @override
+  Widget build(BuildContext context) => RequestApprovalTimeline(
+    steps: [
+      for (var index = 0; index < stepCount; index++)
+        const RequestApprovalStep(
+          title: 'Approver name',
+          subtitle: 'Approval status',
+          state: RequestApprovalStepState.pending,
+        ),
+    ],
+  );
+}
+
 class _ApprovalStep extends StatelessWidget {
   const _ApprovalStep({required this.step, required this.connectNext});
 

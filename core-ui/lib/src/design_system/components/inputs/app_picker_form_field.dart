@@ -4,6 +4,8 @@ import 'package:gasione_core_ui/src/design_system/components/typography/app_labe
 import 'package:gasione_core_ui/src/design_system/foundations/app_radius.dart';
 import 'package:gasione_core_ui/src/design_system/foundations/app_spacing.dart';
 
+import '../../../localization/l10n/app_localizations.dart';
+import '../buttons/app_icon_button.dart';
 import 'app_input_style.dart';
 
 /// A form field that opens a picker and stores its selected value.
@@ -26,6 +28,8 @@ class AppPickerFormField<T> extends StatefulWidget {
     this.requiredIndicator = false,
     this.icon = Icons.chevron_right,
     this.validator,
+    this.onSaved,
+    this.allowClear = false,
     this.errorText,
     this.autovalidateMode = AutovalidateMode.disabled,
     super.key,
@@ -45,6 +49,8 @@ class AppPickerFormField<T> extends StatefulWidget {
   final bool requiredIndicator;
   final IconData icon;
   final FormFieldValidator<T>? validator;
+  final FormFieldSetter<T>? onSaved;
+  final bool allowClear;
   final String? errorText;
   final AutovalidateMode autovalidateMode;
 
@@ -62,6 +68,7 @@ class _AppPickerFormFieldState<T> extends State<AppPickerFormField<T>> {
       initialValue: widget.value,
       enabled: widget.enabled,
       validator: widget.validator,
+      onSaved: widget.onSaved,
       forceErrorText: widget.errorText,
       autovalidateMode: widget.autovalidateMode,
       builder: (fieldState) {
@@ -98,7 +105,29 @@ class _AppPickerFormFieldState<T> extends State<AppPickerFormField<T>> {
                         helperText: widget.helperText,
                         helperMaxLines: widget.helperMaxLines,
                       ),
-                suffixIcon: Icon(widget.icon),
+                suffixIcon: widget.allowClear && canInteract && selected != null
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppIconButton.ghost(
+                            icon: Icons.close,
+                            tooltip: AppLocalizations.of(context).clear,
+                            size: 40,
+                            iconSize: 18,
+                            onPressed: () {
+                              fieldState.didChange(null);
+                              widget.onChanged?.call(null);
+                            },
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.sm,
+                            ),
+                            child: Icon(widget.icon),
+                          ),
+                        ],
+                      )
+                    : Icon(widget.icon),
               ).applyDefaults(AppInputStyle.decoration(context)),
               child: selected == null
                   ? null

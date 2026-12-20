@@ -7,7 +7,6 @@ import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
 import '../../../../shared/requests/presentation/attendance_request_formatters.dart';
-import '../../../../shared/requests/presentation/attendance_request_form_page.dart';
 import '../../domain/entities/work_from_home.dart';
 import '../../domain/entities/work_from_home_draft.dart';
 import '../../domain/repositories/work_from_home_repository.dart';
@@ -50,7 +49,7 @@ class _WorkFromHomeFormPageState extends State<WorkFromHomeFormPage> {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    return AttendanceRequestFormPage<
+    return RequestFormPage<
       WorkFromHome,
       WorkFromHomeDraft,
       WorkFromHomeFormValues,
@@ -72,6 +71,10 @@ class _WorkFromHomeFormPageState extends State<WorkFromHomeFormPage> {
           : strings.editWorkFromHome,
       requestName: strings.workFromHome,
       fieldsBuilder: _fields,
+      skeletonSections: [
+        (title: strings.dates, fieldCount: 2),
+        (title: strings.workLocationSection, fieldCount: 2),
+      ],
       listenWhen: (previous, current) =>
           current.values.durationFailed && !previous.values.durationFailed,
       listener: (context, _) => AppSnackbar.error(
@@ -92,7 +95,7 @@ class _WorkFromHomeFormPageState extends State<WorkFromHomeFormPage> {
       spacing: AppSpacing.sm,
       children: [
         _datesSection(context, cubit, strings),
-        RequestFormSection(
+        AppFormSection(
           title: strings.workLocationSection,
           children: [
             AppPickerFormField<RequestReference>(
@@ -136,7 +139,7 @@ class _WorkFromHomeFormPageState extends State<WorkFromHomeFormPage> {
         : DateTimeRange(start: from, end: to);
     final duration = state.duration;
 
-    return RequestFormSection(
+    return AppFormSection(
       title: strings.dates,
       children: [
         AppDateRangeFormField(

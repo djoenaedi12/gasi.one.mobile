@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:epeoplecare/config.dart';
 import 'package:epeoplecare/model/pagination.dart';
 import 'package:epeoplecare/model/sort.dart';
+import 'package:epeoplecare/module/benefit/repository/benefit_period_repository.dart';
 import 'package:epeoplecare/module/task/repository/project_repository.dart';
 import 'package:epeoplecare/module/task/repository/task_status_repository.dart';
 import 'package:epeoplecare/provider/string_provider.dart';
@@ -54,9 +55,9 @@ class _ModelPickerState extends State<ModelPicker> {
     }
 
     // Nantinya untuk semua data reference akan menggunakan listPaginationReference
-    // Karena baru yang diimplementasikan baru Project & TaskStatus (yang digunakan di mobile)
-    // Maka baru 2 itu saja
-    if(widget.repository is ProjectRepository || widget.repository is TaskStatusRepository) {
+    // Karena baru yang diimplementasikan Project, TaskStatus, dan BenefitPeriod (yang digunakan di mobile)
+    // Maka baru repository tersebut saja
+    if(widget.repository is ProjectRepository || widget.repository is TaskStatusRepository || widget.repository is BenefitPeriodRepository) {
       widget.repository.listPaginationReference(page: page,sorts: widget.sorts, parameters: paramaters).then((value) {
         setState(() {
           _datas = value;
@@ -85,7 +86,13 @@ class _ModelPickerState extends State<ModelPicker> {
     setState(() {
       _currentPage = _currentPage + 1;
     });
-    await widget.repository.listPagination(page: _currentPage, sorts: widget.sorts, parameters: paramaters).then((value) {
+    dynamic request;
+    if(widget.repository is ProjectRepository || widget.repository is TaskStatusRepository || widget.repository is BenefitPeriodRepository) {
+      request = widget.repository.listPaginationReference(page: _currentPage, sorts: widget.sorts, parameters: paramaters);
+    } else {
+      request = widget.repository.listPagination(page: _currentPage, sorts: widget.sorts, parameters: paramaters);
+    }
+    await request.then((value) {
       for (var item in value.content) {
         setState(() {
           _datas.add(item);          

@@ -1,9 +1,11 @@
+import 'package:gasione_core_api/gasione_core_api.dart';
+
 import '../entities/business_context.dart';
 import '../entities/business_license.dart';
 import '../entities/business_user.dart';
 
 abstract interface class BusinessContextRepository {
-  Future<BusinessUser> findUser(String username);
+  Future<BusinessUser> currentUser({required String expectedUsername});
 
   Future<BusinessLicense?> loadLicense({
     required void Function() ensureCurrent,
@@ -15,6 +17,8 @@ abstract interface class BusinessContextRepository {
 
   Future<BusinessContext> buildContext(
     BusinessUser user, {
+    required CompanyIdentity company,
+    required bool refreshCompanyParameters,
     required void Function() ensureCurrent,
   });
 }

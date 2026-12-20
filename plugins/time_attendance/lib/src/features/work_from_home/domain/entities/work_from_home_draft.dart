@@ -15,6 +15,8 @@ final class WorkFromHomeDraft extends AttendanceRequestDraft {
     required super.attachments,
     required super.customValues,
     required super.customValueIds,
+    super.customFieldDefinitions,
+    super.customValueVersions,
     required super.executors,
     this.workingLocation,
     super.assignee,
@@ -22,6 +24,7 @@ final class WorkFromHomeDraft extends AttendanceRequestDraft {
     super.requestId,
     super.requestNumber,
     super.workflowId,
+    super.workflowReference,
     super.version,
     super.remark,
   });

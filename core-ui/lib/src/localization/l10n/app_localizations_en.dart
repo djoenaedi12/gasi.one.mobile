@@ -75,6 +75,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String validationMinLength(String field, int minLength) {
+    return '$field must be at least $minLength characters.';
+  }
+
+  @override
   String validationMaxLength(String field, int maxLength) {
     return '$field must be at most $maxLength characters.';
   }
@@ -293,5 +298,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String appCopyright(int year) {
     return '© $year GASI:One';
+  }
+
+  @override
+  String get chooseFile => 'Choose file';
+
+  @override
+  String get addAttachment => 'Add attachment';
+
+  @override
+  String get removeAttachment => 'Remove attachment';
+
+  @override
+  String get attachment => 'Attachment';
+
+  @override
+  String get attachmentRequirements => 'Attachment requirements';
+
+  @override
+  String get attachmentDocumentType => 'Document type';
+
+  @override
+  String get noAttachments => 'No attachments';
+
+  @override
+  String get attachmentZoomIn => 'Zoom in';
+
+  @override
+  String get attachmentZoomOut => 'Zoom out';
+
+  @override
+  String get rotateAttachment => 'Rotate image';
+
+  @override
+  String get shareAttachment => 'Share attachment';
+
+  @override
+  String get shareFile => 'Share';
+
+  @override
+  String get downloadFile => 'Download';
+
+  @override
+  String get attachmentPreviewFailed => 'Could not preview the image.';
+
+  @override
+  String get attachmentShareFailed => 'Could not share the attachment.';
+
+  @override
+  String get attachmentSource => 'Choose attachment source';
+
+  @override
+  String get attachmentCamera => 'Camera';
+
+  @override
+  String get attachmentPhotoLibrary => 'Photo library';
+
+  @override
+  String get attachmentFiles => 'Files';
+
+  @override
+  String get attachmentSourceFailed =>
+      'Could not open or read from this attachment source.';
+
+  @override
+  String get attachmentUploadFailed => 'Could not upload the attachment.';
+
+  @override
+  String get downloadAttachment => 'Download attachment';
+
+  @override
+  String get attachmentDownloadFailed => 'Could not download the attachment';
+
+  @override
+  String get invalidValue => 'Invalid value';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get requiredValue => 'Required';
+
+  @override
+  String missingRequiredAttachments(String documents) {
+    return 'Required attachments: $documents';
+  }
+
+  @override
+  String viewAttachment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'View ($count)',
+      one: 'View',
+      zero: 'View',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String applySelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apply ($count)',
+      zero: 'Apply',
+    );
+    return '$_temp0';
   }
 }

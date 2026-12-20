@@ -83,11 +83,14 @@ class AppIconButton extends StatelessWidget {
           };
     final disabledForeground = colors.foreground.withValues(alpha: 0.38);
     final enabled = onPressed != null;
-    final resolvedBackground = enabled
-        ? background
+    final ghost = variant == AppIconButtonVariant.ghost;
+    final disabledBackground = ghost
+        ? Colors.transparent
         : colors.muted.withValues(alpha: 0.5);
+    final disabledBorder = ghost ? Colors.transparent : colors.border;
+    final resolvedBackground = enabled ? background : disabledBackground;
     final resolvedForeground = enabled ? foreground : disabledForeground;
-    final resolvedBorder = enabled ? border : colors.border;
+    final resolvedBorder = enabled ? border : disabledBorder;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.md),
       side: BorderSide(color: resolvedBorder),

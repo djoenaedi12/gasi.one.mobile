@@ -147,7 +147,7 @@ class _CustomValuesPageState extends State<CustomValuesPage> {
             listItem: dropdowns,
             onChanged: (val) {
               setState(() {
-                customValue.value = val.toString();
+                customValue.value = val?.toString();
               });
             },
             validator: (value) {
@@ -187,7 +187,7 @@ class _CustomValuesPageState extends State<CustomValuesPage> {
             listItem: dropdowns,
             onChanged: (val) {
               setState(() {
-                customValue.value = val.toString();
+                customValue.value = val?.toString();
               });
             },
             validator: (value) {
@@ -220,7 +220,7 @@ class _CustomValuesPageState extends State<CustomValuesPage> {
             listItem: dropdowns,
             onChanged: (val) {
               setState(() {
-                customValue.value = val.toString();
+                customValue.value = val?.toString();
               });
             },
             validator: (value) {
@@ -266,7 +266,7 @@ class _CustomValuesPageState extends State<CustomValuesPage> {
           if(widget.viewMode) {
             return InputForm().renderDetailField(
               title: customValue.customField!.name,
-              content: customValue.value != null ? customValue.value : "",
+              content: customValue.value ?? "",
             );
           }
           

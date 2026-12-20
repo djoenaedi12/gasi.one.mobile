@@ -81,6 +81,7 @@ class _StartupGateState<T> extends State<StartupGate<T>> {
       final message = switch (snapshot.error) {
         ApiException(type: ApiExceptionType.network) => strings.networkError,
         ApiException(type: ApiExceptionType.timeout) => strings.timeoutError,
+        ApiException(statusCode: 403) => strings.forbiddenError,
         _ => null,
       };
       return AppSplashPage.failure(

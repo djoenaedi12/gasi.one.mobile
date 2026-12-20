@@ -10,6 +10,150 @@ class TimeAttendanceLocalizationsEn extends TimeAttendanceLocalizations {
   TimeAttendanceLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get attendance => 'Attendance';
+
+  @override
+  String get me => 'Me';
+
+  @override
+  String get myTeam => 'My Team';
+
+  @override
+  String get attendanceTeamMembers => 'Team members';
+
+  @override
+  String attendanceMembersCount(int count) {
+    return '$count members';
+  }
+
+  @override
+  String get attendancePresent => 'Present';
+
+  @override
+  String get attendanceEarlyOut => 'Early Out';
+
+  @override
+  String get attendanceNeedFollowUp => 'Need follow-up';
+
+  @override
+  String get attendanceViewAllMembers => 'View all members';
+
+  @override
+  String get attendanceSearchEmployee => 'Search employee name';
+
+  @override
+  String get attendanceAll => 'All';
+
+  @override
+  String get attendanceNoTeamMembers => 'No team members';
+
+  @override
+  String get attendanceNoFollowUp => 'No follow-up needed';
+
+  @override
+  String get attendanceNoMatchingMembers => 'No matching employees';
+
+  @override
+  String get attendanceToday => 'Today';
+
+  @override
+  String get attendanceCheckedIn => 'Checked in';
+
+  @override
+  String get attendanceNotCheckedIn => 'Not checked in';
+
+  @override
+  String get attendanceCheckedOut => 'Checked out';
+
+  @override
+  String get attendanceLog => 'Attendance log';
+
+  @override
+  String get attendanceRecentLog => 'Recent log';
+
+  @override
+  String get attendanceListView => 'List view';
+
+  @override
+  String get attendanceCalendarView => 'Calendar view';
+
+  @override
+  String get attendanceViewAll => 'View All';
+
+  @override
+  String get attendanceRequestCorrection => 'Request correction';
+
+  @override
+  String attendanceWorkingDays(String elapsed, String total) {
+    return '$elapsed of $total working days';
+  }
+
+  @override
+  String get attendanceLate => 'Late';
+
+  @override
+  String get attendancePresentNoRecord => 'Present / No record';
+
+  @override
+  String get attendanceLateEarlyOut => 'Late / Early Out';
+
+  @override
+  String get attendanceIncomplete => 'Incomplete';
+
+  @override
+  String get attendanceOnTime => 'On time';
+
+  @override
+  String get attendanceMissedCheckIn => 'Missed check-in';
+
+  @override
+  String get attendanceMissedCheckOut => 'Missed check-out';
+
+  @override
+  String get attendanceRecorded => 'Recorded';
+
+  @override
+  String get attendanceInProgress => 'In progress';
+
+  @override
+  String get attendanceNoRecord => 'No record';
+
+  @override
+  String get attendanceSelectPeriod => 'Select period';
+
+  @override
+  String get attendancePreviousYear => 'Previous year';
+
+  @override
+  String get attendanceNextYear => 'Next year';
+
+  @override
+  String get attendancePreviousMonth => 'Previous month';
+
+  @override
+  String get attendanceNextMonth => 'Next month';
+
+  @override
+  String attendanceInOut(String checkIn, String checkOut) {
+    return 'In: $checkIn  Out: $checkOut';
+  }
+
+  @override
+  String get attendancePublicHoliday => 'Public holiday';
+
+  @override
+  String get attendanceCollectiveLeave => 'Collective leave';
+
+  @override
+  String get attendanceDayOff => 'Day off';
+
+  @override
+  String get attendanceNoShift => 'No shift scheduled';
+
+  @override
+  String get attendanceScheduleUnavailable => 'Shift unavailable';
+
+  @override
   String get workFromHome => 'Work From Remote';
 
   @override
@@ -76,12 +220,6 @@ class TimeAttendanceLocalizationsEn extends TimeAttendanceLocalizations {
 
   @override
   String get chooseShift => 'Choose shift';
-
-  @override
-  String get submissions => 'Submissions';
-
-  @override
-  String get approvals => 'Approvals';
 
   @override
   String get newRequest => 'New request';
@@ -159,13 +297,7 @@ class TimeAttendanceLocalizationsEn extends TimeAttendanceLocalizations {
   String get period => 'Period';
 
   @override
-  String get allTime => 'All time';
-
-  @override
   String get thisMonth => 'This month';
-
-  @override
-  String get last30Days => 'Last 30 days';
 
   @override
   String get thisYear => 'This year';
@@ -175,12 +307,6 @@ class TimeAttendanceLocalizationsEn extends TimeAttendanceLocalizations {
 
   @override
   String get searchRequests => 'Search remote-work requests';
-
-  @override
-  String get newestFirst => 'Newest first';
-
-  @override
-  String get oldestFirst => 'Oldest first';
 
   @override
   String get earliestWorkDate => 'Earliest work date';
@@ -204,103 +330,19 @@ class TimeAttendanceLocalizationsEn extends TimeAttendanceLocalizations {
   String get editWorkFromHome => 'Edit Work From Remote';
 
   @override
-  String get pullBack => 'Pull back';
-
-  @override
-  String get revoke => 'Request revocation';
-
-  @override
   String get approve => 'Approve';
 
   @override
   String get reject => 'Reject';
 
   @override
-  String get sendBack => 'Send back';
-
-  @override
-  String get actionDialogBack => 'Back';
-
-  @override
-  String get actionDialogKeepIt => 'Keep it';
-
-  @override
-  String get cancelRequestConfirmationMessage =>
-      'This ends the request and can’t be undone. You’ll need to submit a new one.';
-
-  @override
-  String get rejectRequestTitle => 'Reject this request?';
-
-  @override
-  String get rejectRequestMessage =>
-      'Tell the applicant why. This is recorded on the request and can be read by HR.';
-
-  @override
-  String get rejectRequestHint => 'Reason for rejection';
-
-  @override
-  String get sendBackRequestTitle => 'Send back for revision?';
-
-  @override
-  String get sendBackRequestMessage =>
-      'The request goes back to the applicant to fix and resubmit. It leaves your queue until then.';
-
-  @override
-  String get sendBackRequestHint => 'What needs to change?';
-
-  @override
-  String get pullBackRequestTitle => 'Pull this request back?';
-
-  @override
-  String get pullBackRequestMessage =>
-      'It comes back to you so you can edit and submit again. Approvers stop seeing it.';
-
-  @override
-  String get revokeApprovalTitle => 'Revoke this approval?';
-
-  @override
-  String get revokeApprovalMessage =>
-      'Your approval is withdrawn and the request is closed as Cancelled. The applicant is told why, and the reason stays on the request for HR.';
-
-  @override
-  String get revokeApprovalHint => 'Why is it being revoked?';
-
-  @override
-  String get confirmRevoke => 'Revoke';
-
-  @override
   String get workflowHistory => 'Workflow history';
-
-  @override
-  String get requestDetails => 'Request details';
-
-  @override
-  String get actionSucceeded => 'Request updated successfully';
-
-  @override
-  String get noSendBackTarget =>
-      'This request cannot be sent back to the applicant.';
-
-  @override
-  String get loadFormFailed => 'Could not prepare the request form';
 
   @override
   String get loadHistoryFailed => 'Could not load workflow history';
 
   @override
-  String get loadCustomFieldsFailed => 'Could not load custom field labels';
-
-  @override
   String get attachments => 'Attachments';
-
-  @override
-  String get requestedFor => 'Requested for';
-
-  @override
-  String get self => 'Self';
-
-  @override
-  String get chooseAssignee => 'Choose employee';
 
   @override
   String get dates => 'Dates';
@@ -322,20 +364,4 @@ class TimeAttendanceLocalizationsEn extends TimeAttendanceLocalizations {
 
   @override
   String get locationDetailHint => 'Floor or specific address, if needed';
-
-  @override
-  String get reasonAndAttachment => 'Reason and attachment';
-
-  @override
-  String get reason => 'Reason';
-
-  @override
-  String get reasonHint => 'Add a reason for this request';
-
-  @override
-  String get additionalInformation => 'Additional information';
-
-  @override
-  String get approvalFlowAfterSubmit =>
-      'The approval flow will appear after you submit.';
 }

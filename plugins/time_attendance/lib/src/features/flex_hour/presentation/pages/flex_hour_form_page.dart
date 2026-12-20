@@ -3,7 +3,6 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 import '../../../../localization/l10n/time_attendance_localizations.dart';
-import '../../../../shared/requests/presentation/attendance_request_form_page.dart';
 import '../../../../shared/requests/presentation/attendance_request_formatters.dart';
 import '../../domain/entities/flex_hour.dart';
 import '../../domain/entities/flex_hour_draft.dart';
@@ -27,7 +26,7 @@ class FlexHourFormPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = TimeAttendanceLocalizations.of(context);
-    return AttendanceRequestFormPage<
+    return RequestFormPage<
       FlexHour,
       FlexHourDraft,
       FlexHourFormValues,
@@ -43,6 +42,7 @@ class FlexHourFormPage extends StatelessWidget {
       title: request == null ? strings.newFlexHour : strings.editFlexHour,
       requestName: strings.flexHour,
       fieldsBuilder: _scheduleSection,
+      skeletonSections: [(title: strings.workSchedule, fieldCount: 2)],
     );
   }
 
@@ -56,7 +56,7 @@ class FlexHourFormPage extends StatelessWidget {
     final range = from == null || to == null || to.isBefore(from)
         ? null
         : DateTimeRange(start: from, end: to);
-    return RequestFormSection(
+    return AppFormSection(
       title: strings.workSchedule,
       children: [
         AppDateRangeFormField(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
@@ -62,6 +63,26 @@ final class AttendanceTestApi extends ApiClient {
     bool authenticated = true,
     RequestRetryPolicy retryPolicy = RequestRetryPolicy.readOnly,
   }) => _request('GET', path, queryParameters ?? {});
+
+  @override
+  Future<Uint8List> getBytes(
+    String path, {
+    Map<String, Object?>? queryParameters,
+    Map<String, Object?>? headers,
+    CancelToken? cancelToken,
+    bool authenticated = true,
+    RequestRetryPolicy retryPolicy = RequestRetryPolicy.readOnly,
+  }) async {
+    final call = (
+      method: 'GET_BYTES',
+      path: path,
+      values: queryParameters ?? <String, Object?>{},
+    );
+    calls.add(call);
+    final data = respond(call);
+    if (data is List<int> && data.isNotEmpty) return Uint8List.fromList(data);
+    throw const ApiException(ApiExceptionType.invalidResponse);
+  }
 
   @override
   Future<Map<String, dynamic>> postJson(

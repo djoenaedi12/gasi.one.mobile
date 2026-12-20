@@ -58,6 +58,7 @@ class _GasioneAppState extends State<GasioneApp> {
         supportedLocales: const [Locale('en'), Locale('id')],
         path: 'packages/epeoplecare/assets/i18n',
         startLocale: widget.dependencies?.initialLocale,
+        saveLocale: false,
         fallbackLocale: const Locale('en'),
         child: AppRestart(
           child: AppShell(

@@ -9,16 +9,16 @@ import 'package:epeoplecare/provider/alert_provider.dart';
 import 'package:epeoplecare/provider/appearance_setting_provider.dart';
 import 'package:epeoplecare/provider/client_provider.dart';
 import 'package:epeoplecare/provider/enum_provider.dart';
+import 'package:epeoplecare/provider/preferences_provider.dart';
 import 'package:epeoplecare/provider/session_provider.dart';
 import 'package:epeoplecare/provider/string_provider.dart';
 import 'package:epeoplecare/repository/parameter_repository.dart';
 import 'package:epeoplecare/repository/repository.dart';
 import 'package:epeoplecare/view/home_page.dart';
 import 'package:flutter/material.dart';
-import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 import 'package:gasione_plugin_auth/gasione_plugin_auth.dart';
 import 'package:gasione_plugin_business_context/gasione_plugin_business_context.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'legacy_theme.dart';
 
@@ -26,7 +26,7 @@ import 'legacy_theme.dart';
 /// Auth and business-context services remain the owners of session restoration.
 final class LegacyEpcModule {
   LegacyEpcModule({
-    required SharedPreferences preferences,
+    required SecurePreferences preferences,
     required this.auth,
     required AppRuntime runtime,
     required PushTokenProvider notifications,
@@ -37,6 +37,7 @@ final class LegacyEpcModule {
     required this.directoryToken,
     this.onError,
   }) : _preferences = preferences {
+    PreferencesProvider.bind(preferences);
     Config.runtime = runtime;
     Config.notifications = notifications;
     Config.navigatorKey = navigatorKey;
@@ -60,7 +61,7 @@ final class LegacyEpcModule {
   }
 
   final AuthSession auth;
-  final SharedPreferences _preferences;
+  final SecurePreferences _preferences;
   final VoidCallback restartApp;
   final String directoryUrl;
   final Future<String> Function() directoryToken;
@@ -84,10 +85,9 @@ final class LegacyEpcModule {
     required Future<Result<AuthStatus>> Function(AccountKey) switchAccount,
     required Future<void> Function(BuildContext, AuthStatus) onAuthenticated,
   }) {
-    Config.openAccounts = (context) => showModalBottomSheet<void>(
+    Config.openAccounts = (context) => showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      builder: (_) => AuthAccountsSheet(
+      builder: (_) => AuthAccountsDialog(
         session: auth,
         switchAccount: switchAccount,
         onAuthenticated: onAuthenticated,
@@ -175,12 +175,19 @@ final class LegacyEpcModule {
     BuildContext context, {
     bool changePin = false,
   }) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) =>
-            AuthVerificationSettingsPage(session: auth, changePin: changePin),
-      ),
-    );
+    if (changePin) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) =>
+              AuthVerificationSettingsPage(session: auth, changePin: true),
+        ),
+      );
+    } else {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => AuthVerificationSettingsDialog(session: auth),
+      );
+    }
     if (!_disposed) _synchronizeVerification();
   }
 

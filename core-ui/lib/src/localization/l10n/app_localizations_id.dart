@@ -75,6 +75,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String validationMinLength(String field, int minLength) {
+    return '$field minimal $minLength karakter.';
+  }
+
+  @override
   String validationMaxLength(String field, int maxLength) {
     return '$field maksimal $maxLength karakter.';
   }
@@ -295,5 +300,124 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String appCopyright(int year) {
     return '© $year GASI:One';
+  }
+
+  @override
+  String get chooseFile => 'Pilih berkas';
+
+  @override
+  String get addAttachment => 'Tambah lampiran';
+
+  @override
+  String get removeAttachment => 'Hapus lampiran';
+
+  @override
+  String get attachment => 'Lampiran';
+
+  @override
+  String get attachmentRequirements => 'Persyaratan lampiran';
+
+  @override
+  String get attachmentDocumentType => 'Jenis dokumen';
+
+  @override
+  String get noAttachments => 'Tidak ada lampiran';
+
+  @override
+  String get attachmentZoomIn => 'Perbesar';
+
+  @override
+  String get attachmentZoomOut => 'Perkecil';
+
+  @override
+  String get rotateAttachment => 'Putar gambar';
+
+  @override
+  String get shareAttachment => 'Bagikan lampiran';
+
+  @override
+  String get shareFile => 'Bagikan';
+
+  @override
+  String get downloadFile => 'Unduh';
+
+  @override
+  String get attachmentPreviewFailed => 'Gambar tidak dapat ditampilkan.';
+
+  @override
+  String get attachmentShareFailed => 'Lampiran tidak dapat dibagikan.';
+
+  @override
+  String get attachmentSource => 'Pilih sumber lampiran';
+
+  @override
+  String get attachmentCamera => 'Kamera';
+
+  @override
+  String get attachmentPhotoLibrary => 'Galeri foto';
+
+  @override
+  String get attachmentFiles => 'Berkas';
+
+  @override
+  String get attachmentSourceFailed =>
+      'Sumber lampiran tidak dapat dibuka atau dibaca.';
+
+  @override
+  String get attachmentUploadFailed => 'Lampiran tidak dapat diunggah.';
+
+  @override
+  String get downloadAttachment => 'Unduh lampiran';
+
+  @override
+  String get attachmentDownloadFailed => 'Lampiran tidak dapat diunduh';
+
+  @override
+  String get invalidValue => 'Nilai tidak valid';
+
+  @override
+  String get yes => 'Ya';
+
+  @override
+  String get no => 'Tidak';
+
+  @override
+  String get clear => 'Hapus';
+
+  @override
+  String get clearSearch => 'Hapus pencarian';
+
+  @override
+  String get apply => 'Terapkan';
+
+  @override
+  String get requiredValue => 'Wajib diisi';
+
+  @override
+  String missingRequiredAttachments(String documents) {
+    return 'Lampiran wajib: $documents';
+  }
+
+  @override
+  String viewAttachment(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lihat ($count)',
+      one: 'Lihat',
+      zero: 'Lihat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String applySelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Terapkan ($count)',
+      zero: 'Terapkan',
+    );
+    return '$_temp0';
   }
 }

@@ -1,4 +1,5 @@
 import 'package:gasione_core_api/gasione_core_api.dart';
+import 'package:gasione_core_starter/src/network/api_error_mapper.dart';
 import 'package:gasione_core_starter/src/network/api_exception.dart';
 
 typedef ApiDataParser<T> = T Function(Object? json);
@@ -18,31 +19,19 @@ class ApiResponse<T> {
     ApiDataParser<T> parseData,
   ) {
     try {
-      final errors = _parseErrors(json['errors']);
       final success = json['success'];
       if (success is! bool) {
         throw const FormatException('Expected a boolean success value.');
       }
+      if (!success) throw ApiErrorMapper.fromResponseBody(json);
 
-      final response = ApiResponse<T>(
+      return ApiResponse<T>(
         success: success,
         message: json['message'] is String ? json['message'] as String : '',
         data: json.containsKey('data') ? parseData(json['data']) : null,
-        errors: errors,
+        errors: _parseErrors(json['errors']),
         timestamp: _parseTimestamp(json['timestamp']),
       );
-
-      if (!response.success) {
-        throw ApiException(
-          ApiExceptionType.badResponse,
-          message: response.message.isEmpty
-              ? (errors.isEmpty ? null : errors.first.message)
-              : response.message,
-          code: errors.isEmpty ? null : errors.first.code,
-          errors: errors,
-        );
-      }
-      return response;
     } on ApiException {
       rethrow;
     } on Object {

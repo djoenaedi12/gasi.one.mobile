@@ -29,6 +29,7 @@ Map<String, dynamic> flexHourJson({
   'medias': [
     {
       'id': 91,
+      'version': 0,
       'name': 'evidence.pdf',
       'content_type': 'application/pdf',
       'size': 123,
@@ -43,6 +44,7 @@ Map<String, dynamic> flexHourJson({
   ],
   'workflow': {
     'id': 21,
+    'version': 0,
     'apply_date': '2026-12-07 09:00:00',
     'workflow_details': [
       {

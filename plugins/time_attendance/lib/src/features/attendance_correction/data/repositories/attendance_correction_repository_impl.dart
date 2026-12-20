@@ -1,6 +1,5 @@
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 
-import '../../../../shared/requests/data/attendance_request_api_repository.dart';
 import '../../domain/entities/attendance_correction.dart';
 import '../../domain/entities/attendance_correction_draft.dart';
 import '../../domain/entities/attendance_correction_type_filter.dart';
@@ -9,7 +8,7 @@ import '../models/attendance_correction_model.dart';
 
 final class AttendanceCorrectionRepositoryImpl
     extends
-        AttendanceRequestApiRepository<
+        ApiWorkflowRequestRepository<
           AttendanceCorrection,
           AttendanceCorrectionDraft
         >

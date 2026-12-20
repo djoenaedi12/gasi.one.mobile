@@ -61,8 +61,21 @@ Object? _respond(AttendanceApiCall call) {
       return attendanceTestPage([]);
     case '/api/v1/workflow/node/getoverridenode':
       return [
-        {'id': 51, 'name': 'Manager', 'editable': true},
+        {
+          'id': 51,
+          'name': 'Manager',
+          'editable': false,
+          'version': 3,
+          'node_owner_type': 'EMPLOYEE',
+          'node_owners': [
+            {'owner_id': 8},
+          ],
+        },
       ];
+    case '/api/v1/employee':
+      return attendanceTestPage([
+        {'id': 8, 'name': 'Reviewer', 'code': 'E008', 'version': 5},
+      ]);
     case '/api/v1/shift':
       return attendanceTestPage([
         {
@@ -102,7 +115,10 @@ Future<AttendanceTestApi> _openWorkspace(WidgetTester tester) async {
   final module = TimeAttendanceFeatureModule(api: api, context: context);
   await tester.pumpWidget(
     PickerScope(
-      launcher: PickerRegistry(requestPickers(module.references)),
+      launcher: PickerRegistry([
+        attachmentPicker(),
+        ...referencePickers(module.references),
+      ]),
       child: MaterialApp(
         theme: AppTheme.light(),
         builder: AppLoading.init(),
@@ -248,7 +264,31 @@ void main() {
       await tester.ensureVisible(submit);
       await tester.tap(submit);
       await tester.pumpAndSettle();
+      expect(client.calls.where((call) => call.method == 'POST'), isEmpty);
+      final approver = find.byWidgetPredicate(
+        (widget) =>
+            widget is AppPickerFormField<EmployeeIdentity> &&
+            widget.label == 'Manager',
+      );
+      await tester.ensureVisible(approver);
+      await tester.tap(
+        find.descendant(of: approver, matching: find.byType(InkWell)),
+      );
+      await tester.pumpAndSettle();
+      final ownerLookup = client.calls.lastWhere(
+        (call) => call.path.endsWith('/api/v1/employee'),
+      );
+      expect(ownerLookup.values, containsPair('recordRule', 0));
+      expect(ownerLookup.values, containsPair('id', [8]));
+      await tester.tap(find.text('Reviewer'));
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
       final save = client.calls.singleWhere((call) => call.method == 'POST');
+      expect((save.values['workflow_executors'] as List).single, {
+        'node': {'id': 51, 'version': 3},
+        'executor': {'id': 8, 'name': 'Reviewer', 'code': 'E008', 'version': 5},
+      });
       expect(save.path, endsWith(flexHourEndpoint));
       expect(save.values['workflow_status'], 'SUBMITTED');
       expect(save.values['effective_date'], isA<String>());
@@ -329,7 +369,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.byType(RequestSummaryFields),
+          of: find.byType(AppSummaryFields),
           matching: find.text('Night schedule · 22:00 – 06:00 (+1 day)'),
         ),
         findsOneWidget,
@@ -339,7 +379,7 @@ void main() {
       final command = client.calls.singleWhere((call) => call.method == 'POST');
       expect(command.path, endsWith('$flexHourEndpoint/approval'));
       expect(command.values['workflow_status'], 'APPROVED');
-      expect(command.values['workflow'], {'id': 21});
+      expect(command.values['workflow'], flexHourJson()['workflow']);
       expect(command.values['remark'], isEmpty);
       await _finishResult(tester, 'Approved');
     },

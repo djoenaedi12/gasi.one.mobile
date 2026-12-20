@@ -1,5 +1,4 @@
 import 'package:gasione_core_starter/gasione_core_starter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../company/data/datasources/company_local_data_source.dart';
 import '../../company/data/datasources/company_remote_data_source.dart';
@@ -15,7 +14,7 @@ import 'staged_auth_provider.dart';
 /// Owns the snapshots and credential transitions for adding or switching accounts.
 final class AccountSessionManager {
   AccountSessionManager({
-    required SharedPreferences preferences,
+    required SecurePreferences preferences,
     required this._companyStorage,
     required this._remote,
     required this._sessions,
@@ -25,7 +24,7 @@ final class AccountSessionManager {
   }) : _preferences = preferences,
        _group = AccountGroupStore(preferences);
 
-  final SharedPreferences _preferences;
+  final SecurePreferences _preferences;
   final CompanyLocalDataSource _companyStorage;
   final CompanyRemoteDataSource _remote;
   final InstalledSessionStorage _sessions;

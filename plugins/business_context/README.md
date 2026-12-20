@@ -1,8 +1,14 @@
 # business_context
 
 `BusinessContextService` memakai tenant API yang diberikan host untuk memuat
-user, permission, license, timezone, dan registrasi push. Fitur membaca context
-aktif dari kontrak `BusinessContextProvider`.
+current user dari `/oauth/user`, permission, license, parameter perusahaan,
+dan registrasi push. Fitur membaca context aktif dari `BusinessContextProvider`.
+
+`TIMEZONE`, `SHOW_DISABLED_MENU`, dan `SWITCH_ACCOUNT` di-cache per company
+dan base URL. Login memperbarui nilai dari API, restore dan switch account
+menggunakan cache dengan fallback API jika kosong. Kegagalan API memakai
+cache atau default; `isManager` selalu diperiksa melalui API dengan fallback
+`false`.
 
 Telusuri [BusinessContextService](lib/src/application/business_context_service.dart)
 dan [BusinessContextLoader](lib/src/application/business_context_loader.dart).

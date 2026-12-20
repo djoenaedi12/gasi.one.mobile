@@ -21,6 +21,7 @@ Map<String, dynamic> correctionJson({
   'medias': [
     {
       'id': 91,
+      'version': 2,
       'name': 'evidence.pdf',
       'content_type': 'application/pdf',
       'size': 123,
@@ -35,6 +36,7 @@ Map<String, dynamic> correctionJson({
   ],
   'workflow': {
     'id': 21,
+    'version': 3,
     'apply_date': '2026-12-08 09:00:00',
     'workflow_details': [
       {

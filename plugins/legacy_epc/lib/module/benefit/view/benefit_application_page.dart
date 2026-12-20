@@ -72,6 +72,7 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
   final _assigneeController = TextEditingController();
   bool _assignment = false;
   Employee? _assignee;
+  BenefitTransaction? _benefitRequest;
 
   @override
   void initState() {
@@ -86,24 +87,55 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
     personalRequests.add(dropdownYes);
     personalRequests.add(dropdownNo);
     if (widget.benefitRequest != null) {
-      _valPersonalRequest = widget.benefitRequest!.personalRequest;
-      _remarkController.text = widget.benefitRequest!.description ?? "";
-      _alternateAttachment = widget.benefitRequest!.attachment;
-      renderHistory(widget.benefitRequest!.workflow!.workflowDetails);
-      _customValues = widget.benefitRequest!.customValues;
-      _initWorkflowExecutor(widget.benefitRequest!.workflow!.workflowExecutors);
-      benefitTransactionDetails = widget.benefitRequest!.benefitTransactionDetails;
-      _valEmployeeDependent = widget.benefitRequest!.employeeDependent;
-      _calculateApprovedAmount();
-      _medias = widget.benefitRequest!.medias;
-      _assignment = widget.benefitRequest!.assignment!;
-      _assignee = widget.benefitRequest!.assignee;
-      if(_assignee != null) {
-        _assigneeController.text = "${_assignee!.code} ${_assignee!.name}";
-      }
+      _benefitRequest = widget.benefitRequest;
+      _populateBenefitRequest(widget.benefitRequest!);
+      _loadBenefitRequest();
     } else {
       _initCustomField();
       _initWorkflowExecutor(null);
+    }
+  }
+
+  Future<void> _loadBenefitRequest() async {
+    try {
+      BenefitTransaction? benefitRequest = await benefitsRequestRepository.findById(id: _benefitRequest!.id);
+      if(benefitRequest == null || !mounted) return;
+
+      _benefitRequest = benefitRequest;
+      _populateBenefitRequest(benefitRequest);
+    } catch (e) {
+      // Keep displaying the summary data if the detail request fails.
+    }
+  }
+
+  void _populateBenefitRequest(BenefitTransaction benefitRequest) {
+    void populate() {
+      _valPersonalRequest = benefitRequest.personalRequest;
+      _remarkController.text = benefitRequest.description ?? "";
+      _alternateAttachment = benefitRequest.attachment;
+      _customValues = benefitRequest.customValues;
+      benefitTransactionDetails = benefitRequest.benefitTransactionDetails;
+      _valEmployeeDependent = benefitRequest.employeeDependent;
+      _medias = benefitRequest.medias;
+      _assignment = benefitRequest.assignment!;
+      _assignee = benefitRequest.assignee;
+      if(_assignee != null) {
+        _assigneeController.text = "${_assignee!.code} ${_assignee!.name}";
+      }
+    }
+    if(mounted) {
+      setState(populate);
+    } else {
+      populate();
+    }
+    renderHistory(benefitRequest.workflow!.workflowDetails);
+    _workflowExecutors.clear();
+    _initWorkflowExecutor(benefitRequest.workflow!.workflowExecutors);
+    requestedAmount = 0;
+    approvedAmount = 0;
+    for (var detail in benefitTransactionDetails) {
+      requestedAmount += detail.requestedAmount;
+      approvedAmount += detail.approvedAmount ?? 0;
     }
   }
 
@@ -210,8 +242,8 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
         for (var i = 0; i < value.length; i++) {
           Dropdown dropdown =
               Dropdown(value: value[i], label: value[i].name);
-          if (widget.benefitRequest != null &&
-              widget.benefitRequest!.employeeDependent!.id == value[i].id) {
+          if (_benefitRequest != null &&
+              _benefitRequest!.employeeDependent?.id == value[i].id) {
             _valEmployeeDependent = dropdown.value;
           }
 
@@ -233,16 +265,16 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
       parameters["remark"] = remark;
 
       BenefitTransaction benefitRequest = BenefitTransaction(
-        widget.benefitRequest != null ? widget.benefitRequest!.id : null,
-        widget.benefitRequest != null ? widget.benefitRequest!.creator : null,
-        widget.benefitRequest != null ? widget.benefitRequest!.creationTime : null,
-        widget.benefitRequest != null ? widget.benefitRequest!.updater : null,
-        widget.benefitRequest != null ? widget.benefitRequest!.updateTime : null,
-        widget.benefitRequest != null ? widget.benefitRequest!.version : null,
+        _benefitRequest != null ? _benefitRequest!.id : null,
+        _benefitRequest != null ? _benefitRequest!.creator : null,
+        _benefitRequest != null ? _benefitRequest!.creationTime : null,
+        _benefitRequest != null ? _benefitRequest!.updater : null,
+        _benefitRequest != null ? _benefitRequest!.updateTime : null,
+        _benefitRequest != null ? _benefitRequest!.version : null,
         _customValues,
         Config.excludeOldAttachment(_medias),
-        widget.benefitRequest != null ? widget.benefitRequest!.workflow : null,
-        widget.benefitRequest != null ? widget.benefitRequest!.requestNo : null,
+        _benefitRequest != null ? _benefitRequest!.workflow : null,
+        _benefitRequest != null ? _benefitRequest!.requestNo : null,
         workflowStatus,
         Config.user!.employee,
         Config.oldAttachment(_alternateAttachment, _medias),
@@ -254,15 +286,15 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
         _valPersonalRequest!,
         // Jika benefitRequest == null / create baru set nilai request date dengan tanggal hari ini
         // Jika  benefitRequest != null / edit data set nilai request date dengan nilai sebelumnya
-        widget.benefitRequest != null ? widget.benefitRequest!.requestedDate : DateProvider.convertDate2Str(DateProvider.getCurrentDateMidnight(), "yyyy-MM-dd HH:mm:ss"),
+        _benefitRequest != null ? _benefitRequest!.requestedDate : DateProvider.convertDate2Str(DateProvider.getCurrentDateMidnight(), "yyyy-MM-dd HH:mm:ss"),
         requestedAmount,
         approvedAmount,
         _valEmployeeDependent,
         benefitTransactionDetails,
       );
 
-      if (widget.benefitRequest != null) {
-        benefitsRequestRepository.update(id: widget.benefitRequest!.id!, entity: benefitRequest).then((value) {
+      if (_benefitRequest != null) {
+        benefitsRequestRepository.update(id: _benefitRequest!.id!, entity: benefitRequest).then((value) {
           EasyLoading.dismiss();
           Navigator.push(
             context,
@@ -483,6 +515,7 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
                               benefitTransactionDetails: tmp,
                               employee: _assignment ? _assignee : Config.user!.employee,
                               employeeDependent: _valEmployeeDependent,
+                              benefitTransaction: _benefitRequest,
                             ),
                           ),
                         ).then((value) {
@@ -578,7 +611,12 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
                                     Text(NumberProvider.decimalFormatDouble(detail.balance)),
                                   ],
                                 ),
-                              )
+                              ),
+                              MultipleAttachmentPage(
+                                medias: detail.medias,
+                                padding: 0,
+                                requirementsConfig: detail.benefit!.config,
+                              ),
                             ],
                           ),
                         );
@@ -640,7 +678,7 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 10.0),
                       child: CustomValuesPage(
                         customValues: _customValues,
-                        editMode: widget.benefitRequest != null ? true : false,
+                        editMode: _benefitRequest != null ? true : false,
                       ),
                     ),
                     ApprovalHistoryPage(
@@ -675,11 +713,11 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
                             context: context,
                             builder: (BuildContext bc) {
                               return ApprovalProcess(
-                                workflowStatus: widget.benefitRequest != null
-                                    ? widget.benefitRequest!.workflowStatus
+                                workflowStatus: _benefitRequest != null
+                                    ? _benefitRequest!.workflowStatus
                                     : null,
-                                workflow: widget.benefitRequest != null
-                                    ? widget.benefitRequest!.workflow
+                                workflow: _benefitRequest != null
+                                    ? _benefitRequest!.workflow
                                     : null,
                               );
                             },
@@ -695,11 +733,11 @@ class _BenefitApplicationPageState extends State<BenefitApplicationPage> {
                           context: context,
                           builder: (BuildContext bc) {
                             return ApprovalProcess(
-                              workflowStatus: widget.benefitRequest != null
-                                  ? widget.benefitRequest!.workflowStatus
+                              workflowStatus: _benefitRequest != null
+                                  ? _benefitRequest!.workflowStatus
                                   : null,
-                              workflow: widget.benefitRequest != null
-                                  ? widget.benefitRequest!.workflow
+                              workflow: _benefitRequest != null
+                                  ? _benefitRequest!.workflow
                                   : null,
                             );
                           },

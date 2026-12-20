@@ -26,6 +26,7 @@ class Benefit extends BaseModel {
   bool exceedLimit;
   bool nonBalance;
   SalaryComponent? salaryComponent;
+  String? config;
 
   Benefit(
     id,
@@ -53,6 +54,7 @@ class Benefit extends BaseModel {
     this.exceedLimit,
     this.nonBalance,
     this.salaryComponent,
+    this.config,
   ): super(id, creator, creationTime, updater, updateTime, version, customValues, medias);
 
   static Benefit? fromJson(dynamic json) {
@@ -84,6 +86,7 @@ class Benefit extends BaseModel {
       json['exceed_limit'],
       json['non_balance'],
       SalaryComponent.fromJson(json['salary_component']),
+      json['config'],
     );
   }
 
@@ -114,6 +117,7 @@ class Benefit extends BaseModel {
       "exceed_limit" : exceedLimit,
       "non_balance" : nonBalance,
       "salary_component" : salaryComponent,
+      "config" : config,
     };
   }
 }

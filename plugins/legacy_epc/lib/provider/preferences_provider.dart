@@ -1,32 +1,33 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gasione_core_starter/gasione_core_starter.dart';
 
 class PreferencesProvider {
-  
+  static SecurePreferences? _preferences;
+
+  /// The host and EPC providers share one hydrated secure preference cache.
+  static void bind(SecurePreferences preferences) {
+    _preferences = preferences;
+  }
+
+  static Future<SecurePreferences> get instance async =>
+      _preferences ?? (throw StateError('Legacy preferences are not initialized.'));
+
   Future<bool> setSharedPref(String key, String value) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setString(key, value);
-    return true;
+    return (await instance).setString(key, value);
   }
 
   Future<bool> setSharedPrefInt(String key, int value) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.setInt(key, value);
-    return true;
+    return (await instance).setInt(key, value);
   }
 
   Future<String?> getSharedPref(String key) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    return prefs.getString(key);
+    return (await instance).getString(key);
   }
 
   Future<int?> getSharedPrefInt(String key) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(key);
+    return (await instance).getInt(key);
   }
 
   Future<bool> removeSharedPref(String key) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    prefs.remove(key);
-    return true;
+    return (await instance).remove(key);
   }
 }

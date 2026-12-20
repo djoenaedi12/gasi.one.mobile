@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
 import '../../design_system/components/surfaces/app_card.dart';
+import '../../design_system/components/surfaces/app_initial_avatar.dart';
 import '../../design_system/foundations/app_colors.dart';
 import '../../design_system/foundations/app_spacing.dart';
 import '../../design_system/foundations/app_typography.dart';
-import 'request_components.dart';
 
 /// Request-list card layout shared by loaded content and skeletons.
 class RequestListCard extends StatelessWidget {
@@ -53,7 +53,7 @@ class RequestListCard extends StatelessWidget {
             Row(
               spacing: AppSpacing.xs,
               children: [
-                RequestEmployeeAvatar(name: employee.name, size: 36),
+                AppInitialAvatar(name: employee.name, size: 36),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

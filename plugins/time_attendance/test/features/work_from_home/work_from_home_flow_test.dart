@@ -4,15 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/domain/attendance_request.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/data/models/work_from_home_model.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home_draft.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/domain/attendance_employee_filter.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/entities/work_from_home_location_filter.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/domain/repositories/work_from_home_repository.dart';
-import 'package:gasione_plugin_time_attendance/src/shared/requests/presentation/attendance_detail_cubit.dart';
 import 'package:gasione_plugin_time_attendance/src/features/work_from_home/presentation/pages/work_from_home_page.dart';
 import 'package:gasione_plugin_time_attendance/src/localization/l10n/time_attendance_localizations.dart';
 
@@ -102,7 +99,11 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
   final ownerQueries = <({int workflowId, int nodeId, int page, int size})>[];
   int get submissionLoads => submissionQueries.length;
   Completer<Result<double>>? pendingDuration;
+  Completer<Result<WorkFromHome>>? pendingSave;
   Completer<Result<void>>? pendingCommand;
+  Completer<Result<List<CustomFieldDefinition>>>? pendingCustomFields;
+  Completer<Result<List<WorkflowOverrideExecutor>>>? pendingOverrideNodes;
+  Completer<Result<List<WorkflowApprovalNode>>>? pendingApprovalFlow;
   var approvalFlowFails = false;
   List<WorkflowApprovalNode> approvalNodes = const [
     WorkflowApprovalNode(id: 51, name: 'Manager', ownerName: 'Reviewer'),
@@ -153,6 +154,7 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
   @override
   Future<Result<List<WorkflowApprovalNode>>> approvalFlow(int requestId) async {
     loadedApprovalFlows.add(requestId);
+    if (pendingApprovalFlow case final pending?) return pending.future;
     return approvalFlowFails
         ? const FailureResult(NetworkFailure())
         : Success(approvalNodes);
@@ -186,23 +188,28 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
   }
 
   @override
-  Future<Result<List<CustomFieldDefinition>>> customFields() async =>
-      const Success([
-        CustomFieldDefinition(
-          id: 5,
-          name: 'Work category',
-          type: 'LIST',
-          required: false,
-          editable: true,
-          defaultValue: 'Remote',
-          options: [CustomFieldOption('Remote', 'Remote work')],
-        ),
-      ]);
+  Future<Result<List<CustomFieldDefinition>>> customFields() async {
+    if (pendingCustomFields case final pending?) return pending.future;
+    return const Success([
+      CustomFieldDefinition(
+        id: 5,
+        name: 'Work category',
+        type: 'LIST',
+        required: false,
+        editable: true,
+        defaultValue: 'Remote',
+        options: [CustomFieldOption('Remote', 'Remote work')],
+      ),
+    ]);
+  }
 
   @override
-  Future<Result<List<AttendanceRequestExecutor>>> overrideExecutors(
+  Future<Result<List<WorkflowOverrideExecutor>>> overrideExecutors(
     int employeeId,
-  ) async => Success(request.executors);
+  ) async {
+    if (pendingOverrideNodes case final pending?) return pending.future;
+    return Success(request.executors);
+  }
 
   @override
   Future<Result<double>> calculateDuration({
@@ -220,6 +227,7 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
     required WorkflowAction action,
   }) async {
     saves.add((id: null, draft: draft, action: action));
+    if (pendingSave case final pending?) return pending.future;
     return Success(request);
   }
 
@@ -230,6 +238,7 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
     required WorkflowAction action,
   }) async {
     saves.add((id: id, draft: draft, action: action));
+    if (pendingSave case final pending?) return pending.future;
     return Success(request);
   }
 
@@ -264,7 +273,10 @@ Future<void> _openWorkspace(
   final references = _References();
   await tester.pumpWidget(
     PickerScope(
-      launcher: PickerRegistry(requestPickers(references)),
+      launcher: PickerRegistry([
+        attachmentPicker(),
+        ...referencePickers(references),
+      ]),
       child: MaterialApp(
         theme: AppTheme.light(),
         builder: AppLoading.init(),
@@ -347,6 +359,14 @@ void main() {
           false,
           'REVOKED',
           'Request revocation',
+          'Request revocation?',
+          'Send request',
+        ),
+        (
+          'APPROVED',
+          true,
+          'REVOKED',
+          'Revoke',
           'Revoke this approval?',
           'Revoke',
         ),
@@ -359,6 +379,17 @@ void main() {
         if (approval) {
           await tester.tap(find.text('Approvals'));
           await tester.pumpAndSettle();
+          if (status == 'APPROVED') {
+            await tester.tap(find.widgetWithText(RequestFilterChip, 'Pending'));
+            await tester.pumpAndSettle();
+            await tester.tap(
+              find.descendant(
+                of: find.byType(AppDialog),
+                matching: find.text('Approved'),
+              ),
+            );
+            await tester.pumpAndSettle();
+          }
         }
         await tester.tap(find.text('WFH-0011'));
         await tester.pumpAndSettle();
@@ -446,8 +477,8 @@ void main() {
     await _openWorkspace(tester, repository);
     await tester.tap(find.text('WFH-0011'));
     await tester.pumpAndSettle();
-    final fields = tester.widget<RequestSummaryFields>(
-      find.byType(RequestSummaryFields),
+    final fields = tester.widget<AppSummaryFields>(
+      find.byType(AppSummaryFields),
     );
     expect(fields.fields, contains((label: 'Location', value: '—')));
   });
@@ -710,7 +741,7 @@ void main() {
       isTrue,
     );
     final employeeSearch = find.descendant(
-      of: find.byType(RequestReferencePickerContent),
+      of: find.byType(ReferencePickerContent),
       matching: find.byType(TextField),
     );
     await tester.enterText(employeeSearch, 'second');
@@ -727,7 +758,7 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Apply (2)'));
     await tester.pumpAndSettle();
     List<int> selectedEmployeeIds() =>
-        AttendanceEmployeeFilter.read(repository.approvalQueries.last)
+        RequestEmployeeFilter.read(repository.approvalQueries.last)
             .map((employee) => employee.id)
             .toList();
     expect(selectedEmployeeIds(), [9, 11]);
@@ -799,10 +830,19 @@ void main() {
       find.byType(RequestDetailScaffold),
     );
     expect(detail.actions, isEmpty);
-    final requestedFor = find.widgetWithText(
-      RequestFormSection,
-      'Requested for',
+    expect(tester.widget<AppBar>(find.byType(AppBar)).bottom, isNotNull);
+    expect(
+      tester
+          .widget<Divider>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(Divider),
+            ),
+          )
+          .thickness,
+      1,
     );
+    final requestedFor = find.widgetWithText(AppFormSection, 'Requested for');
     expect(
       find.descendant(of: requestedFor, matching: find.text('Self')),
       findsOneWidget,
@@ -811,13 +851,13 @@ void main() {
       find.descendant(of: requestedFor, matching: find.text('Employee')),
       findsNothing,
     );
-    expect(find.widgetWithText(RequestFormSection, 'Dates'), findsOneWidget);
+    expect(find.widgetWithText(AppFormSection, 'Dates'), findsOneWidget);
     expect(
-      find.widgetWithText(RequestFormSection, 'Where you will work'),
+      find.widgetWithText(AppFormSection, 'Where you will work'),
       findsOneWidget,
     );
     expect(
-      find.widgetWithText(RequestFormSection, 'Reason and attachment'),
+      find.widgetWithText(AppFormSection, 'Reason and attachment'),
       findsOneWidget,
     );
     expect(find.text('Remote work'), findsOneWidget);
@@ -911,10 +951,7 @@ void main() {
     await tester.tap(find.text('View details'));
     await tester.pumpAndSettle();
 
-    final requestedFor = find.widgetWithText(
-      RequestFormSection,
-      'Requested for',
-    );
+    final requestedFor = find.widgetWithText(AppFormSection, 'Requested for');
     expect(
       find.descendant(of: requestedFor, matching: find.text('Colleague')),
       findsOneWidget,
@@ -931,7 +968,7 @@ void main() {
   });
 
   testWidgets(
-    'both approval timelines show the latest activity and its remark per node',
+    'approval flow shows latest stages and details retain all executed history',
     (tester) async {
       Map<String, Object?> activity(
         int id,
@@ -975,6 +1012,12 @@ void main() {
                 remark: 'Verified the schedule',
               ),
               activity(5, 41, 'SUBMITTED', 22, 'Applicant'),
+              {
+                'id': 7,
+                'node': {'id': 53},
+                'workflow_status': 'APPROVAL_PROCESS',
+                'executor': {'id': 7, 'name': 'Future reviewer'},
+              },
             ],
           },
         })
@@ -1005,6 +1048,8 @@ void main() {
 
       void expectTimeline() {
         final timeline = find.byType(RequestApprovalTimeline);
+        Finder within(Finder matching) =>
+            find.descendant(of: timeline, matching: matching);
         expect(timeline, findsOneWidget);
         expect(
           find.descendant(
@@ -1013,9 +1058,9 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.textContaining('Submitted ·'), findsOneWidget);
-        expect(find.textContaining('Approved ·'), findsOneWidget);
-        expect(find.text('Actual reviewer'), findsOneWidget);
+        expect(within(find.textContaining('Submitted ·')), findsOneWidget);
+        expect(within(find.textContaining('Approved ·')), findsOneWidget);
+        expect(within(find.text('Actual reviewer')), findsOneWidget);
         expect(
           find.descendant(
             of: timeline,
@@ -1023,15 +1068,16 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.text('Previous review remark'), findsNothing);
-        expect(find.text('Previous reviewer'), findsNothing);
-        expect(find.text('Previous lead'), findsNothing);
-        expect(find.text('Current lead'), findsOneWidget);
-        expect(find.text('Waiting'), findsOneWidget);
-        expect(find.text('+2'), findsOneWidget);
+        expect(within(find.text('Previous review remark')), findsNothing);
+        expect(within(find.text('Previous reviewer')), findsNothing);
+        expect(within(find.text('Previous lead')), findsNothing);
+        expect(within(find.text('Current lead')), findsOneWidget);
+        expect(within(find.text('Waiting')), findsOneWidget);
+        expect(within(find.text('+2')), findsOneWidget);
       }
 
       expectTimeline();
+      expect(find.byType(RequestApprovalHistory), findsNothing);
       await tester.tap(find.text('+2'));
       await tester.pumpAndSettle();
       expect(repository.ownerQueries.single, (
@@ -1069,8 +1115,159 @@ void main() {
       expect(repository.loadedApprovalFlows, [11, 11]);
       expect(repository.ownerQueries, hasLength(2));
       expectTimeline();
+      await tester.scrollUntilVisible(
+        find.text('Approval history'),
+        200,
+        scrollable: detailScroll,
+      );
+      final history = find.byType(RequestApprovalHistory);
+      expect(history, findsOneWidget);
+      Finder historyText(String value) =>
+          find.descendant(of: history, matching: find.text(value));
+      expect(historyText('Applicant'), findsNothing);
+      expect(
+        find.descendant(of: history, matching: find.byIcon(Icons.expand_more)),
+        findsOneWidget,
+      );
+      await tester.tap(historyText('Approval history'));
+      await tester.pumpAndSettle();
+      expect(historyText('Applicant'), findsNWidgets(3));
+      expect(historyText('Previous reviewer'), findsOneWidget);
+      expect(historyText('Previous review remark'), findsOneWidget);
+      expect(historyText('Previous lead'), findsOneWidget);
+      expect(historyText('Verified the schedule'), findsOneWidget);
+      expect(historyText('Future reviewer'), findsNothing);
+      expect(
+        tester
+            .widgetList<RequestStatusBadge>(
+              find.descendant(
+                of: history,
+                matching: find.byType(RequestStatusBadge),
+              ),
+            )
+            .map((badge) => badge.status),
+        [
+          WorkflowStatus.submitted,
+          WorkflowStatus.approved,
+          WorkflowStatus.approved,
+          WorkflowStatus.pulledBack,
+          WorkflowStatus.submitted,
+          WorkflowStatus.approved,
+        ],
+      );
+      await tester.ensureVisible(historyText('Approval history'));
+      await tester.tap(historyText('Approval history'));
+      await tester.pumpAndSettle();
+      expect(historyText('Previous review remark'), findsNothing);
     },
   );
+
+  testWidgets('form and override node loading use skeletons', (tester) async {
+    final customFields = Completer<Result<List<CustomFieldDefinition>>>();
+    final overrideNodes = Completer<Result<List<WorkflowOverrideExecutor>>>();
+    final repository = _Repository()
+      ..pendingCustomFields = customFields
+      ..pendingOverrideNodes = overrideNodes;
+    await _openWorkspace(tester, repository, screen: const Size(390, 844));
+    await tester.tap(find.text('New Work From Remote'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.byType(RequestFormScaffold), findsOneWidget);
+    expect(find.byType(AppFieldSkeleton), findsWidgets);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppPickerFormField<RequestReference>), findsNothing);
+    final submit = find.widgetWithText(AppButton, 'Submit');
+    expect(tester.widget<AppButton>(submit).onPressed, isNull);
+    expect(AppLoading.isVisible, isFalse);
+
+    customFields.complete(const Success([]));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(AppPickerFormField<RequestReference>), findsOneWidget);
+    final approvals = find.widgetWithText(AppFormSection, 'Approval flow');
+    expect(
+      find.descendant(of: approvals, matching: find.byType(AppFieldSkeleton)),
+      findsOneWidget,
+    );
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(AppLoading.isVisible, isFalse);
+
+    overrideNodes.complete(Success(repository.request.executors));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFieldSkeleton), findsNothing);
+    expect(find.byType(AppPickerFormField<EmployeeIdentity>), findsOneWidget);
+  });
+
+  testWidgets('detail and approval flow load with their own skeletons', (
+    tester,
+  ) async {
+    final pendingFlow = Completer<Result<List<WorkflowApprovalNode>>>();
+    final repository = _Repository()..pendingApprovalFlow = pendingFlow;
+    await _openWorkspace(tester, repository, screen: const Size(390, 844));
+    await tester.tap(find.text('WFH-0011'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(RequestApprovalTimelineSkeleton), findsOneWidget);
+    expect(AppLoading.isVisible, isFalse);
+
+    repository.pendingApprovalFlow = null;
+    pendingFlow.complete(Success(repository.approvalNodes));
+    await tester.pumpAndSettle();
+    expect(find.byType(RequestApprovalTimelineSkeleton), findsNothing);
+
+    final pendingDetail = Completer<Result<WorkFromHome>>();
+    repository.pendingFind = pendingDetail;
+    await tester.tap(find.text('View details'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(RequestDetailScaffold), findsOneWidget);
+    expect(find.byType(AppFieldSkeleton), findsWidgets);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(AppLoading.isVisible, isFalse);
+
+    repository.pendingFind = null;
+    pendingDetail.complete(Success(repository.request));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFieldSkeleton), findsNothing);
+    expect(find.byType(AppDetailValue), findsWidgets);
+  });
+
+  testWidgets('edit refresh and form preparation use skeletons', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    await _openWorkspace(tester, repository, screen: const Size(390, 844));
+    await tester.tap(find.text('WFH-0011'));
+    await tester.pumpAndSettle();
+    final pendingDetail = Completer<Result<WorkFromHome>>();
+    repository.pendingFind = pendingDetail;
+    await tester.tap(find.byTooltip('Edit Work From Remote'));
+    await tester.pump();
+    expect(
+      tester
+          .widget<RequestSummaryDialog>(find.byType(RequestSummaryDialog))
+          .loadingContent,
+      isTrue,
+    );
+    expect(AppLoading.isVisible, isFalse);
+
+    final pendingFields = Completer<Result<List<CustomFieldDefinition>>>();
+    repository.pendingCustomFields = pendingFields;
+    repository.pendingFind = null;
+    pendingDetail.complete(Success(repository.request));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(RequestFormScaffold), findsOneWidget);
+    expect(find.byType(AppFieldSkeleton), findsWidgets);
+    expect(AppLoading.isVisible, isFalse);
+    expect(repository.loadedApprovalFlows, [11]);
+
+    pendingFields.complete(const Success([]));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFieldSkeleton), findsNothing);
+    expect(find.byType(AppPickerFormField<RequestReference>), findsOneWidget);
+  });
 
   testWidgets('approval summary waits for fresh data and can retry', (
     tester,
@@ -1240,6 +1437,7 @@ void main() {
     final command = repository.commands.single;
     expect(command.action, WorkflowAction.sendBack);
     expect(command.workflowId, 21);
+    expect(command.workflowReference['version'], 0);
     expect(command.sendBackDetailId, 31);
     expect(command.remark, 'Update the dates');
   });
@@ -1255,6 +1453,13 @@ void main() {
     (
       action: WorkflowAction.revoke,
       actionLabel: 'Request revocation',
+      title: 'Request revocation?',
+      hint: 'Why is it being revoked?',
+      confirmLabel: 'Send request',
+    ),
+    (
+      action: WorkflowAction.revokeApproval,
+      actionLabel: 'Revoke',
       title: 'Revoke this approval?',
       hint: 'Why is it being revoked?',
       confirmLabel: 'Revoke',
@@ -1263,15 +1468,29 @@ void main() {
     testWidgets('${scenario.actionLabel} confirms with a remark field', (
       tester,
     ) async {
-      final isRevocation = scenario.action == WorkflowAction.revoke;
+      final isRequestRevocation = scenario.action == WorkflowAction.revoke;
+      final isRevocation =
+          isRequestRevocation ||
+          scenario.action == WorkflowAction.revokeApproval;
       final response = Completer<Result<void>>();
       final repository = _Repository()
         ..status = isRevocation ? 'APPROVED' : 'APPROVAL_PROCESS'
         ..pendingCommand = response;
       await _openWorkspace(tester, repository, screen: const Size(390, 844));
-      if (!isRevocation) {
+      if (!isRequestRevocation) {
         await tester.tap(find.text('Approvals'));
         await tester.pumpAndSettle();
+        if (scenario.action == WorkflowAction.revokeApproval) {
+          await tester.tap(find.widgetWithText(RequestFilterChip, 'Pending'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppDialog),
+              matching: find.text('Approved'),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
       }
       await tester.tap(find.text('WFH-0011'));
       await tester.pumpAndSettle();
@@ -1319,13 +1538,18 @@ void main() {
 
       final command = repository.commands.single;
       expect(command.action, scenario.action);
+      expect(command.workflowReference['version'], 0);
       expect(command.remark, isRevocation ? '' : 'Update the dates');
       await _dismissResult(
         tester,
         status: isRevocation
             ? AppResultStatus.success
             : AppResultStatus.failure,
-        title: isRevocation ? 'Revoked' : null,
+        title: isRequestRevocation
+            ? 'Revocation requested'
+            : isRevocation
+            ? 'Revoked'
+            : null,
       );
       expect(
         find.byType(RequestSummaryDialog),
@@ -1542,10 +1766,23 @@ void main() {
     await tester.pumpAndSettle();
     final formAppBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(formAppBar.actions, isNull);
+    expect(listAppBar.bottom, isNull);
+    expect(formAppBar.bottom, isNotNull);
+    expect(
+      tester
+          .widget<Divider>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byType(Divider),
+            ),
+          )
+          .thickness,
+      1,
+    );
     expect(formAppBar.backgroundColor, listAppBar.backgroundColor);
     expect(formAppBar.foregroundColor, listAppBar.foregroundColor);
     expect(
-      find.widgetWithText(RequestFormSection, 'Approval flow'),
+      find.widgetWithText(AppFormSection, 'Approval flow'),
       findsOneWidget,
     );
     final draftButton = find.widgetWithText(AppButton, 'Save draft');
@@ -1556,7 +1793,11 @@ void main() {
     await tester.tap(assignment);
     await tester.pumpAndSettle();
     expect(find.text('Choose employee'), findsOneWidget);
-    final assignee = find.byType(AppPickerFormField<EmployeeIdentity>);
+    final assignee = find.byWidgetPredicate(
+      (widget) =>
+          widget is AppPickerFormField<EmployeeIdentity> &&
+          widget.label == 'Assignee',
+    );
     expect(
       find.descendant(of: assignee, matching: find.byIcon(Icons.chevron_right)),
       findsOneWidget,
@@ -1647,7 +1888,14 @@ void main() {
     );
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    final approver = find.text('Manager');
+    final approver = find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) =>
+            widget is AppPickerFormField<EmployeeIdentity> &&
+            widget.label == 'Manager',
+      ),
+      matching: find.byType(InkWell),
+    );
     await tester.ensureVisible(approver);
     await tester.pumpAndSettle();
     await tester.tap(approver);
@@ -1657,6 +1905,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(dialog, findsNothing);
     expect(find.text('Alternate approver'), findsOneWidget);
+    final pendingSave = Completer<Result<WorkFromHome>>();
+    repository.pendingSave = pendingSave;
+    await tester.tap(submitButton);
+    await tester.pump();
+    expect(AppLoading.isVisible, true);
+    expect(tester.widget<AppButton>(submitButton).onPressed, isNull);
+    expect(repository.saves, hasLength(1));
+    pendingSave.complete(
+      const FailureResult(
+        HttpFailure(message: 'Your request collide with another request'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Your request collide with another request'),
+      findsOneWidget,
+    );
+    await _dismissResult(
+      tester,
+      status: AppResultStatus.failure,
+      title: 'Operation failed.',
+    );
+    expect(tester.widget<AppButton>(submitButton).onPressed, isNotNull);
+    expect(find.text('Focus work'), findsOneWidget);
+    repository.pendingSave = null;
     repository.submissionPendingTotal = 4;
     await tester.tap(submitButton);
     await tester.pumpAndSettle();
@@ -1672,17 +1945,11 @@ void main() {
       findsOneWidget,
     );
     final divider = find.descendant(of: result, matching: find.byType(Divider));
-    final done = find.descendant(
-      of: result,
-      matching: find.widgetWithText(AppButton, 'Done'),
-    );
-    expect(
-      tester.getBottomLeft(divider).dy,
-      lessThan(tester.getTopLeft(done).dy),
-    );
+    expect(divider, findsNothing);
     await _dismissResult(tester, title: 'Submitted');
 
-    final saved = repository.saves.single;
+    expect(repository.saves, hasLength(2));
+    final saved = repository.saves.last;
     expect(saved.id, isNull);
     expect(saved.action, WorkflowAction.submit);
     expect(saved.draft.employee.version, 2);
@@ -1784,57 +2051,52 @@ void main() {
     expect(repository.submissionLoads, 2);
   });
 
-  test(
-    'approval history stays read-only and duplicate prompts cannot execute',
-    () async {
-      final context = _Context();
-      final repository = _Repository()..status = 'APPROVAL_PROCESS';
-      AttendanceDetailCubit<WorkFromHome, WorkFromHomeDraft> detail({
-        required bool fromQueue,
-      }) => AttendanceDetailCubit<WorkFromHome, WorkFromHomeDraft>(
-        repository: repository,
-        attachments: _Attachments(),
-        contextProvider: context,
-        requestId: 11,
-        mode: RequestMode.approval,
-        allowApprovalActions: fromQueue,
-      );
-      final history = detail(fromQueue: false);
-      final pending = detail(fromQueue: true);
-      addTearDown(history.close);
-      addTearDown(pending.close);
-      await history.load();
-      await pending.load();
-      expect(history.actionsFor(repository.request), isEmpty);
-      expect(
-        pending.actionsFor(repository.request),
-        contains(WorkflowAction.sendBack),
-      );
+  test('pending approvals in history stay read-only and duplicate prompts cannot execute', () async {
+    final context = _Context();
+    final repository = _Repository()..status = 'APPROVAL_PROCESS';
+    RequestDetailCubit<WorkFromHome, WorkFromHomeDraft> detail({
+      required bool fromQueue,
+    }) => RequestDetailCubit<WorkFromHome, WorkFromHomeDraft>(
+      repository: repository,
+      attachments: _Attachments(),
+      contextProvider: context,
+      requestId: 11,
+      mode: RequestMode.approval,
+      allowApprovalActions: fromQueue,
+    );
+    final history = detail(fromQueue: false);
+    final pending = detail(fromQueue: true);
+    addTearDown(history.close);
+    addTearDown(pending.close);
+    await history.load();
+    await pending.load();
+    expect(history.actionsFor(repository.request), isEmpty);
+    expect(
+      pending.actionsFor(repository.request),
+      contains(WorkflowAction.sendBack),
+    );
 
-      final remark = Completer<String?>();
-      Future<Result<void>> sendBack(
-        AttendanceDetailCubit<WorkFromHome, WorkFromHomeDraft> cubit,
-      ) => cubit.runAction(
-        WorkflowAction.sendBack,
-        confirm: (_) => remark.future,
-      );
-      expect(await sendBack(history), isA<FailureResult<void>>());
-      final action = sendBack(pending);
-      expect(await sendBack(pending), isA<FailureResult<void>>());
-      remark.complete('Update the dates');
-      expect(await action, isA<Success<void>>());
-      expect(repository.commands.single.sendBackDetailId, 31);
-      expect(repository.commands.single.remark, 'Update the dates');
+    final remark = Completer<String?>();
+    Future<Result<void>> sendBack(
+      RequestDetailCubit<WorkFromHome, WorkFromHomeDraft> cubit,
+    ) =>
+        cubit.runAction(WorkflowAction.sendBack, confirm: (_) => remark.future);
+    expect(await sendBack(history), isA<FailureResult<void>>());
+    final action = sendBack(pending);
+    expect(await sendBack(pending), isA<FailureResult<void>>());
+    remark.complete('Update the dates');
+    expect(await action, isA<Success<void>>());
+    expect(repository.commands.single.sendBackDetailId, 31);
+    expect(repository.commands.single.remark, 'Update the dates');
 
-      final sessionRemark = Completer<String?>();
-      final approve = pending.runAction(
-        WorkflowAction.approve,
-        confirm: (_) => sessionRemark.future,
-      );
-      context.activeContext = null;
-      sessionRemark.complete('Approved');
-      expect(await approve, isA<FailureResult<void>>());
-      expect(repository.commands, hasLength(1));
-    },
-  );
+    final sessionRemark = Completer<String?>();
+    final approve = pending.runAction(
+      WorkflowAction.approve,
+      confirm: (_) => sessionRemark.future,
+    );
+    context.activeContext = null;
+    sessionRemark.complete('Approved');
+    expect(await approve, isA<FailureResult<void>>());
+    expect(repository.commands, hasLength(1));
+  });
 }

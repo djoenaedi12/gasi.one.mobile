@@ -40,11 +40,26 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
   List<WorkflowDetail> approvalHistories = [];
   final BenefitTransactionRepository _benefitRequestRepository = Repository().getBenefitTransactionRepository();
   final form = GlobalKey<FormState>();
+  late BenefitTransaction _benefitRequest;
 
   @override
   void initState() {
     super.initState();
-    renderHistory(widget.benefitRequest!.workflow!.workflowDetails);
+    _benefitRequest = widget.benefitRequest!;
+    renderHistory(_benefitRequest.workflow!.workflowDetails);
+    _loadBenefitRequest();
+  }
+
+  Future<void> _loadBenefitRequest() async {
+    try {
+      BenefitTransaction? benefitRequest = await _benefitRequestRepository.findById(id: _benefitRequest.id);
+      if(benefitRequest == null || !mounted) return;
+
+      _benefitRequest = benefitRequest;
+      renderHistory(_benefitRequest.workflow!.workflowDetails);
+    } catch (e) {
+      // Keep displaying the summary data if the detail request fails.
+    }
   }
 
   renderHistory(List<WorkflowDetail> histories) {
@@ -66,7 +81,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
         }
       }
       
-      _status = widget.benefitRequest!.workflowStatus.toString().tr();
+      _status = _benefitRequest.workflowStatus.toString().tr();
     });
   }
 
@@ -74,7 +89,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
     if (form.currentState!.validate()) {
       EasyLoading.show(status: "Please Wait".tr());
       Map<String, dynamic> parameters = HashMap();
-      parameters["workflow"] = widget.benefitRequest!.workflow;
+      parameters["workflow"] = _benefitRequest.workflow;
       parameters["workflow_status"] = EnumProvider.convertToString(status);
       parameters["remark"] = remark;
       parameters["workflow_detail"] = workflowDetail;
@@ -111,7 +126,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
   _revokedRequest(Employee? employee, String remark) {
     EasyLoading.show(status: "Please Wait".tr());
     Map<String, dynamic> parameters = HashMap();
-    parameters["workflow"] = widget.benefitRequest!.workflow!.id;
+    parameters["workflow"] = _benefitRequest.workflow!.id;
     if(employee != null) {
       parameters["employee"] = employee.id;
     }
@@ -189,7 +204,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                   children: [
                     InputForm().renderDetailField(
                       title: "Request No".tr(),
-                      content: widget.benefitRequest!.requestNo,
+                      content: _benefitRequest.requestNo,
                     ),
                     InputForm().renderDetailField(
                       title: "Status".tr(),
@@ -197,34 +212,34 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                     ),
                     InputForm().renderDetailField(
                       title: "Submitted By".tr(),
-                      content: widget.benefitRequest!.employee!.name,
+                      content: _benefitRequest.employee!.name,
                     ),
                     InputForm().renderDetailField(
                       title: "Assignment".tr(),
-                      content: widget.benefitRequest!.assignment == true ? "Yes".tr() : "No".tr(),
+                      content: _benefitRequest.assignment == true ? "Yes".tr() : "No".tr(),
                     ),
                     InputForm().renderDetailField(
                       title: "Assignee".tr(),
-                      content: widget.benefitRequest!.assignee != null ? widget.benefitRequest!.assignee!.name : "",
+                      content: _benefitRequest.assignee != null ? _benefitRequest.assignee!.name : "",
                     ),
                     InputForm().renderDetailField(
                       title: "Personal Request".tr(),
-                      content: (widget.benefitRequest!.personalRequest ? "Yes" : "No").tr(),
+                      content: (_benefitRequest.personalRequest ? "Yes" : "No").tr(),
                     ),
                     Visibility(
-                      visible: widget.benefitRequest!.personalRequest == false,
+                      visible: _benefitRequest.personalRequest == false,
                       child: InputForm().renderDetailField(
                         title: "Dependent".tr(),
-                        content: widget.benefitRequest!.employeeDependent != null ? widget.benefitRequest!.employeeDependent!.name : "",
+                        content: _benefitRequest.employeeDependent != null ? _benefitRequest.employeeDependent!.name : "",
                       ),
                     ),
                     InputForm().renderDetailField(
                       title: "Requested Date".tr(),
-                      content: DateProvider.convertDateStrFormat(widget.benefitRequest!.requestedDate, "yyyy-MM-dd", "EEEE, dd MMMM yyyy"),
+                      content: DateProvider.convertDateStrFormat(_benefitRequest.requestedDate, "yyyy-MM-dd", "EEEE, dd MMMM yyyy"),
                     ),
                     DetailPage(
                       isEditable: false,
-                      itemList: widget.benefitRequest!.benefitTransactionDetails,
+                      itemList: _benefitRequest.benefitTransactionDetails,
                       title: "Application Detail".tr(),
                       renderTitle: (val, index) {
                         BenefitTransactionDetail detail = val;
@@ -286,7 +301,12 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                                     Text(NumberProvider.decimalFormatDouble(detail.balance)),
                                   ],
                                 ),
-                              )
+                              ),
+                              MultipleAttachmentPage(
+                                medias: detail.medias,
+                                padding: 0,
+                                requirementsConfig: detail.benefit!.config,
+                              ),
                             ],
                           ),
                         );
@@ -303,7 +323,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                               color: Colors.grey,
                             ),
                           ),
-                          Text(NumberProvider.decimalFormatDouble(widget.benefitRequest!.requestedAmount),
+                          Text(NumberProvider.decimalFormatDouble(_benefitRequest.requestedAmount),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                             ),
@@ -321,7 +341,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                               color: Colors.grey,
                             ),
                           ),
-                          Text(NumberProvider.decimalFormatDouble(widget.benefitRequest!.approvedAmount),
+                          Text(NumberProvider.decimalFormatDouble(_benefitRequest.approvedAmount),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                             ),
@@ -331,26 +351,26 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                     ),
                     InputForm().renderDetailField(
                       title: "Description".tr(),
-                      content: widget.benefitRequest!.description,
+                      content: _benefitRequest.description,
                     ),
                     MultipleAttachmentPage(
-                      medias: widget.benefitRequest!.medias,
-                      attachment: widget.benefitRequest!.attachment,
+                      medias: _benefitRequest.medias,
+                      attachment: _benefitRequest.attachment,
                     ),
                     CustomValuesPage(
-                      customValues: widget.benefitRequest!.customValues,
+                      customValues: _benefitRequest.customValues,
                       viewMode: true,
                     ),
                     ApprovalHistoryPage(
                       approvalHistory: approvalHistories,
-                      workflowExecutors: widget.benefitRequest!.workflowExecutors,
+                      workflowExecutors: _benefitRequest.workflowExecutors,
                     ),
                   ],
                 ),
               ),
             ),
             Visibility(
-              visible: _canPullBack(widget.isApplication, widget.benefitRequest!) || (!widget.isApplication && (((widget.benefitRequest!.workflowStatus == WorkflowStatus.SUBMITTED || widget.benefitRequest!.workflowStatus == WorkflowStatus.APPROVAL_PROCESS || widget.benefitRequest!.workflowStatus == WorkflowStatus.SENDBACKED) && widget.index == 0) || widget.benefitRequest!.workflowStatus == WorkflowStatus.APPROVED)),
+              visible: _canPullBack(widget.isApplication, _benefitRequest) || (!widget.isApplication && (((_benefitRequest.workflowStatus == WorkflowStatus.SUBMITTED || _benefitRequest.workflowStatus == WorkflowStatus.APPROVAL_PROCESS || _benefitRequest.workflowStatus == WorkflowStatus.SENDBACKED) && widget.index == 0) || _benefitRequest.workflowStatus == WorkflowStatus.APPROVED)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
                 child: InputForm().renderButton(
@@ -363,9 +383,9 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                         builder: (BuildContext bc){
                           return ApprovalProcess(
                             isApplicant: false,
-                            workflowStatus: widget.benefitRequest!.workflowStatus,
-                            workflow: widget.benefitRequest!.workflow,
-                            isPullBack: _canPullBack(widget.isApplication, widget.benefitRequest!),
+                            workflowStatus: _benefitRequest.workflowStatus,
+                            workflow: _benefitRequest.workflow,
+                            isPullBack: _canPullBack(widget.isApplication, _benefitRequest),
                           );
                         },
                       ).then((value) {
@@ -379,7 +399,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
               ),
             ),
             Visibility(
-              visible: widget.isApplication && widget.benefitRequest!.workflowStatus == WorkflowStatus.APPROVED,
+              visible: widget.isApplication && _benefitRequest.workflowStatus == WorkflowStatus.APPROVED,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10.0),
                 child: InputForm().renderButton(
@@ -390,7 +410,7 @@ class _BenefitDetailPageState extends State<BenefitDetailPage> {
                       context: context,
                       builder: (BuildContext bc){
                         return RevokedRequestPage(
-                          workflow: widget.benefitRequest!.workflow,
+                          workflow: _benefitRequest.workflow,
                         );
                       },
                     ).then((value) {

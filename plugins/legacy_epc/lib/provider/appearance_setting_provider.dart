@@ -1,39 +1,40 @@
+import 'package:gasione_core_starter/gasione_core_starter.dart';
+import 'package:epeoplecare/provider/preferences_provider.dart';
 import 'package:epeoplecare/model/appearance_setting.dart';
 import 'package:epeoplecare/model/base_model.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class AppearanceSettingProvider {
-  Future<SharedPreferences> prefInstanc = SharedPreferences.getInstance();
+  Future<SecurePreferences> prefInstanc = PreferencesProvider.instance;
 
   Future<String> getWelcomePage() async {
-    final SharedPreferences pref = await prefInstanc;
+    final SecurePreferences pref = await prefInstanc;
     return pref.getString("welcome_page_mobile") ?? "";
   }
 
   Future<String> getAppName() async {
-    final SharedPreferences pref = await prefInstanc;
+    final SecurePreferences pref = await prefInstanc;
     return pref.getString("app_name") ?? "";
   }
 
   Future<String> getAppLogo() async {
-    final SharedPreferences pref = await prefInstanc;
+    final SecurePreferences pref = await prefInstanc;
     return pref.getString("app_logo") ?? "";
   }
 
   Future<String> getColor() async {
-    final SharedPreferences pref = await prefInstanc;
+    final SecurePreferences pref = await prefInstanc;
     return pref.getString("color_mobile") ?? "";
   }
 
   Future<String> getAccentColor() async {
-    final SharedPreferences pref = await prefInstanc;
+    final SecurePreferences pref = await prefInstanc;
     return pref.getString("accent_color_mobile") ?? "";
   }
 
   Future<bool> setAppearanceSetting(AppearanceSetting? appearanceSetting) async {
     if(appearanceSetting != null) {
-      final SharedPreferences pref = await prefInstanc;
-      appearanceSetting.toJson().forEach((key, value) async { 
+      final SecurePreferences pref = await prefInstanc;
+      for (final MapEntry(:key, :value) in appearanceSetting.toJson().entries) {
         if(key == "id" || key == "version" || key == "sidebar_elevation") {
           await pref.setInt(key, value ?? 0);
         } else if(key == "navbar_border" || key == "dark_mode") {
@@ -44,14 +45,14 @@ class AppearanceSettingProvider {
           await pref.setString(key, value ?? "");
         }
         
-      });
+      }
     }
 
     return true;
   }
 
   Future<AppearanceSetting?> getAppearanceSetting() async {
-    final SharedPreferences pref = await prefInstanc;
+    final SecurePreferences pref = await prefInstanc;
 
     if(!pref.containsKey("app_name")) return null;
 
@@ -82,27 +83,27 @@ class AppearanceSettingProvider {
   }
 
   Future<bool> destroyAppearanceSetting() async {
-    final SharedPreferences pref = await prefInstanc;
-    pref.remove("id");
-    pref.remove("creator");
-    pref.remove("creation_time");
-    pref.remove("updater");
-    pref.remove("update_time");
-    pref.remove("version");
-    pref.remove("app_name");
-    pref.remove("app_logo");
-    pref.remove("sidebar_theme");
-    pref.remove("sidebar_variant");
-    pref.remove("sidebar_elevation");
-    pref.remove("navbar_theme");
-    pref.remove("navbar_variant");
-    pref.remove("navbar_border");
-    pref.remove("dark_mode");
-    pref.remove("custom_style");
-    pref.remove("welcome_page_web");
-    pref.remove("welcome_page_mobile");
-    pref.remove("color_mobile");
-    pref.remove("accent_color_mobile");
+    final SecurePreferences pref = await prefInstanc;
+    await pref.remove("id");
+    await pref.remove("creator");
+    await pref.remove("creation_time");
+    await pref.remove("updater");
+    await pref.remove("update_time");
+    await pref.remove("version");
+    await pref.remove("app_name");
+    await pref.remove("app_logo");
+    await pref.remove("sidebar_theme");
+    await pref.remove("sidebar_variant");
+    await pref.remove("sidebar_elevation");
+    await pref.remove("navbar_theme");
+    await pref.remove("navbar_variant");
+    await pref.remove("navbar_border");
+    await pref.remove("dark_mode");
+    await pref.remove("custom_style");
+    await pref.remove("welcome_page_web");
+    await pref.remove("welcome_page_mobile");
+    await pref.remove("color_mobile");
+    await pref.remove("accent_color_mobile");
     return true;
   }
 }

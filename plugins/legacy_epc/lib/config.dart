@@ -67,11 +67,15 @@ class Config {
 
   static List<Module> getMenuOthers(String route, BuildContext context) {
     List<Module> menuModules = [];
+    final menuIds = <int>{};
     for (var role in Config.user!.roles) {
       for (var menu in role.menus) {
         if (menu.visible == true && menu.url == route) {
           for (var child in menu.childs) {
-            if (child.visible == true && hasMenuAccess(child.id) == true) {
+            if (child.visible == true &&
+                hasMenuAccess(child.id) == true &&
+                (child.id == null || !menuIds.contains(child.id))) {
+              if (child.id != null) menuIds.add(child.id!);
               String module = menu.module ?? "";
               var title = child.title.startsWith("tr(")
                   ? child.title.substring(3, child.title.length - 1).tr()
