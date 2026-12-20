@@ -19,6 +19,13 @@ Untuk fitur pengajuan, gunakan `RequestWorkspacePage`, `RequestFormPage`, dan
 dan badge pending. Fitur memasok repository, field, filter tambahan, validasi
 bisnis, dan pembentuk draft melalui kontrak `core-api`.
 
+`RequestWorkspacePage` memiliki satu list Cubit per tab, sehingga teks
+pencarian tetap tersimpan saat pengguna berpindah antara Submission dan
+Approval. Saat pertama dibuka, tiap daftar Pending sekaligus memasok total
+untuk badge tabnya. Jika pengguna mencari atau memakai filter tambahan, badge
+tetap mewakili seluruh request Pending. Pesan bersama untuk alur ini dibaca
+oleh `RequestLocalizations` dari ARB core-ui.
+
 `AttachmentsField` menerima `requirements` (daftar
 `RequestAttachmentRequirement`) dan `uploadParameters` secara opsional. Gunakan
 `requestAttachmentRequirements(config)` dari core-starter untuk konfigurasi

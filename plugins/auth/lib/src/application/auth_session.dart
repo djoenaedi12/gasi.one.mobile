@@ -19,7 +19,7 @@ import '../features/login/data/storage/installed_session_storage.dart';
 import '../features/login/domain/login_branding.dart';
 import '../features/login/domain/login_notice.dart';
 import '../features/login/domain/saved_account.dart';
-import '../features/recovery/data/recovery_remote_data_source.dart';
+import '../features/recovery/data/repositories/recovery_repository_impl.dart';
 import '../features/recovery/domain/recovery_repository.dart';
 import '../features/verification/data/local_verification_service.dart';
 import '../features/verification/domain/local_verification_repository.dart';
@@ -269,7 +269,7 @@ final class AuthSession implements AuthProvider {
   Future<void> dismissNotice(LoginNotice notice) =>
       _login.dismissNotice(notice);
   RecoveryRepository get recovery =>
-      RecoveryRemoteDataSource(_api, _sessions.readCompany);
+      RecoveryRepositoryImpl(_api, _sessions.readCompany);
 
   String? resetToken(Uri? link) {
     final tenant = Uri.tryParse(_preferences.getString('url') ?? '');

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
 import '../../custom_fields/custom_fields_section.dart';
+import '../../design_system/components/app_bar/app_top_bar.dart';
 import '../../design_system/components/buttons/app_button.dart';
 import '../../design_system/components/surfaces/app_form_section.dart';
 import '../../design_system/patterns/app_error_view.dart';
@@ -12,7 +13,7 @@ import '../../localization/failure_localization.dart';
 import '../../localization/l10n/app_localizations.dart';
 import '../application/request_detail_cubit.dart';
 import '../localization/request_localizations.dart';
-import 'request_components.dart';
+import 'request_detail_scaffold.dart';
 import 'request_screen_skeleton.dart';
 import 'request_workflow_timeline.dart';
 
@@ -75,11 +76,7 @@ class RequestDetailPage<
         ],
       ),
       RequestDetailFailed<T>(:final failure) => Scaffold(
-        appBar: buildRequestAppBar(
-          context,
-          title: strings.requestDetails,
-          showDivider: true,
-        ),
+        appBar: AppTopBar(title: strings.requestDetails),
         body: AppErrorView(
           message: failure.localizedMessage(AppLocalizations.of(context)),
           actionLabel: RequestLocalizations.of(context).retry,

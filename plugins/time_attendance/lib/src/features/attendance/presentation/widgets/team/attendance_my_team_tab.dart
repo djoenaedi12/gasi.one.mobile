@@ -87,11 +87,17 @@ class AttendanceMyTeamTab extends StatelessWidget {
                         tone: AppTextTone.muted,
                       ),
                     Divider(height: 1, color: context.appColors.border),
-                    _TeamLink(
-                      label: strings.attendanceViewAllMembers,
-                      onTap: loading
-                          ? null
-                          : () => _openMembers(context, false),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AppButton.link(
+                        label: strings.attendanceViewAllMembers,
+                        icon: Icons.chevron_right,
+                        iconAlignment: IconAlignment.end,
+                        compact: true,
+                        onPressed: loading
+                            ? null
+                            : () => _openMembers(context, false),
+                      ),
                     ),
                   ],
                 ),
@@ -112,10 +118,13 @@ class AttendanceMyTeamTab extends StatelessWidget {
                             variant: AppTextVariant.title,
                           ),
                         ),
-                        _TeamLink(
+                        AppButton.link(
+                          icon: Icons.chevron_right,
+                          iconAlignment: IconAlignment.end,
+                          compact: true,
                           label:
                               '${strings.attendanceViewAll} (${followUps.length})',
-                          onTap: loading
+                          onPressed: loading
                               ? null
                               : () => _openMembers(context, true),
                         ),
@@ -180,32 +189,4 @@ class AttendanceMyTeamTab extends StatelessWidget {
       ),
     );
   }
-}
-
-class _TeamLink extends StatelessWidget {
-  const _TeamLink({required this.label, this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(AppRadius.sm),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.xxs,
-        children: [
-          AppText(
-            label,
-            variant: AppTextVariant.label,
-            tone: AppTextTone.primary,
-          ),
-          Icon(Icons.chevron_right, size: 18, color: context.appColors.primary),
-        ],
-      ),
-    ),
-  );
 }

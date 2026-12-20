@@ -1,7 +1,9 @@
 # time_attendance
 
-Vertical slice Work From Home, Flex Hour, dan Attendance Correction mencakup submission/approval,
-summary, detail, form, lampiran, custom field, dan aksi workflow.
+Plugin ini memuat empat feature di `lib/src/features/`. Attendance menampilkan
+Me dan My Team. Tiga feature pengajuan memakai workspace Submission dan
+Approval dari core-ui. Nama folder `work_from_home` dan `flex_hour`
+tampil sebagai Work From Remote dan Flexi Time pada UI berbahasa Inggris.
 
 | Fitur | Route |
 | --- | --- |
@@ -10,6 +12,11 @@ summary, detail, form, lampiran, custom field, dan aksi workflow.
 | Flex Hour (Flexi Time) | `/time-attendance/flex-hour` |
 | Attendance Correction | `/time-attendance/correction` |
 | Form Correction | `/time-attendance/correction/form?date=2026-12-18` |
+
+Kelima route di atas memiliki builder di `TimeAttendanceFeatureModule` dan
+memerlukan sesi aktif dengan business context siap. `TimeAttendanceRoutes`
+juga mendefinisikan `overview`, `overtime`, dan `leave`. Ketiganya belum
+memiliki builder di modul ini.
 
 Correction mengirim `correction_type` (`CHECK_IN`, `CHECK_OUT`, `BOTH`)
 dan nilai `null` untuk waktu yang tidak dikoreksi. API perlu mendukung kontrak ini.

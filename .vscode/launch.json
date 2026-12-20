@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Lokal",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/platform-app",
+      "program": "${workspaceFolder}/platform-app/lib/main.dart",
+      "flutterMode": "debug",
+      "toolArgs": ["--dart-define=DEV_MOCK_DEVICE_SECURITY=true"]
+    }
+  ]
+}

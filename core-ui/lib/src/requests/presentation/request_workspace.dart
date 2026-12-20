@@ -4,18 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gasione_core_api/gasione_core_api.dart';
 
+import '../../design_system/components/app_bar/app_top_bar.dart';
 import '../../design_system/components/dialogs/app_modal_sheet.dart';
 import '../../design_system/components/dialogs/app_sort_dialog.dart';
-import '../../design_system/components/feedback/app_loading.dart';
 import '../../design_system/components/navigation/app_page_tabs.dart';
-import '../../design_system/patterns/app_result_content.dart';
-import '../../localization/failure_localization.dart';
-import '../../localization/l10n/app_localizations.dart';
 import '../application/request_list_cubit.dart';
 import '../application/request_selection_cubit.dart';
 import '../localization/request_localizations.dart';
-import 'request_action_dialog.dart';
-import 'request_components.dart';
+import 'request_bulk_action.dart';
 import 'request_filters.dart';
 import 'request_summary_dialog.dart';
 import 'request_workspace_list.dart';
@@ -109,7 +105,8 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   final _search = TextEditingController();
-  Timer? _debounce;
+  final _pendingSearches =
+      <RequestListCubit<T>, ({String text, Timer timer})>{};
   StreamSubscription<ActiveBusinessContext?>? _context;
   ActiveBusinessContext? _session;
   int _inputRevision = 0;
@@ -138,8 +135,13 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
     if (!cubitsChanged && !contextChanged) return;
 
     _inputRevision++;
-    _debounce?.cancel();
-    if (cubitsChanged) _search.text = _current.state.query.search;
+    if (oldWidget.submission != widget.submission) {
+      _cancelSearch(oldWidget.submission);
+    }
+    if (oldWidget.approval != widget.approval) {
+      _cancelSearch(oldWidget.approval);
+    }
+    if (cubitsChanged) _restoreSearch();
     if (contextChanged) {
       unawaited(_context?.cancel());
       _listenToContext();
@@ -183,7 +185,7 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
     }
     _inputRevision++;
     _session = value;
-    _debounce?.cancel();
+    _cancelAllSearches();
     _search.clear();
     widget.selection?.clear();
     widget.submission.clear();
@@ -196,25 +198,42 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
 
   void _tabChanged() {
     if (_index == _tabs.index) return;
-    _debounce?.cancel();
     widget.selection?.done();
     setState(() {
       _index = _tabs.index;
-      _search.text = _current.state.query.search;
+      _restoreSearch();
     });
+  }
+
+  void _restoreSearch() {
+    _search.text =
+        _pendingSearches[_current]?.text ?? _current.state.query.search;
+  }
+
+  void _cancelSearch(RequestListCubit<T> cubit) {
+    _pendingSearches.remove(cubit)?.timer.cancel();
+  }
+
+  void _cancelAllSearches() {
+    for (final search in _pendingSearches.values) {
+      search.timer.cancel();
+    }
+    _pendingSearches.clear();
   }
 
   void _searchChanged(String text) {
-    _debounce?.cancel();
-    widget.selection?.done();
     final cubit = _current;
-    _debounce = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) unawaited(cubit.setQuery(search: text));
+    _cancelSearch(cubit);
+    widget.selection?.done();
+    final timer = Timer(const Duration(milliseconds: 300), () {
+      _pendingSearches.remove(cubit);
+      unawaited(cubit.setQuery(search: text));
     });
+    _pendingSearches[cubit] = (text: text, timer: timer);
   }
 
   Future<void> _clearSearch() async {
-    _debounce?.cancel();
+    _cancelSearch(_current);
     widget.selection?.done();
     _search.clear();
     await _current.setQuery(search: '');
@@ -253,7 +272,7 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
   }
 
   Future<void> _resetControllerConstraints(RequestListCubit<T> cubit) async {
-    _debounce?.cancel();
+    _cancelSearch(cubit);
     widget.selection?.done();
     if (cubit == _current) _search.clear();
     await cubit.setQuery(search: '', filters: const {});
@@ -340,83 +359,22 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
   }
 
   Future<void> _bulk(WorkflowAction action) async {
-    final selection = widget.selection!;
-    final selected = selection.state;
-    if (selected.busy || selected.selectedIds.isEmpty) return;
     final revision = _inputRevision;
-    final strings = RequestLocalizations.of(context);
-    final loadingLabel = AppLocalizations.of(context).loading;
-    final count = selected.selectedIds.length;
-    var remarkRequired = false;
-    if (widget.bulkRejectRemarkRequired case final resolve?
-        when action == WorkflowAction.reject) {
-      final result = await AppLoading.run(
-        () => resolve(selected.selectedIds),
-        status: loadingLabel,
-      );
-      if (!mounted ||
-          revision != _inputRevision ||
-          !identical(selection.state, selected)) {
-        return;
-      }
-      switch (result) {
-        case Success<bool>(:final data):
-          remarkRequired = data;
-        case FailureResult<bool>(:final failure):
-          if (failure is! CancelledFailure) {
-            await showRequestResult(
-              context,
-              status: AppResultStatus.failure,
-              message: failure.localizedMessage(AppLocalizations.of(context)),
-            );
-          }
-          return;
-      }
-    }
-    if (!mounted) return;
-    final remark = action == WorkflowAction.reject
-        ? await showRequestActionDialog(
-            context,
-            title: strings.bulkRejectTitle(count),
-            message: strings.bulkRejectMessage,
-            dismissLabel: strings.back,
-            confirmLabel: strings.rejectAll,
-            tone: RequestActionDialogTone.destructive,
-            remarkHint: strings.rejectionReason,
-            remarkRequired: remarkRequired,
-          )
-        : '';
-    if (!_hasSameInputs(revision) ||
-        !identical(selection.state, selected) ||
-        remark == null) {
-      return;
-    }
-    final result = await AppLoading.run(
-      () => selection.run(action, remark: remark),
-      status: loadingLabel,
-    );
-    if (!mounted || revision != _inputRevision) return;
-    final succeeded = result.succeeded.length;
-    final failed = result.failures.length;
-    if (succeeded == 0 && failed == 0) return;
-    await showRequestResult(
+    final changed = await runRequestBulkAction(
       context,
-      status: failed == 0 ? AppResultStatus.success : AppResultStatus.failure,
-      message: strings.bulkResult(succeeded, failed),
-      title: failed == 0
-          ? strings.actionSucceededTitle(action)
-          : succeeded > 0
-          ? strings.bulkPartialFailure
-          : null,
+      action: action,
+      selection: widget.selection!,
+      resolveRejectRemarkRequired: widget.bulkRejectRemarkRequired,
+      isWorkspaceCurrent: () => _hasSameInputs(revision),
     );
-    if (_hasSameInputs(revision) && succeeded > 0) {
+    if (changed && _hasSameInputs(revision)) {
       await _refresh(RequestMode.approval);
     }
   }
 
   @override
   void dispose() {
-    _debounce?.cancel();
+    _cancelAllSearches();
     unawaited(_context?.cancel());
     _tabs.removeListener(_tabChanged);
     _tabs.dispose();
@@ -500,12 +458,12 @@ class _RequestWorkspaceState<T> extends State<RequestWorkspace<T>>
         if (!didPop) widget.selection?.done();
       },
       child: Scaffold(
-        appBar: buildRequestAppBar(
-          context,
+        appBar: AppTopBar(
+          showDivider: false,
           title: widget.title,
           actions: selecting
-              ? null
-              : widget.actionsBuilder?.call(context, _mode),
+              ? const []
+              : widget.actionsBuilder?.call(context, _mode) ?? const [],
         ),
         body: Column(
           children: [

@@ -6,6 +6,7 @@ import 'package:gasione_core_api/gasione_core_api.dart';
 
 import '../../attachments/attachments_field.dart';
 import '../../custom_fields/custom_fields_section.dart';
+import '../../design_system/components/app_bar/app_top_bar.dart';
 import '../../design_system/components/buttons/app_button.dart';
 import '../../design_system/components/feedback/app_field_skeleton.dart';
 import '../../design_system/components/inputs/app_picker_form_field.dart';
@@ -19,6 +20,7 @@ import '../../pickers/picker_scope.dart';
 import '../application/request_form_cubit.dart';
 import '../localization/request_localizations.dart';
 import 'request_components.dart';
+import 'request_form_scaffold.dart';
 import 'request_override_fields.dart';
 import 'request_page_skeleton.dart';
 import 'request_screen_skeleton.dart';
@@ -145,7 +147,7 @@ class _RequestFormPageState<
     }
     if (state.phase == RequestFormPhase.failed) {
       return Scaffold(
-        appBar: buildRequestAppBar(context, title: title, showDivider: true),
+        appBar: AppTopBar(title: title),
         body: AppErrorView(
           message: strings.loadFormFailed,
           actionLabel: labels.retry,

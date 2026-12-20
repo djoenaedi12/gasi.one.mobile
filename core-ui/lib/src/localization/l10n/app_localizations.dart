@@ -787,6 +787,702 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Apply} other{Apply ({count})}}'**
   String applySelection(int count);
+
+  /// No description provided for @requestSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions'**
+  String get requestSubmissions;
+
+  /// No description provided for @requestApprovals.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvals'**
+  String get requestApprovals;
+
+  /// No description provided for @requestEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get requestEmployee;
+
+  /// No description provided for @requestAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Request for another employee'**
+  String get requestAssignment;
+
+  /// No description provided for @requestAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get requestAssignee;
+
+  /// No description provided for @requestStatusFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get requestStatusFilter;
+
+  /// No description provided for @requestPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get requestPeriod;
+
+  /// No description provided for @requestAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get requestAllTime;
+
+  /// No description provided for @requestThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get requestThisMonth;
+
+  /// No description provided for @requestLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get requestLast30Days;
+
+  /// No description provided for @requestThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get requestThisYear;
+
+  /// No description provided for @requestCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get requestCustomRange;
+
+  /// No description provided for @requestNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get requestNewestFirst;
+
+  /// No description provided for @requestOldestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get requestOldestFirst;
+
+  /// No description provided for @requestPullBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull back'**
+  String get requestPullBack;
+
+  /// No description provided for @requestRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Request revocation'**
+  String get requestRevoke;
+
+  /// No description provided for @requestRevocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request revocation?'**
+  String get requestRevocationTitle;
+
+  /// No description provided for @requestRevocationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a request to revoke this approved request.'**
+  String get requestRevocationMessage;
+
+  /// No description provided for @requestSendRevocationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get requestSendRevocationRequest;
+
+  /// No description provided for @requestRevocationRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your revocation request has been sent.'**
+  String get requestRevocationRequestSent;
+
+  /// No description provided for @requestSendBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Send back'**
+  String get requestSendBack;
+
+  /// No description provided for @requestBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get requestBack;
+
+  /// No description provided for @requestActionDialogKeepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get requestActionDialogKeepIt;
+
+  /// No description provided for @requestCancelRequestConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This ends the request and can’t be undone. You’ll need to submit a new one.'**
+  String get requestCancelRequestConfirmationMessage;
+
+  /// No description provided for @requestRejectRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this request?'**
+  String get requestRejectRequestTitle;
+
+  /// No description provided for @requestRejectRequestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the applicant why. This is recorded on the request and can be read by HR.'**
+  String get requestRejectRequestMessage;
+
+  /// No description provided for @requestRejectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for rejection'**
+  String get requestRejectionReason;
+
+  /// No description provided for @requestSendBackRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send back for revision?'**
+  String get requestSendBackRequestTitle;
+
+  /// No description provided for @requestSendBackRequestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The request goes back to the applicant to fix and resubmit. It leaves your queue until then.'**
+  String get requestSendBackRequestMessage;
+
+  /// No description provided for @requestSendBackRequestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to change?'**
+  String get requestSendBackRequestHint;
+
+  /// No description provided for @requestPullBackRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull this request back?'**
+  String get requestPullBackRequestTitle;
+
+  /// No description provided for @requestPullBackRequestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It comes back to you so you can edit and submit again. Approvers stop seeing it.'**
+  String get requestPullBackRequestMessage;
+
+  /// No description provided for @requestRevokeApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this approval?'**
+  String get requestRevokeApprovalTitle;
+
+  /// No description provided for @requestRevokeApprovalMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your approval is withdrawn and the request is closed as Cancelled. The applicant is told why, and the reason stays on the request for HR.'**
+  String get requestRevokeApprovalMessage;
+
+  /// No description provided for @requestRevokeApprovalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Why is it being revoked?'**
+  String get requestRevokeApprovalHint;
+
+  /// No description provided for @requestConfirmRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get requestConfirmRevoke;
+
+  /// No description provided for @requestDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Request details'**
+  String get requestDetails;
+
+  /// No description provided for @requestActionSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Request updated successfully'**
+  String get requestActionSucceeded;
+
+  /// No description provided for @requestNoSendBackTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'This request cannot be sent back to the applicant.'**
+  String get requestNoSendBackTarget;
+
+  /// No description provided for @requestLoadFormFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the request form'**
+  String get requestLoadFormFailed;
+
+  /// No description provided for @requestLoadCustomFieldsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load custom field labels'**
+  String get requestLoadCustomFieldsFailed;
+
+  /// No description provided for @requestAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get requestAttachments;
+
+  /// No description provided for @requestForEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested for'**
+  String get requestForEmployee;
+
+  /// No description provided for @requestSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Self'**
+  String get requestSelf;
+
+  /// No description provided for @requestChooseAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose employee'**
+  String get requestChooseAssignee;
+
+  /// No description provided for @requestReasonAndAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason and attachment'**
+  String get requestReasonAndAttachment;
+
+  /// No description provided for @requestReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get requestReason;
+
+  /// No description provided for @requestReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a reason for this request'**
+  String get requestReasonHint;
+
+  /// No description provided for @requestAdditionalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional information'**
+  String get requestAdditionalInformation;
+
+  /// No description provided for @requestApprovalFlowAfterSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'The approval flow will appear after you submit.'**
+  String get requestApprovalFlowAfterSubmit;
+
+  /// No description provided for @requestSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get requestSaveDraft;
+
+  /// No description provided for @requestSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get requestSubmit;
+
+  /// No description provided for @requestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request was submitted.'**
+  String get requestSubmitted;
+
+  /// No description provided for @requestDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft was saved.'**
+  String get requestDraftSaved;
+
+  /// No description provided for @requestDiscardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get requestDiscardChanges;
+
+  /// No description provided for @requestDiscardChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved changes will be lost if you discard them.'**
+  String get requestDiscardChangesMessage;
+
+  /// No description provided for @requestKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get requestKeepEditing;
+
+  /// No description provided for @requestDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get requestDiscard;
+
+  /// No description provided for @requestSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'My Submission'**
+  String get requestSubmission;
+
+  /// No description provided for @requestApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'My Approval'**
+  String get requestApproval;
+
+  /// No description provided for @requestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get requestLabel;
+
+  /// No description provided for @requestViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get requestViewDetails;
+
+  /// No description provided for @requestCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get requestCancelRequest;
+
+  /// No description provided for @requestCancelRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get requestCancelRequestTitle;
+
+  /// No description provided for @requestCancelRequestMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The request will be marked as cancelled.'**
+  String get requestCancelRequestMessage;
+
+  /// No description provided for @requestKeepRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep request'**
+  String get requestKeepRequest;
+
+  /// No description provided for @requestApprovalFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval flow'**
+  String get requestApprovalFlow;
+
+  /// No description provided for @requestApprovalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval history'**
+  String get requestApprovalHistory;
+
+  /// No description provided for @requestNoApprovalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No approval history'**
+  String get requestNoApprovalHistory;
+
+  /// No description provided for @requestWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get requestWaiting;
+
+  /// No description provided for @requestUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get requestUpcoming;
+
+  /// No description provided for @requestApprovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvers'**
+  String get requestApprovers;
+
+  /// No description provided for @requestViewApprovers.
+  ///
+  /// In en, this message translates to:
+  /// **'View approvers'**
+  String get requestViewApprovers;
+
+  /// No description provided for @requestNoApprovers.
+  ///
+  /// In en, this message translates to:
+  /// **'No approvers'**
+  String get requestNoApprovers;
+
+  /// No description provided for @requestNoApprovalStages.
+  ///
+  /// In en, this message translates to:
+  /// **'No approval stages'**
+  String get requestNoApprovalStages;
+
+  /// No description provided for @requestApprovalFlowUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the approval flow.'**
+  String get requestApprovalFlowUnavailable;
+
+  /// No description provided for @requestEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests yet'**
+  String get requestEmpty;
+
+  /// No description provided for @requestEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests you create will appear here.'**
+  String get requestEmptyMessage;
+
+  /// No description provided for @requestNoMatchingFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching requests'**
+  String get requestNoMatchingFilters;
+
+  /// No description provided for @requestNoMatchingFiltersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing your search or active filters.'**
+  String get requestNoMatchingFiltersMessage;
+
+  /// No description provided for @requestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load data'**
+  String get requestFailed;
+
+  /// No description provided for @requestDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get requestDone;
+
+  /// No description provided for @requestApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get requestApprove;
+
+  /// No description provided for @requestReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get requestReject;
+
+  /// No description provided for @requestRejectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject all'**
+  String get requestRejectAll;
+
+  /// No description provided for @requestRemark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get requestRemark;
+
+  /// No description provided for @requestBulkRejectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'One reason will be recorded on every request you selected.'**
+  String get requestBulkRejectMessage;
+
+  /// No description provided for @requestSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get requestSelectAll;
+
+  /// No description provided for @requestFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get requestFilter;
+
+  /// No description provided for @requestSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get requestSort;
+
+  /// No description provided for @requestMoreFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get requestMoreFilters;
+
+  /// No description provided for @requestReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get requestReset;
+
+  /// No description provided for @requestLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get requestLoadMore;
+
+  /// No description provided for @requestDateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Date from'**
+  String get requestDateFrom;
+
+  /// No description provided for @requestDateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Date to'**
+  String get requestDateTo;
+
+  /// No description provided for @requestBulkPartialFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Some requests could not be processed'**
+  String get requestBulkPartialFailure;
+
+  /// No description provided for @requestInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {requestName} request is now in progress.'**
+  String requestInProgress(String requestName);
+
+  /// No description provided for @requestApproveSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Approve} other{Approve ({count})}}'**
+  String requestApproveSelection(int count);
+
+  /// No description provided for @requestRejectSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Reject} other{Reject ({count})}}'**
+  String requestRejectSelection(int count);
+
+  /// No description provided for @requestSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String requestSelectedCount(int count);
+
+  /// No description provided for @requestCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 request} other{{count} requests}}'**
+  String requestCount(int count);
+
+  /// No description provided for @requestBulkRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject {count, plural, =1{1 request} other{{count} requests}}?'**
+  String requestBulkRejectTitle(int count);
+
+  /// No description provided for @requestLoadedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{loaded} of {total, plural, =1{1 request} other{{total} requests}}'**
+  String requestLoadedCount(int loaded, int total);
+
+  /// No description provided for @requestBulkResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{success} succeeded, {failed} failed'**
+  String requestBulkResult(int success, int failed);
+
+  /// No description provided for @requestDraftSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get requestDraftSavedTitle;
+
+  /// No description provided for @requestRevocationRequestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revocation requested'**
+  String get requestRevocationRequestedTitle;
+
+  /// No description provided for @requestStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get requestStatusPending;
+
+  /// No description provided for @requestStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get requestStatusDraft;
+
+  /// No description provided for @requestStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get requestStatusSubmitted;
+
+  /// No description provided for @requestStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get requestStatusApproved;
+
+  /// No description provided for @requestStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get requestStatusRejected;
+
+  /// No description provided for @requestStatusRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get requestStatusRevoked;
+
+  /// No description provided for @requestStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get requestStatusCancelled;
+
+  /// No description provided for @requestStatusInApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'In approval'**
+  String get requestStatusInApproval;
+
+  /// No description provided for @requestStatusSentBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent back'**
+  String get requestStatusSentBack;
+
+  /// No description provided for @requestStatusPulledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulled back'**
+  String get requestStatusPulledBack;
 }
 
 class _AppLocalizationsDelegate

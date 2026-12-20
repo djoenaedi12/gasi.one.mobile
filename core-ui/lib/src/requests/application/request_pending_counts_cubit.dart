@@ -12,11 +12,14 @@ final class RequestPendingCountsCubit<
   D extends WorkflowRequestDraft
 >
     extends Cubit<RequestPendingCounts> {
-  RequestPendingCountsCubit(this._repository, this._contextProvider)
-    : _session = _sessionOf(_contextProvider.activeContext),
-      super(_emptyCounts) {
+  RequestPendingCountsCubit(
+    this._repository,
+    this._contextProvider, {
+    bool loadInitially = true,
+  }) : _session = _sessionOf(_contextProvider.activeContext),
+       super(_emptyCounts) {
     _contextChanges = _contextProvider.contextChanges.listen(_contextChanged);
-    unawaited(refresh());
+    if (loadInitially) unawaited(refresh());
   }
 
   static const RequestPendingCounts _emptyCounts = (
@@ -27,50 +30,87 @@ final class RequestPendingCountsCubit<
   final BusinessContextProvider _contextProvider;
   late final StreamSubscription<ActiveBusinessContext?> _contextChanges;
   _Session? _session;
-  int _generation = 0;
+  final _latestReads = <RequestMode, Object>{};
 
-  Future<void> refresh() async {
+  static bool _isPendingFirstPage(RequestQuery query) {
+    if (query.filters[requestStatusFilterKey(query.mode)] case ['PENDING']) {
+      return query.page == 0 &&
+          query.search.isEmpty &&
+          query.filters.length == 1;
+    }
+    return false;
+  }
+
+  /// A first page containing only pending requests also supplies its tab badge.
+  Future<Result<PageResult<T>>> loadList(RequestQuery query) {
+    if (!_isPendingFirstPage(query)) {
+      return _repository.list(query);
+    }
+    return _readPendingPage(query, fallbackOnFailure: true);
+  }
+
+  Future<void> refresh({RequestQuery? refreshingList}) async {
+    await Future.wait([
+      for (final mode in RequestMode.values)
+        if (refreshingList == null ||
+            mode != refreshingList.mode ||
+            !_isPendingFirstPage(refreshingList))
+          _refreshCount(mode),
+    ]);
+  }
+
+  Future<void> _refreshCount(RequestMode mode) async {
+    await _readPendingPage(
+      RequestQuery(mode: mode, filters: requestPendingFilters(mode), size: 1),
+    );
+  }
+
+  Future<Result<PageResult<T>>> _readPendingPage(
+    RequestQuery query, {
+    bool fallbackOnFailure = false,
+  }) async {
     final session = _session;
     if (isClosed ||
         session == null ||
         session != _sessionOf(_contextProvider.activeContext)) {
-      return;
+      return const FailureResult(CancelledFailure());
     }
-    final generation = ++_generation;
-    final (submission, approval) = await (
-      _load(RequestMode.submission),
-      _load(RequestMode.approval),
-    ).wait;
-    if (isClosed ||
-        generation != _generation ||
-        session != _sessionOf(_contextProvider.activeContext)) {
-      return;
-    }
-    emit((
-      submission: submission ?? state.submission,
-      approval: approval ?? state.approval,
-    ));
-  }
-
-  Future<int?> _load(RequestMode mode) async {
+    final mode = query.mode;
+    final read = Object();
+    _latestReads[mode] = read;
+    Result<PageResult<T>> result;
     try {
-      final result = await _repository.list(
-        RequestQuery(mode: mode, filters: requestPendingFilters(mode), size: 1),
-      );
-      return switch (result) {
-        Success<PageResult<T>>(:final data) => data.totalElements,
-        FailureResult<PageResult<T>>() => null,
-      };
+      result = await _repository.list(query);
     } catch (_) {
-      return null;
+      result = const FailureResult(UnknownFailure());
     }
+    if (isClosed || session != _sessionOf(_contextProvider.activeContext)) {
+      return const FailureResult(CancelledFailure());
+    }
+    if (_latestReads[mode] != read) return result;
+    switch (result) {
+      case Success(:final data):
+        emit((
+          submission: mode == RequestMode.submission
+              ? data.totalElements
+              : state.submission,
+          approval: mode == RequestMode.approval
+              ? data.totalElements
+              : state.approval,
+        ));
+      case FailureResult(:final failure):
+        if (fallbackOnFailure && failure is! CancelledFailure) {
+          unawaited(_refreshCount(mode));
+        }
+    }
+    return result;
   }
 
   void _contextChanged(ActiveBusinessContext? context) {
     final session = _sessionOf(context);
     if (session == _session) return;
     _session = session;
-    _generation++;
+    _latestReads.clear();
     emit(_emptyCounts);
     unawaited(refresh());
   }
@@ -86,7 +126,7 @@ final class RequestPendingCountsCubit<
 
   @override
   Future<void> close() async {
-    _generation++;
+    _latestReads.clear();
     await _contextChanges.cancel();
     await super.close();
   }

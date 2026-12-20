@@ -1,11 +1,11 @@
 import 'package:gasione_core_starter/gasione_core_starter.dart';
 
-import '../../company/data/models/company_data.dart';
-import '../domain/recovery_repository.dart';
-import '../domain/reset_link_context.dart';
+import '../../../company/data/models/company_data.dart';
+import '../../domain/recovery_repository.dart';
+import '../../domain/reset_link_context.dart';
 
-final class RecoveryRemoteDataSource implements RecoveryRepository {
-  RecoveryRemoteDataSource(this.api, this.company);
+final class RecoveryRepositoryImpl implements RecoveryRepository {
+  RecoveryRepositoryImpl(this.api, this.company);
   final ApiClient api;
   final CompanyData Function() company;
 

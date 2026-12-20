@@ -3,6 +3,36 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_ui/gasione_core_ui.dart';
 
 void main() {
+  testWidgets('link places the chevron after the label in reading order', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Directionality(
+            textDirection: direction,
+            child: Scaffold(
+              body: AppButton.link(
+                label: 'View all',
+                icon: Icons.chevron_right,
+                iconAlignment: IconAlignment.end,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final label = tester.getRect(find.text('View all'));
+      final icon = tester.getRect(find.byIcon(Icons.chevron_right));
+      if (direction == TextDirection.ltr) {
+        expect(icon.left, greaterThan(label.right));
+      } else {
+        expect(icon.right, lessThan(label.left));
+      }
+    }
+  });
+
   testWidgets('long labels wrap beside an icon within narrow button bounds', (
     tester,
   ) async {

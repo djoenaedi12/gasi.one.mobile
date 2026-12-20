@@ -20,6 +20,7 @@ memakai `AppInputStyle`. Nilai token ada di [foundations](../core-ui/lib/src/des
 | Kebutuhan | Gunakan |
 | --- | --- |
 | Tombol, teks, input | `AppButton`, `AppText`, `AppLabel`, dan `App*FormField` |
+| Aksi teks ringkas pada header kartu, misalnya View All | `AppButton.link(compact: true, ...)` |
 | Navigasi dan identitas | `AppTopBar`, `AppInitialAvatar`, `AppIconTile` |
 | PIN dan OTP | `AppPinDots`, `AppNumericPinPad`, `AppOtpCodeField` |
 | Loading konten atau daftar | `AppSkeleton` atau progress inline |
@@ -57,6 +58,7 @@ header auth. Splash hanya menampilkan status persiapan atau retry. Timer,
 pemeriksaan perangkat, dan pemilihan halaman dimiliki host.
 [Referensi layar Pre-Home](pre-home-references/README.md)
 
-`RequestWorkspace` memakai `RequestListCubit` dan `RequestSelectionCubit` untuk
-daftar, filter, pagination, serta aksi massal. Fitur memasok card, definisi
-filter, dan repository. Lihat [implementasi WFH](../plugins/time_attendance/lib/src/features/work_from_home/presentation/pages/work_from_home_page.dart).
+Untuk fitur pengajuan, gunakan `RequestWorkspacePage` dan pasok card,
+filter, serta repository. Halaman ini merakit `RequestWorkspace`,
+`RequestListCubit`, dan `RequestSelectionCubit` untuk daftar, filter,
+pagination, dan aksi massal. Lihat [implementasi WFH](../plugins/time_attendance/lib/src/features/work_from_home/presentation/pages/work_from_home_page.dart).

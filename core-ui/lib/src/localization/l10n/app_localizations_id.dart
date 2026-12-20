@@ -420,4 +420,396 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get requestSubmissions => 'Pengajuan';
+
+  @override
+  String get requestApprovals => 'Persetujuan';
+
+  @override
+  String get requestEmployee => 'Karyawan';
+
+  @override
+  String get requestAssignment => 'Ajukan untuk karyawan lain';
+
+  @override
+  String get requestAssignee => 'Karyawan yang ditugaskan';
+
+  @override
+  String get requestStatusFilter => 'Status';
+
+  @override
+  String get requestPeriod => 'Periode';
+
+  @override
+  String get requestAllTime => 'Semua waktu';
+
+  @override
+  String get requestThisMonth => 'Bulan ini';
+
+  @override
+  String get requestLast30Days => '30 hari terakhir';
+
+  @override
+  String get requestThisYear => 'Tahun ini';
+
+  @override
+  String get requestCustomRange => 'Rentang khusus';
+
+  @override
+  String get requestNewestFirst => 'Terbaru';
+
+  @override
+  String get requestOldestFirst => 'Terlama';
+
+  @override
+  String get requestPullBack => 'Tarik kembali';
+
+  @override
+  String get requestRevoke => 'Ajukan pencabutan';
+
+  @override
+  String get requestRevocationTitle => 'Ajukan pencabutan pengajuan?';
+
+  @override
+  String get requestRevocationMessage =>
+      'Ajukan permintaan untuk mencabut pengajuan yang sudah disetujui ini.';
+
+  @override
+  String get requestSendRevocationRequest => 'Ajukan';
+
+  @override
+  String get requestRevocationRequestSent =>
+      'Permintaan pencabutan telah dikirim.';
+
+  @override
+  String get requestSendBack => 'Kembalikan';
+
+  @override
+  String get requestBack => 'Kembali';
+
+  @override
+  String get requestActionDialogKeepIt => 'Pertahankan';
+
+  @override
+  String get requestCancelRequestConfirmationMessage =>
+      'Pembatalan ini bersifat permanen. Anda perlu membuat pengajuan baru.';
+
+  @override
+  String get requestRejectRequestTitle => 'Tolak pengajuan ini?';
+
+  @override
+  String get requestRejectRequestMessage =>
+      'Beri tahu pemohon alasannya. Alasan dicatat di pengajuan dan dapat dibaca oleh HR.';
+
+  @override
+  String get requestRejectionReason => 'Alasan penolakan';
+
+  @override
+  String get requestSendBackRequestTitle => 'Kembalikan untuk diperbaiki?';
+
+  @override
+  String get requestSendBackRequestMessage =>
+      'Pengajuan dikembalikan ke pemohon untuk diperbaiki dan diajukan ulang. Pengajuan hilang dari antrean Anda sampai diajukan kembali.';
+
+  @override
+  String get requestSendBackRequestHint => 'Apa yang perlu diperbaiki?';
+
+  @override
+  String get requestPullBackRequestTitle => 'Tarik pengajuan ini?';
+
+  @override
+  String get requestPullBackRequestMessage =>
+      'Pengajuan kembali ke Anda agar bisa diedit dan diajukan ulang. Pemberi persetujuan tidak bisa melihatnya setelah ditarik.';
+
+  @override
+  String get requestRevokeApprovalTitle => 'Cabut persetujuan ini?';
+
+  @override
+  String get requestRevokeApprovalMessage =>
+      'Persetujuan Anda dicabut dan pengajuan ditutup dengan status Dibatalkan. Alasannya disampaikan kepada pemohon dan dicatat di pengajuan untuk HR.';
+
+  @override
+  String get requestRevokeApprovalHint => 'Apa alasan pencabutannya?';
+
+  @override
+  String get requestConfirmRevoke => 'Cabut';
+
+  @override
+  String get requestDetails => 'Detail pengajuan';
+
+  @override
+  String get requestActionSucceeded => 'Pengajuan berhasil diperbarui';
+
+  @override
+  String get requestNoSendBackTarget =>
+      'Pengajuan ini tidak dapat dikembalikan ke pemohon.';
+
+  @override
+  String get requestLoadFormFailed => 'Form pengajuan tidak dapat disiapkan';
+
+  @override
+  String get requestLoadCustomFieldsFailed =>
+      'Label kolom tambahan tidak dapat dimuat';
+
+  @override
+  String get requestAttachments => 'Lampiran';
+
+  @override
+  String get requestForEmployee => 'Pengajuan untuk';
+
+  @override
+  String get requestSelf => 'Diri sendiri';
+
+  @override
+  String get requestChooseAssignee => 'Pilih karyawan';
+
+  @override
+  String get requestReasonAndAttachment => 'Alasan dan lampiran';
+
+  @override
+  String get requestReason => 'Alasan';
+
+  @override
+  String get requestReasonHint => 'Tulis alasan pengajuan';
+
+  @override
+  String get requestAdditionalInformation => 'Informasi tambahan';
+
+  @override
+  String get requestApprovalFlowAfterSubmit =>
+      'Alur persetujuan akan tampil setelah pengajuan dikirim.';
+
+  @override
+  String get requestSaveDraft => 'Simpan draf';
+
+  @override
+  String get requestSubmit => 'Ajukan';
+
+  @override
+  String get requestSubmitted => 'Pengajuan berhasil dikirim.';
+
+  @override
+  String get requestDraftSaved => 'Draf disimpan.';
+
+  @override
+  String get requestDiscardChanges => 'Buang perubahan?';
+
+  @override
+  String get requestDiscardChangesMessage =>
+      'Isian yang belum disimpan akan hilang jika dibuang.';
+
+  @override
+  String get requestKeepEditing => 'Lanjut mengisi';
+
+  @override
+  String get requestDiscard => 'Buang perubahan';
+
+  @override
+  String get requestSubmission => 'Pengajuan Saya';
+
+  @override
+  String get requestApproval => 'Persetujuan Saya';
+
+  @override
+  String get requestLabel => 'Pengajuan';
+
+  @override
+  String get requestViewDetails => 'Lihat detail';
+
+  @override
+  String get requestCancelRequest => 'Batalkan pengajuan';
+
+  @override
+  String get requestCancelRequestTitle => 'Batalkan pengajuan ini?';
+
+  @override
+  String get requestCancelRequestMessage =>
+      'Status pengajuan akan berubah menjadi Dibatalkan.';
+
+  @override
+  String get requestKeepRequest => 'Simpan pengajuan';
+
+  @override
+  String get requestApprovalFlow => 'Alur persetujuan';
+
+  @override
+  String get requestApprovalHistory => 'Riwayat persetujuan';
+
+  @override
+  String get requestNoApprovalHistory => 'Belum ada riwayat persetujuan';
+
+  @override
+  String get requestWaiting => 'Menunggu persetujuan';
+
+  @override
+  String get requestUpcoming => 'Tahap berikutnya';
+
+  @override
+  String get requestApprovers => 'Pemberi persetujuan';
+
+  @override
+  String get requestViewApprovers => 'Lihat pemberi persetujuan';
+
+  @override
+  String get requestNoApprovers => 'Belum ada pemberi persetujuan';
+
+  @override
+  String get requestNoApprovalStages => 'Belum ada tahap persetujuan';
+
+  @override
+  String get requestApprovalFlowUnavailable =>
+      'Alur persetujuan tidak dapat dimuat.';
+
+  @override
+  String get requestEmpty => 'Belum ada permintaan';
+
+  @override
+  String get requestEmptyMessage =>
+      'Pengajuan yang dibuat akan muncul di sini.';
+
+  @override
+  String get requestNoMatchingFilters => 'Tidak ada pengajuan yang cocok';
+
+  @override
+  String get requestNoMatchingFiltersMessage =>
+      'Coba ubah pencarian atau filter yang digunakan.';
+
+  @override
+  String get requestFailed => 'Tidak dapat memuat data';
+
+  @override
+  String get requestDone => 'Selesai';
+
+  @override
+  String get requestApprove => 'Setujui';
+
+  @override
+  String get requestReject => 'Tolak';
+
+  @override
+  String get requestRejectAll => 'Tolak semua';
+
+  @override
+  String get requestRemark => 'Catatan';
+
+  @override
+  String get requestBulkRejectMessage =>
+      'Satu alasan akan dicatat pada setiap pengajuan yang Anda pilih.';
+
+  @override
+  String get requestSelectAll => 'Pilih semua';
+
+  @override
+  String get requestFilter => 'Filter';
+
+  @override
+  String get requestSort => 'Urutkan';
+
+  @override
+  String get requestMoreFilters => 'Filter lainnya';
+
+  @override
+  String get requestReset => 'Atur ulang';
+
+  @override
+  String get requestLoadMore => 'Muat lagi';
+
+  @override
+  String get requestDateFrom => 'Tanggal mulai';
+
+  @override
+  String get requestDateTo => 'Tanggal selesai';
+
+  @override
+  String get requestBulkPartialFailure => 'Sebagian pengajuan gagal diproses';
+
+  @override
+  String requestInProgress(String requestName) {
+    return 'Pengajuan $requestName Anda sedang diproses.';
+  }
+
+  @override
+  String requestApproveSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Setujui ($count)',
+      zero: 'Setujui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestRejectSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tolak ($count)',
+      zero: 'Tolak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestSelectedCount(int count) {
+    return '$count dipilih';
+  }
+
+  @override
+  String requestCount(int count) {
+    return '$count pengajuan';
+  }
+
+  @override
+  String requestBulkRejectTitle(int count) {
+    return 'Tolak $count pengajuan?';
+  }
+
+  @override
+  String requestLoadedCount(int loaded, int total) {
+    return '$loaded dari $total pengajuan';
+  }
+
+  @override
+  String requestBulkResult(int success, int failed) {
+    return '$success berhasil, $failed gagal';
+  }
+
+  @override
+  String get requestDraftSavedTitle => 'Draf disimpan';
+
+  @override
+  String get requestRevocationRequestedTitle => 'Pencabutan diajukan';
+
+  @override
+  String get requestStatusPending => 'Menunggu';
+
+  @override
+  String get requestStatusDraft => 'Draf';
+
+  @override
+  String get requestStatusSubmitted => 'Diajukan';
+
+  @override
+  String get requestStatusApproved => 'Disetujui';
+
+  @override
+  String get requestStatusRejected => 'Ditolak';
+
+  @override
+  String get requestStatusRevoked => 'Dicabut';
+
+  @override
+  String get requestStatusCancelled => 'Dibatalkan';
+
+  @override
+  String get requestStatusInApproval => 'Dalam persetujuan';
+
+  @override
+  String get requestStatusSentBack => 'Dikembalikan';
+
+  @override
+  String get requestStatusPulledBack => 'Ditarik kembali';
 }

@@ -53,17 +53,7 @@ class AppRuntimeService {
   }
 
   static Future<DeviceSecurity> _platformSecurity() async {
-    var report = await DeviceSecurityService().inspect();
-
-    // Uncomment this block to override device checks for testing:
-    report = const DeviceSecurityReport(
-      jailbroken: false,
-      realDevice: true,
-      developmentMode: false,
-      externalStorage: false,
-      signatureValid: true,
-    );
-
+    final report = await DeviceSecurityService().inspect();
     return const DeviceSecurityPolicy().evaluate(report);
   }
 }

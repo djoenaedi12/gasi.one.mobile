@@ -7,12 +7,14 @@ import '../typography/app_text.dart';
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar({
     required this.title,
+    this.leading,
     this.showDivider = true,
     this.actions = const [],
     super.key,
   });
 
   final String title;
+  final Widget? leading;
   final bool showDivider;
   final List<Widget> actions;
 
@@ -21,11 +23,14 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       Size.fromHeight(kToolbarHeight + (showDivider ? 1 : 0));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => toAppBar(context);
+
+  AppBar toAppBar(BuildContext context) {
     final colors = context.appColors;
     return AppBar(
       title: AppText(title, variant: AppTextVariant.titleLarge),
-      actions: actions,
+      leading: leading,
+      actions: actions.isEmpty ? null : actions,
       backgroundColor: colors.card,
       foregroundColor: colors.foreground,
       elevation: 0,
@@ -34,7 +39,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       bottom: showDivider
           ? PreferredSize(
               preferredSize: const Size.fromHeight(1),
-              child: Divider(height: 1, color: colors.border),
+              child: Divider(height: 1, thickness: 1, color: colors.border),
             )
           : null,
     );

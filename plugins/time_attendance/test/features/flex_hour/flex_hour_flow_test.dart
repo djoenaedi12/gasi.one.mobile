@@ -219,10 +219,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(latestList(approvalEndpoint), isNot(contains('shift.id')));
       expect(latestList(flexHourEndpoint)['shift.id'], [4, 5]);
-      expect(
-        client.calls.where((call) => call.values['size'] == 1),
-        hasLength(2),
-      );
+      expect(client.calls.where((call) => call.values['size'] == 1), isEmpty);
     },
   );
 

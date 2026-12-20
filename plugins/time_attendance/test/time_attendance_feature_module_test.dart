@@ -380,17 +380,20 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
     expect(find.text('Recent log'), findsOneWidget);
-    final viewAll = find.widgetWithText(InkWell, 'View All');
+    final viewAll = find.widgetWithText(AppButton, 'View All');
     expect(tester.getSize(viewAll).height, lessThanOrEqualTo(32));
     expect(
-      tester.widget<AppText>(find.widgetWithText(AppText, 'View All')).tone,
-      AppTextTone.primary,
+      DefaultTextStyle.of(tester.element(find.text('View All'))).style.color,
+      AppColors.light.primary,
     );
     final chevron = find.descendant(
       of: viewAll,
       matching: find.byIcon(Icons.chevron_right),
     );
-    expect(tester.widget<Icon>(chevron).color, AppColors.light.primary);
+    expect(
+      IconTheme.of(tester.element(chevron)).color,
+      AppColors.light.primary,
+    );
     expect(
       tester.getTopRight(find.widgetWithText(AppBadge, 'In progress')).dx,
       closeTo(

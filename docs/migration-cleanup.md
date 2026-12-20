@@ -7,6 +7,7 @@
 | Company selection, login, MFA, recovery, akun, dan verifikasi lokal | `plugins/auth` |
 | User aktif, permission, timezone, dan registrasi push | `plugins/business_context` |
 | Home, Settings, check-in/out, dan menu bisnis existing | `plugins/legacy_epc` |
+| Attendance (Me dan My Team) | `plugins/time_attendance` menyediakan `/time-attendance/attendance` untuk ringkasan, log, dan roster tim. |
 | Work From Home baru | `plugins/time_attendance` menyediakan `/time-attendance/work-from-home`. Route `/module/attendance/wfh` masih membuka EPC. |
 | Flex Hour baru | `plugins/time_attendance` menyediakan `/time-attendance/flex-hour`. Route `/module/attendance/flex-hour` masih membuka EPC. |
 | Attendance Correction baru | `plugins/time_attendance` menyediakan `/time-attendance/correction`. Route `/module/attendance/correction` masih membuka EPC. |

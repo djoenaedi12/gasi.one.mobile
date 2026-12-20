@@ -418,4 +418,414 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get requestSubmissions => 'Submissions';
+
+  @override
+  String get requestApprovals => 'Approvals';
+
+  @override
+  String get requestEmployee => 'Employee';
+
+  @override
+  String get requestAssignment => 'Request for another employee';
+
+  @override
+  String get requestAssignee => 'Assignee';
+
+  @override
+  String get requestStatusFilter => 'Status';
+
+  @override
+  String get requestPeriod => 'Period';
+
+  @override
+  String get requestAllTime => 'All time';
+
+  @override
+  String get requestThisMonth => 'This month';
+
+  @override
+  String get requestLast30Days => 'Last 30 days';
+
+  @override
+  String get requestThisYear => 'This year';
+
+  @override
+  String get requestCustomRange => 'Custom range';
+
+  @override
+  String get requestNewestFirst => 'Newest first';
+
+  @override
+  String get requestOldestFirst => 'Oldest first';
+
+  @override
+  String get requestPullBack => 'Pull back';
+
+  @override
+  String get requestRevoke => 'Request revocation';
+
+  @override
+  String get requestRevocationTitle => 'Request revocation?';
+
+  @override
+  String get requestRevocationMessage =>
+      'Send a request to revoke this approved request.';
+
+  @override
+  String get requestSendRevocationRequest => 'Send request';
+
+  @override
+  String get requestRevocationRequestSent =>
+      'Your revocation request has been sent.';
+
+  @override
+  String get requestSendBack => 'Send back';
+
+  @override
+  String get requestBack => 'Back';
+
+  @override
+  String get requestActionDialogKeepIt => 'Keep it';
+
+  @override
+  String get requestCancelRequestConfirmationMessage =>
+      'This ends the request and can’t be undone. You’ll need to submit a new one.';
+
+  @override
+  String get requestRejectRequestTitle => 'Reject this request?';
+
+  @override
+  String get requestRejectRequestMessage =>
+      'Tell the applicant why. This is recorded on the request and can be read by HR.';
+
+  @override
+  String get requestRejectionReason => 'Reason for rejection';
+
+  @override
+  String get requestSendBackRequestTitle => 'Send back for revision?';
+
+  @override
+  String get requestSendBackRequestMessage =>
+      'The request goes back to the applicant to fix and resubmit. It leaves your queue until then.';
+
+  @override
+  String get requestSendBackRequestHint => 'What needs to change?';
+
+  @override
+  String get requestPullBackRequestTitle => 'Pull this request back?';
+
+  @override
+  String get requestPullBackRequestMessage =>
+      'It comes back to you so you can edit and submit again. Approvers stop seeing it.';
+
+  @override
+  String get requestRevokeApprovalTitle => 'Revoke this approval?';
+
+  @override
+  String get requestRevokeApprovalMessage =>
+      'Your approval is withdrawn and the request is closed as Cancelled. The applicant is told why, and the reason stays on the request for HR.';
+
+  @override
+  String get requestRevokeApprovalHint => 'Why is it being revoked?';
+
+  @override
+  String get requestConfirmRevoke => 'Revoke';
+
+  @override
+  String get requestDetails => 'Request details';
+
+  @override
+  String get requestActionSucceeded => 'Request updated successfully';
+
+  @override
+  String get requestNoSendBackTarget =>
+      'This request cannot be sent back to the applicant.';
+
+  @override
+  String get requestLoadFormFailed => 'Could not prepare the request form';
+
+  @override
+  String get requestLoadCustomFieldsFailed =>
+      'Could not load custom field labels';
+
+  @override
+  String get requestAttachments => 'Attachments';
+
+  @override
+  String get requestForEmployee => 'Requested for';
+
+  @override
+  String get requestSelf => 'Self';
+
+  @override
+  String get requestChooseAssignee => 'Choose employee';
+
+  @override
+  String get requestReasonAndAttachment => 'Reason and attachment';
+
+  @override
+  String get requestReason => 'Reason';
+
+  @override
+  String get requestReasonHint => 'Add a reason for this request';
+
+  @override
+  String get requestAdditionalInformation => 'Additional information';
+
+  @override
+  String get requestApprovalFlowAfterSubmit =>
+      'The approval flow will appear after you submit.';
+
+  @override
+  String get requestSaveDraft => 'Save draft';
+
+  @override
+  String get requestSubmit => 'Submit';
+
+  @override
+  String get requestSubmitted => 'Your request was submitted.';
+
+  @override
+  String get requestDraftSaved => 'Your draft was saved.';
+
+  @override
+  String get requestDiscardChanges => 'Discard changes?';
+
+  @override
+  String get requestDiscardChangesMessage =>
+      'Your unsaved changes will be lost if you discard them.';
+
+  @override
+  String get requestKeepEditing => 'Keep editing';
+
+  @override
+  String get requestDiscard => 'Discard';
+
+  @override
+  String get requestSubmission => 'My Submission';
+
+  @override
+  String get requestApproval => 'My Approval';
+
+  @override
+  String get requestLabel => 'Request';
+
+  @override
+  String get requestViewDetails => 'View details';
+
+  @override
+  String get requestCancelRequest => 'Cancel request';
+
+  @override
+  String get requestCancelRequestTitle => 'Cancel this request?';
+
+  @override
+  String get requestCancelRequestMessage =>
+      'The request will be marked as cancelled.';
+
+  @override
+  String get requestKeepRequest => 'Keep request';
+
+  @override
+  String get requestApprovalFlow => 'Approval flow';
+
+  @override
+  String get requestApprovalHistory => 'Approval history';
+
+  @override
+  String get requestNoApprovalHistory => 'No approval history';
+
+  @override
+  String get requestWaiting => 'Waiting';
+
+  @override
+  String get requestUpcoming => 'Pending';
+
+  @override
+  String get requestApprovers => 'Approvers';
+
+  @override
+  String get requestViewApprovers => 'View approvers';
+
+  @override
+  String get requestNoApprovers => 'No approvers';
+
+  @override
+  String get requestNoApprovalStages => 'No approval stages';
+
+  @override
+  String get requestApprovalFlowUnavailable =>
+      'Could not load the approval flow.';
+
+  @override
+  String get requestEmpty => 'No requests yet';
+
+  @override
+  String get requestEmptyMessage => 'Requests you create will appear here.';
+
+  @override
+  String get requestNoMatchingFilters => 'No matching requests';
+
+  @override
+  String get requestNoMatchingFiltersMessage =>
+      'Try changing your search or active filters.';
+
+  @override
+  String get requestFailed => 'Could not load data';
+
+  @override
+  String get requestDone => 'Done';
+
+  @override
+  String get requestApprove => 'Approve';
+
+  @override
+  String get requestReject => 'Reject';
+
+  @override
+  String get requestRejectAll => 'Reject all';
+
+  @override
+  String get requestRemark => 'Remark';
+
+  @override
+  String get requestBulkRejectMessage =>
+      'One reason will be recorded on every request you selected.';
+
+  @override
+  String get requestSelectAll => 'Select all';
+
+  @override
+  String get requestFilter => 'Filter';
+
+  @override
+  String get requestSort => 'Sort';
+
+  @override
+  String get requestMoreFilters => 'More filters';
+
+  @override
+  String get requestReset => 'Reset';
+
+  @override
+  String get requestLoadMore => 'Load more';
+
+  @override
+  String get requestDateFrom => 'Date from';
+
+  @override
+  String get requestDateTo => 'Date to';
+
+  @override
+  String get requestBulkPartialFailure =>
+      'Some requests could not be processed';
+
+  @override
+  String requestInProgress(String requestName) {
+    return 'Your $requestName request is now in progress.';
+  }
+
+  @override
+  String requestApproveSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Approve ($count)',
+      zero: 'Approve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestRejectSelection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reject ($count)',
+      zero: 'Reject',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests',
+      one: '1 request',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String requestBulkRejectTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests',
+      one: '1 request',
+    );
+    return 'Reject $_temp0?';
+  }
+
+  @override
+  String requestLoadedCount(int loaded, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total requests',
+      one: '1 request',
+    );
+    return '$loaded of $_temp0';
+  }
+
+  @override
+  String requestBulkResult(int success, int failed) {
+    return '$success succeeded, $failed failed';
+  }
+
+  @override
+  String get requestDraftSavedTitle => 'Draft saved';
+
+  @override
+  String get requestRevocationRequestedTitle => 'Revocation requested';
+
+  @override
+  String get requestStatusPending => 'Pending';
+
+  @override
+  String get requestStatusDraft => 'Draft';
+
+  @override
+  String get requestStatusSubmitted => 'Submitted';
+
+  @override
+  String get requestStatusApproved => 'Approved';
+
+  @override
+  String get requestStatusRejected => 'Rejected';
+
+  @override
+  String get requestStatusRevoked => 'Revoked';
+
+  @override
+  String get requestStatusCancelled => 'Cancelled';
+
+  @override
+  String get requestStatusInApproval => 'In approval';
+
+  @override
+  String get requestStatusSentBack => 'Sent back';
+
+  @override
+  String get requestStatusPulledBack => 'Pulled back';
 }

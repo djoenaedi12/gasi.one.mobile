@@ -22,6 +22,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -33,6 +34,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -44,6 +46,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -55,6 +58,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -66,6 +70,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -77,6 +82,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -88,6 +94,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -99,6 +106,7 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
@@ -110,16 +118,18 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconAlignment = IconAlignment.start,
     this.isLoading = false,
     this.expand = false,
     this.padding,
+    this.compact = false,
     super.key,
-  }) : variant = AppButtonVariant.link,
-       compact = false;
+  }) : variant = AppButtonVariant.link;
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final IconAlignment iconAlignment;
   final bool isLoading;
   final bool expand;
   final EdgeInsetsGeometry? padding;
@@ -132,6 +142,7 @@ class AppButton extends StatelessWidget {
     final child = _ButtonContent(
       label: label,
       icon: icon,
+      iconAlignment: iconAlignment,
       isLoading: isLoading,
     );
 
@@ -181,6 +192,7 @@ class AppButton extends StatelessWidget {
 
   ButtonStyle _style(BuildContext context) {
     final colors = context.appColors;
+    final compactLink = compact && variant == AppButtonVariant.link;
     final filled = switch (variant) {
       AppButtonVariant.primary ||
       AppButtonVariant.secondary ||
@@ -205,7 +217,10 @@ class AppButton extends StatelessWidget {
         Colors.transparent,
         context.semanticColors.onSuccessContainer,
       ),
-      AppButtonVariant.link => (Colors.transparent, colors.link),
+      AppButtonVariant.link => (
+        Colors.transparent,
+        compactLink ? colors.primary : colors.link,
+      ),
       AppButtonVariant.neutralOutline => (
         Colors.transparent,
         colors.foreground,
@@ -233,16 +248,21 @@ class AppButton extends StatelessWidget {
             colors.background,
           );
     final textStyle = AppTypography.of(context).labelLarge!.copyWith(
-      decoration: variant == AppButtonVariant.link
+      decoration: variant == AppButtonVariant.link && !compactLink
           ? TextDecoration.underline
           : TextDecoration.none,
     );
 
     return ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, compact ? 44 : 50)),
+      minimumSize: WidgetStatePropertyAll(
+        compactLink ? Size.zero : Size(0, compact ? 44 : 50),
+      ),
+      tapTargetSize: compactLink ? MaterialTapTargetSize.shrinkWrap : null,
       padding: WidgetStatePropertyAll(
         padding ??
-            (compact
+            (compactLink
+                ? const EdgeInsets.symmetric(vertical: AppSpacing.xxs)
+                : compact
                 ? const EdgeInsets.symmetric(
                     horizontal: AppSpacing.controlInset,
                     vertical: AppSpacing.xs,
@@ -306,32 +326,34 @@ class _ButtonContent extends StatelessWidget {
   const _ButtonContent({
     required this.label,
     required this.icon,
+    required this.iconAlignment,
     required this.isLoading,
   });
 
   final String label;
   final IconData? icon;
+  final IconAlignment iconAlignment;
   final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.xs,
       children: [
-        if (isLoading) ...[
+        if (isLoading)
           SizedBox.square(
             dimension: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: DefaultTextStyle.of(context).style.color,
             ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-        ] else if (icon != null) ...[
+          )
+        else if (icon != null && iconAlignment == IconAlignment.start)
           Icon(icon, size: 18),
-          const SizedBox(width: AppSpacing.xs),
-        ],
         Flexible(child: Text(label, textAlign: TextAlign.center)),
+        if (!isLoading && icon != null && iconAlignment == IconAlignment.end)
+          Icon(icon, size: 18),
       ],
     );
   }

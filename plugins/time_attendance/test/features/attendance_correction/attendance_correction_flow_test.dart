@@ -316,10 +316,7 @@ void main() {
         'CHECK_IN',
         'CHECK_OUT',
       ]);
-      expect(
-        client.calls.where((call) => call.values['size'] == 1),
-        hasLength(2),
-      );
+      expect(client.calls.where((call) => call.values['size'] == 1), isEmpty);
     },
   );
 

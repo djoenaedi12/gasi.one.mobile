@@ -92,9 +92,10 @@ class _RequestWorkspacePageState<
     _pendingCounts = RequestPendingCountsCubit<T, D>(
       widget.repository,
       widget.contextProvider,
+      loadInitially: false,
     );
     _submission = RequestListCubit(
-      load: widget.repository.list,
+      load: _pendingCounts.loadList,
       initialQuery: RequestQuery(
         mode: RequestMode.submission,
         sort: const ['updateTime,DESC'],
@@ -102,7 +103,7 @@ class _RequestWorkspacePageState<
       ),
     );
     _approval = RequestListCubit(
-      load: widget.repository.list,
+      load: _pendingCounts.loadList,
       initialQuery: RequestQuery(
         mode: RequestMode.approval,
         sort: const ['updateTime,DESC'],
@@ -161,7 +162,10 @@ class _RequestWorkspacePageState<
 
   Future<void> _refresh(RequestMode mode) async {
     final list = mode == RequestMode.submission ? _submission : _approval;
-    await Future.wait([list.refresh(), _pendingCounts.refresh()]);
+    await Future.wait([
+      list.refresh(),
+      _pendingCounts.refresh(refreshingList: list.state.query),
+    ]);
   }
 
   bool get _isApprovalQueue =>

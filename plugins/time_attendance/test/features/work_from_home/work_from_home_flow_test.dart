@@ -116,6 +116,7 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
   String status = 'DRAFTED';
   WorkFromHome? requestOverride;
   Completer<Result<WorkFromHome>>? pendingFind;
+  Completer<Result<PageResult<WorkFromHome>>>? nextListResponse;
 
   WorkFromHome get request =>
       requestOverride ??
@@ -127,7 +128,18 @@ final class _Repository extends Fake implements WorkFromHomeRepository {
     final submission = query.mode == RequestMode.submission;
     final queries = submission ? submissionQueries : approvalQueries;
     (counting ? pendingCountQueries : queries).add(query);
-    final total = switch ((counting, submission)) {
+    if (nextListResponse case final response?) {
+      nextListResponse = null;
+      return response.future;
+    }
+    final pendingOnly =
+        query.search.isEmpty &&
+        query.filters.length == 1 &&
+        switch (query.filters[requestStatusFilterKey(query.mode)]) {
+          ['PENDING'] => true,
+          _ => false,
+        };
+    final total = switch ((pendingOnly, submission)) {
       (true, true) => submissionPendingTotal,
       (true, false) => approvalPendingTotal,
       (false, true) => submissionTotal,
@@ -573,7 +585,64 @@ void main() {
       expect(repository.submissionQueries.last.filters['statusFilter'], [
         'PENDING',
       ]);
-      expect(repository.pendingCountQueries, hasLength(2));
+      expect(repository.pendingCountQueries, isEmpty);
+    },
+  );
+
+  test('a late pending page cannot replace a newer badge total', () async {
+    final repository = _Repository()..submissionPendingTotal = 7;
+    final counts = RequestPendingCountsCubit(
+      repository,
+      _Context(),
+      loadInitially: false,
+    );
+    addTearDown(counts.close);
+    final query = RequestQuery(
+      filters: requestPendingFilters(RequestMode.submission),
+    );
+    final late = Completer<Result<PageResult<WorkFromHome>>>();
+    repository.nextListResponse = late;
+    final firstRead = counts.loadList(query);
+    await counts.loadList(query);
+    late.complete(
+      Success(
+        PageResult(
+          content: [],
+          page: 0,
+          size: query.size,
+          totalElements: 12,
+          totalPages: 2,
+        ),
+      ),
+    );
+    await firstRead;
+    expect(counts.state.submission, 7);
+    expect(repository.pendingCountQueries, isEmpty);
+  });
+
+  test(
+    'a failed pending page can still recover its badge independently',
+    () async {
+      final repository = _Repository()..approvalPendingTotal = 3;
+      final counts = RequestPendingCountsCubit(
+        repository,
+        _Context(),
+        loadInitially: false,
+      );
+      addTearDown(counts.close);
+      final failed = Completer<Result<PageResult<WorkFromHome>>>();
+      repository.nextListResponse = failed;
+      final badge = counts.stream.firstWhere((state) => state.approval == 3);
+      final page = counts.loadList(
+        RequestQuery(
+          mode: RequestMode.approval,
+          filters: requestPendingFilters(RequestMode.approval),
+        ),
+      );
+      failed.complete(const FailureResult(NetworkFailure()));
+      expect(await page, isA<FailureResult<PageResult<WorkFromHome>>>());
+      await badge;
+      expect(repository.pendingCountQueries.single.mode, RequestMode.approval);
     },
   );
 
@@ -594,14 +663,7 @@ void main() {
     expect(repository.approvalQueries.single.filters['approvalStatusFilter'], [
       'PENDING',
     ]);
-    expect(repository.pendingCountQueries.map((query) => query.filters), [
-      {
-        'statusFilter': ['PENDING'],
-      },
-      {
-        'approvalStatusFilter': ['PENDING'],
-      },
-    ]);
+    expect(repository.pendingCountQueries, isEmpty);
 
     final pendingFilter = find.byWidgetPredicate(
       (widget) =>
@@ -794,7 +856,20 @@ void main() {
     expect(find.widgetWithText(RequestFilterChip, 'Employee'), findsOneWidget);
     expect(tabCount('Submissions', '7'), findsOneWidget);
     expect(tabCount('Approvals', '2'), findsOneWidget);
-    expect(repository.pendingCountQueries, hasLength(2));
+    expect(repository.pendingCountQueries, isEmpty);
+
+    // Refreshing a filtered list still refreshes both independent pending counts.
+    repository.approvalPendingTotal = 5;
+    repository.submissionPendingTotal = 8;
+    final approvalList = find.byKey(const PageStorageKey(RequestMode.approval));
+    await tester.drag(approvalList, const Offset(0, 350));
+    await tester.pumpAndSettle();
+    expect(
+      repository.pendingCountQueries.map((query) => query.mode),
+      RequestMode.values,
+    );
+    expect(tabCount('Submissions', '8'), findsOneWidget);
+    expect(tabCount('Approvals', '5'), findsOneWidget);
   });
 
   testWidgets('previews a draft, opens read-only details, and saves edits', (
@@ -1963,7 +2038,9 @@ void main() {
     expect(saved.draft.dateTo, saved.draft.dateFrom);
     expect(saved.draft.remark, isEmpty);
     expect(repository.submissionLoads, 2);
-    expect(repository.pendingCountQueries, hasLength(4));
+    expect(repository.pendingCountQueries.map((query) => query.mode), [
+      RequestMode.approval,
+    ]);
     final submissionTab = find.ancestor(
       of: find.text('Submissions'),
       matching: find.byType(Tab),

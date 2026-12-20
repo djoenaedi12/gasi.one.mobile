@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasione_core_starter/gasione_core_starter.dart';
@@ -30,6 +31,23 @@ class _Preferences implements PreferencesStorage {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('default security check preserves an unsafe native report', () async {
+    const channel = MethodChannel('safe_device');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      return call.method == 'isJailBroken' || call.method == 'isRealDevice';
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    final runtime = await AppRuntimeService(
+      _Preferences()..deviceId = 'existing-device',
+      loadInfo: () async => _info,
+    ).load();
+    expect(runtime.security.report?.jailbroken, isTrue);
+    expect(runtime.security.unsafeDevice, isTrue);
+  });
 
   test(
     'retains an installed app device ID and shares concurrent initialization',

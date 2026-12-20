@@ -756,10 +756,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), 'invoice');
+      final search = find.byType(TextFormField);
+      await tester.enterText(search, 'invoice');
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('My Approval'));
+      await tester.pump();
+      expect(tester.widget<TextFormField>(search).controller!.text, isEmpty);
+      await tester.enterText(search, 'team');
+      await tester.tap(find.text('My Submission'));
+      await tester.pump();
+      expect(tester.widget<TextFormField>(search).controller!.text, 'invoice');
+      expect(submission.state.query.search, isEmpty);
+      expect(approval.state.query.search, isEmpty);
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(submission.state.query.search, 'invoice');
+      expect(approval.state.query.search, 'team');
       await tester.tap(find.byTooltip('Filter'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Apply filter'));

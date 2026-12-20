@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -58,7 +59,12 @@ class AppDependencies {
 
     // 3. Read app/device information and evaluate device security.
     // The host checks this result before creating auth/context services.
-    final runtime = await AppRuntimeService(preferences).load();
+    const useMockDeviceSecurity =
+        kDebugMode && bool.fromEnvironment('DEV_MOCK_DEVICE_SECURITY');
+    final runtime = await AppRuntimeService(
+      preferences,
+      checkSecurity: useMockDeviceSecurity ? _debugDeviceSecurity : null,
+    ).load();
 
     // 4. Read presentation settings without restoring a user session yet.
     final initialLocale = _readSavedLocale(preferences);
@@ -74,6 +80,17 @@ class AppDependencies {
       navigatorKey: navigatorKey,
     );
   }
+
+  static Future<DeviceSecurity> _debugDeviceSecurity() async =>
+      const DeviceSecurityPolicy().evaluate(
+        const DeviceSecurityReport(
+          jailbroken: false,
+          realDevice: true,
+          developmentMode: false,
+          externalStorage: false,
+          signatureValid: true,
+        ),
+      );
 
   static Future<void> _preparePlatform() async {
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);

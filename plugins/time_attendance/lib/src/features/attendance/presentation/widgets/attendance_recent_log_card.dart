@@ -39,30 +39,12 @@ class AttendanceRecentLogCard extends StatelessWidget {
                 ),
               ),
               if (onViewAll != null)
-                InkWell(
-                  onTap: onViewAll,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xxs,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: AppSpacing.xxs,
-                      children: [
-                        AppText(
-                          strings.attendanceViewAll,
-                          variant: AppTextVariant.label,
-                          tone: AppTextTone.primary,
-                        ),
-                        Icon(
-                          Icons.chevron_right,
-                          size: 18,
-                          color: context.appColors.primary,
-                        ),
-                      ],
-                    ),
-                  ),
+                AppButton.link(
+                  label: strings.attendanceViewAll,
+                  icon: Icons.chevron_right,
+                  iconAlignment: IconAlignment.end,
+                  compact: true,
+                  onPressed: onViewAll,
                 ),
             ],
           ),

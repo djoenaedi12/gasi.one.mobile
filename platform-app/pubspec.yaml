@@ -1,7 +1,7 @@
 name: gasione
 description: GASI One mobile platform application.
 publish_to: "none"
-version: 4.15.0+135
+version: 4.17.0+26122001
 
 environment:
   sdk: ^3.13.5
